@@ -6,7 +6,13 @@ This document tracks development progress across project phases. Update entries 
 
 - [x] Phase 1: Project Initialization
 - [x] Phase 2: Landing Page & `/calculator` Placeholder Route
-- [x] Day 1 Calculator Form & Verified Cost Estimation (`src/app/page.tsx`, `src/data/pricing.ts`)
+- [x] Day 1: Workload Calculator, Official Pricing Lookup, Input Validation & B2B UI
+
+---
+
+## AI Assistance Disclosure
+
+AI assistance (Antigravity) was used during Day 1 development to scaffold the Next.js workspace, author and refactor TypeScript/React/Tailwind components, verify official provider pricing pages, run calculation/validation test scripts, and execute lint, typecheck, and production build checks. All code, pricing sources, and verification outputs were reviewed in the workspace.
 
 ---
 
@@ -30,12 +36,13 @@ This document tracks development progress across project phases. Update entries 
   - Initialized Next.js `16.5.1` (App Router), React `19.3.1`, TypeScript, Tailwind CSS `4.3.3`, ESLint, Git, `.gitignore`, `.env.example`, `README.md`, `BUILD_LOG.md`, and `src/` + `tests/` directory structure.
   - Added `experimental.turbopackPluginRuntimeStrategy: "forceWorkerThreads"` in `next.config.ts` so `next build` avoids local loopback socket `EACCES` errors with `@tailwindcss/turbopack`.
   - Built Phase 2 landing page components and `/calculator` placeholder route (`LANDING_COPY.md`), and renamed branding to `TokenMeter`.
-  - Simplified `src/app/page.tsx` into a Tailwind-styled TokenMeter workload calculator form with `AI Provider` (`OpenAI`, `Google`, `Anthropic`), `AI Model`, `Monthly API requests`, `Input tokens per request`, `Output tokens per request`, `Repeated Prefix Percentage` (0–100 validation), and `Batch Eligible Percentage` (0–100 validation).
-  - Added `src/data/pricing.ts` and `PRICING_SOURCES.md` using official provider pricing pages verified on `2026-12-15` (`GPT-4o` and `GPT-4o mini` priced; deprecated/retired/unlisted models marked unavailable with an explanatory message).
-  - Added USD input cost, output cost, total monthly cost, and yearly cost display below the form.
-- **Known Gaps / Open Items:**
-  - Only 7 of 9 requested workload fields exist on `src/app/page.tsx`; `Task Type` and `Quality Requirement` are not yet implemented.
-  - 7 of the 9 dropdown models (`o3-mini`, `Gemini 2.5 Pro`, `Gemini 2.5 Flash`, `Gemini 2.0 Flash`, `Claude 3.7 Sonnet`, `Claude 3.5 Haiku`, `Claude 3 Opus`) do not have active official pricing on current provider pages and display an unavailable-pricing notice.
-  - Numeric token/request fields rely on HTML `min="0"` and coerce blank values to `0` without JS-side empty/negative error messages.
-- **Files Changed:** `.env.example`, `.gitignore`, `BUILD_LOG.md`, `LANDING_COPY.md`, `PRICING_SOURCES.md`, `README.md`, `next.config.ts`, `package.json`, `package-lock.json`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/calculator/page.tsx`, `src/components/*`, `src/data/*`, `src/lib/.gitkeep`, `src/types/*`, `tests/.gitkeep`.
-- **Verification:** `npm run lint`, `npm run typecheck`, `npm run build`, and token/cost calculation script checks passed.
+  - Implemented the two-column B2B workload calculator UI (`src/components/calculator/AppHeader.tsx`, `src/components/calculator/WorkloadForm.tsx`, `src/components/calculator/CostAnalysisPanel.tsx`, `src/app/page.tsx`) with `AI Provider`, `AI Model`, `Monthly API requests`, `Input tokens per request`, `Output tokens per request`, `Repeated Prefix Percentage` (0–100), and `Batch Eligible Percentage` (0–100).
+  - Added `parseNonNegativeNumber` and `parsePercentage` validation in `src/app/page.tsx` to reject empty, negative, non-finite, and out-of-range inputs with inline error messages and panel validation states.
+  - Added `src/data/pricing.ts` and `PRICING_SOURCES.md` using official provider pricing pages verified on `2026-12-15` (`GPT-4o` and `GPT-4o mini` priced; retired/deprecated/unlisted models marked unavailable with an explanatory notice).
+  - Added USD input cost, output cost, total monthly cost, yearly cost, cost distribution bar, and reset action.
+- **Remaining Issues:**
+  - `Task Type` and `Quality Requirement` fields (expected in a 9-field workload form) are not yet implemented, and their assignment option lists are not present in the repository.
+  - 7 of the 9 dropdown models (`o3-mini`, `Gemini 2.5 Pro`, `Gemini 2.5 Flash`, `Gemini 2.0 Flash`, `Claude 3.7 Sonnet`, `Claude 3.5 Haiku`, `Claude 3 Opus`) do not have active official pricing on current provider pages (`2026-12-15`) and display an unavailable-pricing notice.
+  - Phase 2 landing/placeholder files (`src/components/Navbar.tsx`, `src/components/Footer.tsx`, `src/components/landing/*`, `src/data/landing.ts`, `src/types/landing.ts`, `src/app/calculator/page.tsx`) remain in the repository from Phase 2.
+- **Files Changed:** `BUILD_LOG.md`, `src/app/page.tsx`, `src/components/calculator/AppHeader.tsx`, `src/components/calculator/WorkloadForm.tsx`, `src/components/calculator/CostAnalysisPanel.tsx` (plus earlier Day 1 commit `08ec030`).
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm run build`, and Node calculation/validation tests passed.

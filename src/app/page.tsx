@@ -1,6 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { AppHeader } from "@/components/calculator/AppHeader";
+import {
+  CostAnalysisPanel,
+  type SubmittedResults,
+} from "@/components/calculator/CostAnalysisPanel";
+import { WorkloadForm } from "@/components/calculator/WorkloadForm";
 import { MODEL_PRICING } from "@/data/pricing";
 
 const MODELS_BY_PROVIDER = {
@@ -11,32 +17,22 @@ const MODELS_BY_PROVIDER = {
 
 type Provider = keyof typeof MODELS_BY_PROVIDER;
 
-interface SubmittedResults {
-  provider: Provider;
-  model: string;
-  monthlyRequests: number;
-  inputTokens: number;
-  outputTokens: number;
-  repeatedPrefixPercentage: number;
-  batchEligiblePercentage: number;
-  totalInputTokens: number;
-  totalOutputTokens: number;
-  costs: {
-    inputCost: number;
-    outputCost: number;
-    monthlyCost: number;
-    yearlyCost: number;
-  } | null;
-  pricingMessage?: string;
-}
-
-function parsePercentage(value: string): number | null {
+function parseNonNegativeNumber(value: string): number | null {
   if (value.trim() === "") {
     return null;
   }
 
   const parsed = Number(value);
-  if (Number.isNaN(parsed) || parsed < 0 || parsed > 100) {
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return null;
+  }
+
+  return parsed;
+}
+
+function parsePercentage(value: string): number | null {
+  const parsed = parseNonNegativeNumber(value);
+  if (parsed === null || parsed > 100) {
     return null;
   }
 
@@ -60,6 +56,9 @@ export default function Home() {
   const [outputTokens, setOutputTokens] = useState("");
   const [repeatedPrefixPercentage, setRepeatedPrefixPercentage] = useState("0");
   const [batchEligiblePercentage, setBatchEligiblePercentage] = useState("0");
+  const [requestsError, setRequestsError] = useState("");
+  const [inputTokensError, setInputTokensError] = useState("");
+  const [outputTokensError, setOutputTokensError] = useState("");
   const [prefixError, setPrefixError] = useState("");
   const [batchError, setBatchError] = useState("");
   const [submittedValues, setSubmittedValues] =
@@ -69,6 +68,29 @@ export default function Home() {
     const selectedProvider = event.target.value as Provider;
     setProvider(selectedProvider);
     setModel(MODELS_BY_PROVIDER[selectedProvider][0]);
+  }
+
+  function handleRequestsChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setMonthlyRequests(event.target.value);
+    if (requestsError) {
+      setRequestsError("");
+    }
+  }
+
+  function handleInputTokensChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setInputTokens(event.target.value);
+    if (inputTokensError) {
+      setInputTokensError("");
+    }
+  }
+
+  function handleOutputTokensChange(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    setOutputTokens(event.target.value);
+    if (outputTokensError) {
+      setOutputTokensError("");
+    }
   }
 
   function handlePrefixChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -85,12 +107,43 @@ export default function Home() {
     }
   }
 
+  function handleReset() {
+    setProvider("OpenAI");
+    setModel(MODELS_BY_PROVIDER.OpenAI[0]);
+    setMonthlyRequests("");
+    setInputTokens("");
+    setOutputTokens("");
+    setRepeatedPrefixPercentage("0");
+    setBatchEligiblePercentage("0");
+    setRequestsError("");
+    setInputTokensError("");
+    setOutputTokensError("");
+    setPrefixError("");
+    setBatchError("");
+    setSubmittedValues(null);
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    const requests = parseNonNegativeNumber(monthlyRequests);
+    const inputPerRequest = parseNonNegativeNumber(inputTokens);
+    const outputPerRequest = parseNonNegativeNumber(outputTokens);
     const prefixPercent = parsePercentage(repeatedPrefixPercentage);
     const batchPercent = parsePercentage(batchEligiblePercentage);
 
+    const nextRequestsError =
+      requests === null
+        ? "Enter a valid non-negative number of monthly requests."
+        : "";
+    const nextInputError =
+      inputPerRequest === null
+        ? "Enter a valid non-negative number of input tokens."
+        : "";
+    const nextOutputError =
+      outputPerRequest === null
+        ? "Enter a valid non-negative number of output tokens."
+        : "";
     const nextPrefixError =
       prefixPercent === null
         ? "Repeated Prefix Percentage must be between 0 and 100."
@@ -100,16 +153,21 @@ export default function Home() {
         ? "Batch Eligible Percentage must be between 0 and 100."
         : "";
 
+    setRequestsError(nextRequestsError);
+    setInputTokensError(nextInputError);
+    setOutputTokensError(nextOutputError);
     setPrefixError(nextPrefixError);
     setBatchError(nextBatchError);
 
-    if (prefixPercent === null || batchPercent === null) {
+    if (
+      requests === null ||
+      inputPerRequest === null ||
+      outputPerRequest === null ||
+      prefixPercent === null ||
+      batchPercent === null
+    ) {
       return;
     }
-
-    const requests = Number(monthlyRequests) || 0;
-    const inputPerRequest = Number(inputTokens) || 0;
-    const outputPerRequest = Number(outputTokens) || 0;
 
     const totalInputTokens = requests * inputPerRequest;
     const totalOutputTokens = requests * outputPerRequest;
@@ -131,6 +189,8 @@ export default function Home() {
       setSubmittedValues({
         provider,
         model,
+        inputRatePerMillion: pricing.inputPerMillion,
+        outputRatePerMillion: pricing.outputPerMillion,
         monthlyRequests: requests,
         inputTokens: inputPerRequest,
         outputTokens: outputPerRequest,
@@ -151,6 +211,8 @@ export default function Home() {
     setSubmittedValues({
       provider,
       model,
+      inputRatePerMillion: null,
+      outputRatePerMillion: null,
       monthlyRequests: requests,
       inputTokens: inputPerRequest,
       outputTokens: outputPerRequest,
@@ -165,315 +227,83 @@ export default function Home() {
     });
   }
 
+  const providers = Object.keys(MODELS_BY_PROVIDER) as Provider[];
   const availableModels = MODELS_BY_PROVIDER[provider];
+  const selectedPricing = MODEL_PRICING[model];
+  const hasValidationError = Boolean(
+    requestsError ||
+      inputTokensError ||
+      outputTokensError ||
+      prefixError ||
+      batchError,
+  );
 
   return (
-    <div className="min-h-screen bg-gray-100 text-gray-900">
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-4 sm:px-6">
-          <span className="text-lg font-bold tracking-tight text-gray-900">
-            TokenMeter
-          </span>
-          <span className="text-xs font-medium text-gray-500">
-            LLM Usage Estimator
-          </span>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      <AppHeader />
 
-      <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-xs sm:p-8">
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-            Token Usage Calculator
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="mb-6">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+            API Workload Cost Calculator
           </h1>
-          <p className="mt-1.5 text-sm leading-6 text-gray-600">
-            Enter your monthly API requests and average tokens per request to
-            calculate your total token volume.
+          <p className="mt-1 text-sm text-slate-600">
+            Estimate monthly and annual token spend using verified standard-tier
+            provider rates.
           </p>
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="ai-provider"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  AI Provider
-                </label>
-                <select
-                  id="ai-provider"
-                  value={provider}
-                  onChange={handleProviderChange}
-                  className="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
-                >
-                  {(Object.keys(MODELS_BY_PROVIDER) as Provider[]).map(
-                    (providerName) => (
-                      <option key={providerName} value={providerName}>
-                        {providerName}
-                      </option>
-                    ),
-                  )}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ai-model"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  AI Model
-                </label>
-                <select
-                  id="ai-model"
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                  className="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
-                >
-                  {availableModels.map((modelName) => (
-                    <option key={modelName} value={modelName}>
-                      {modelName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="monthly-requests"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Monthly API requests
-              </label>
-              <input
-                id="monthly-requests"
-                type="number"
-                min="0"
-                value={monthlyRequests}
-                onChange={(e) => setMonthlyRequests(e.target.value)}
-                placeholder="e.g. 10000"
-                className="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="input-tokens"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Input tokens per request
-              </label>
-              <input
-                id="input-tokens"
-                type="number"
-                min="0"
-                value={inputTokens}
-                onChange={(e) => setInputTokens(e.target.value)}
-                placeholder="e.g. 500"
-                className="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="output-tokens"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Output tokens per request
-              </label>
-              <input
-                id="output-tokens"
-                type="number"
-                min="0"
-                value={outputTokens}
-                onChange={(e) => setOutputTokens(e.target.value)}
-                placeholder="e.g. 200"
-                className="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="repeated-prefix-percentage"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Repeated Prefix Percentage
-              </label>
-              <input
-                id="repeated-prefix-percentage"
-                type="number"
-                min="0"
-                max="100"
-                value={repeatedPrefixPercentage}
-                onChange={handlePrefixChange}
-                aria-describedby="repeated-prefix-help"
-                className="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
-              />
-              <p
-                id="repeated-prefix-help"
-                className="mt-1.5 text-xs text-gray-500"
-              >
-                Percentage of input tokens that repeat at the beginning of each
-                request.
-              </p>
-              {prefixError && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
-                  {prefixError}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="batch-eligible-percentage"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Batch Eligible Percentage
-              </label>
-              <input
-                id="batch-eligible-percentage"
-                type="number"
-                min="0"
-                max="100"
-                value={batchEligiblePercentage}
-                onChange={handleBatchChange}
-                aria-describedby="batch-eligible-help"
-                className="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
-              />
-              <p
-                id="batch-eligible-help"
-                className="mt-1.5 text-xs text-gray-500"
-              >
-                Percentage of requests that can wait up to 24 hours for a
-                response.
-              </p>
-              {batchError && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
-                  {batchError}
-                </p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              className="w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:outline-none"
-            >
-              Calculate Cost
-            </button>
-          </form>
         </div>
 
-        {submittedValues && (
-          <div className="mt-6 space-y-4">
-            <section
-              aria-label="Calculated token results"
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-            >
-              <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
-                <p className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
-                  Calculated Input Tokens
-                </p>
-                <p className="mt-2 text-2xl font-bold text-gray-900">
-                  {submittedValues.totalInputTokens.toLocaleString()}
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  {submittedValues.monthlyRequests.toLocaleString()} requests
-                  &times; {submittedValues.inputTokens.toLocaleString()} input
-                  tokens
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  Repeated Prefix Percentage:{" "}
-                  {submittedValues.repeatedPrefixPercentage}%
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
-                <p className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
-                  Calculated Output Tokens
-                </p>
-                <p className="mt-2 text-2xl font-bold text-gray-900">
-                  {submittedValues.totalOutputTokens.toLocaleString()}
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  {submittedValues.monthlyRequests.toLocaleString()} requests
-                  &times; {submittedValues.outputTokens.toLocaleString()} output
-                  tokens
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  Batch Eligible Percentage:{" "}
-                  {submittedValues.batchEligiblePercentage}%
-                </p>
-              </div>
-            </section>
-
-            {submittedValues.costs ? (
-              <section
-                aria-label="Estimated cost in USD"
-                className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-gray-900">
-                    Estimated Cost (USD)
-                  </h2>
-                  <span className="text-xs text-gray-500">
-                    {submittedValues.provider} &middot; {submittedValues.model}
-                  </span>
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-                    <p className="text-xs font-medium text-gray-500">
-                      Input Cost (Monthly)
-                    </p>
-                    <p className="mt-1 text-lg font-bold text-gray-900">
-                      {formatUsd(submittedValues.costs.inputCost)}
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-                    <p className="text-xs font-medium text-gray-500">
-                      Output Cost (Monthly)
-                    </p>
-                    <p className="mt-1 text-lg font-bold text-gray-900">
-                      {formatUsd(submittedValues.costs.outputCost)}
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                    <p className="text-xs font-medium text-blue-700">
-                      Total Monthly Cost
-                    </p>
-                    <p className="mt-1 text-lg font-bold text-blue-900">
-                      {formatUsd(submittedValues.costs.monthlyCost)}
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                    <p className="text-xs font-medium text-blue-700">
-                      Yearly Cost (12 Months)
-                    </p>
-                    <p className="mt-1 text-lg font-bold text-blue-900">
-                      {formatUsd(submittedValues.costs.yearlyCost)}
-                    </p>
-                  </div>
-                </div>
-              </section>
-            ) : (
-              <section
-                aria-label="Pricing unavailable notice"
-                className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900"
-              >
-                <p className="font-semibold">
-                  Pricing unavailable for {submittedValues.provider} &middot;{" "}
-                  {submittedValues.model}
-                </p>
-                <p className="mt-1 text-amber-800">
-                  {submittedValues.pricingMessage}
-                </p>
-              </section>
-            )}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <WorkloadForm
+              providers={providers}
+              availableModels={availableModels}
+              selectedPricing={selectedPricing}
+              provider={provider}
+              model={model}
+              monthlyRequests={monthlyRequests}
+              inputTokens={inputTokens}
+              outputTokens={outputTokens}
+              repeatedPrefixPercentage={repeatedPrefixPercentage}
+              batchEligiblePercentage={batchEligiblePercentage}
+              requestsError={requestsError}
+              inputTokensError={inputTokensError}
+              outputTokensError={outputTokensError}
+              prefixError={prefixError}
+              batchError={batchError}
+              onProviderChange={handleProviderChange}
+              onModelChange={(e) => setModel(e.target.value)}
+              onMonthlyRequestsChange={handleRequestsChange}
+              onInputTokensChange={handleInputTokensChange}
+              onOutputTokensChange={handleOutputTokensChange}
+              onPrefixChange={handlePrefixChange}
+              onBatchChange={handleBatchChange}
+              onReset={handleReset}
+              onSubmit={handleSubmit}
+            />
           </div>
-        )}
+
+          <div className="lg:col-span-6">
+            <CostAnalysisPanel
+              selectedProvider={provider}
+              selectedModel={model}
+              hasValidationError={hasValidationError}
+              submittedValues={submittedValues}
+              formatUsd={formatUsd}
+            />
+          </div>
+        </div>
       </main>
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+          <span>TokenMeter · Standard-tier LLM cost estimation</span>
+          <span>
+            Rates verified from official provider tables (2026-12-15) · Excludes
+            caching &amp; batch discounts
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
