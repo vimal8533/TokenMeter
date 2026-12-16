@@ -1,0 +1,32 @@
+# Test Suite Documentation — TokenMeter
+
+All automated tests run via Node's native test runner (`node --import ./tests/register-paths.mjs --experimental-strip-types --test tests/*.test.ts`) using deterministic inputs against the verified catalog in `src/data/pricing.ts`.
+
+## Test Commands
+
+- **Lint:** `npm run lint` (`eslint`)
+- **Typecheck:** `npm run typecheck` (`tsc --noEmit`)
+- **Unit Tests:** `npm test`
+- **Production Build:** `npm run build` (`next build`)
+
+---
+
+## Test Inventory (11 Suites · 49 Tests)
+
+| Test File | Scope Covered | Count |
+| :--- | :--- | :--- |
+| `tests/pricing.test.ts` | 6-provider catalog integrity, cost math, null cache/batch handling, multi-workload totals, `normalizeNumericInput`, percentage bounds | `6` |
+| `tests/storage.test.ts` | Multi-workload `localStorage` save/restore, deletion/reset, corrupted JSON recovery, sanitization, sensitive-field exclusion, unresolved model persistence | `6` |
+| `tests/extraction.test.ts` | `3,000`-char limit, missing-number & unavailable-model preservation, catalog matching, system instruction coverage, persistent IP rate limit & daily spend cap | `5` |
+| `tests/model-tiers.test.ts` | Task quality profiles for all 17 models across 6 tasks, quality-to-tier mapping, tier separation from pricing, capability/context gates, deterministic filtering | `5` |
+| `tests/recommendations.test.ts` | Task-specific quality filtering, cheapest 3-model ranking & context bounds, no-cheaper-alternative fallback, multi-workload switching savings | `4` |
+| `tests/prompt-caching.test.ts` | Zero repeated prefix, unsupported caching models (`null`), min prefix lengths (`512`/`4,096`/`1,024`/`64`), write surcharges & unchanged output costs, post-switch sequencing | `5` |
+| `tests/batch-processing.test.ts` | Post-switch batch evaluation, unsupported/standard-rate models (DeepSeek, Together AI), `0%` & `100%` eligibility, Anthropic stacking vs non-stacking, multi-workload totals | `5` |
+| `tests/dynamic-routing.test.ts` | Default `70/30` & `80/20` splits with quality tier enforcement, simultaneous caching+batch on routed slices, routing selection vs Full Switch rejection, `0%` split & reconciliation | `4` |
+| `tests/committed-capacity.test.ts` | `formatUsd` rounding (`$76.825` → `$76.83`, no `-$0.00`, tiny sub-cent precision), disabled-by-default toggle, 20% discount, non-stacking rejection when caching/batch win, zero usage, `0%`/`70%`/`100%` splits | `5` |
+| `tests/savings-chart.test.ts` | Monthly & Annual chart data transformation (`1x` / `12x`), zero savings `$0.00` state, sum reconciliation without double-counting | `2` |
+| `tests/savings-cta.test.ts` | Exact CTA thresholds (`$0`, `$49.99`, `$50`, `$1,000`, `$1,000.01`), pending-backend disclosures, engine savings integration | `2` |
+
+## Scope Covered & Test Count
+
+*(All 49 tests span 11 test suites in `tests/`.)*

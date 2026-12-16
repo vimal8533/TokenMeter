@@ -1,13 +1,34 @@
 # TokenMeter
 
-An LLM Cost Optimizer web application built with Next.js (App Router), React, TypeScript, Tailwind CSS, and ESLint.
+An LLM Cost Optimizer web application built with Next.js (App Router), React, TypeScript, Tailwind CSS, Recharts, Zod, and server-side Google Gemini extraction.
+
+## Completed Features
+
+- **Multi-Workload Cost Calculator:** Configure one or more independent AI workloads with 9 validated fields (`AI Provider`, `AI Model`, `Monthly API requests`, `Input tokens per request`, `Output tokens per request`, `Task Type`, `Quality Requirement`, `Repeated Prefix Percentage`, and `Batch Eligible Percentage`) plus automatic `localStorage` persistence (`src/lib/storage.ts`).
+- **Verified 6-Provider Model Catalog (`2026-12-16`):** 17 active models across OpenAI, Anthropic, Google Gemini, Mistral AI, DeepSeek, and Together AI (`src/data/pricing.ts`, `PRICING_SOURCES.md`).
+- **Plain-English AI Workload Extraction (`/api/extract-workload`):** Uses `@google/genai` server-side with `GEMINI_API_KEY`, 3,000-character input limit, Zod schema validation, file-locked IP rate limiting & `$5.00/day` spend cap (`src/lib/extraction-guard.ts`), `AI inferred` badges, and strict unavailable-model warnings without silent replacement.
+- **Task-Specific Model Quality Tiers (`MODEL_TIERS.md`):** Deterministic `Frontier` / `Good` / `Basic` classifications across all 6 task types, decoupled from provider pricing tiers (`src/lib/model-tiers.ts`).
+- **5-Strategy Non-Double-Counted Optimization Pipeline:**
+  1. **Model Switching (`src/lib/recommendations.ts`):** Up to 3 cheaper verified alternatives meeting task quality and capability requirements.
+  2. **Prompt Caching (`src/lib/prompt-caching.ts`):** Applies verified cached read rates, minimum prefix floors (`64`–`4,096` tokens), write multipliers (`1.25x` / `1.0x`), and a disclosed `80%` cache-hit assumption on repeated prefixes.
+  3. **Batch Processing (`src/lib/batch-processing.ts`):** Applies verified batch discounts while stacking only where officially supported (Anthropic) and keeping output costs/traffic splits isolated elsewhere.
+  4. **Dynamic Routing (`src/lib/dynamic-routing.ts`):** Configurable split (default `70%` simple / `30%` complex assumption) comparing split routing (with recalculated caching and batch) against Full Model Switching and rejecting routing when Full Switching is cheaper.
+  5. **Committed Capacity (`src/lib/committed-capacity.ts`):** Opt-in, disabled-by-default illustrative flat `20%` list-price discount evaluated on a non-stacking basis against caching and batch savings.
+- **Savings Visualization & Dynamic CTA:** Responsive Recharts **Savings Breakdown Chart** with Monthly/Annual toggle (`src/components/calculator/SavingsBreakdownChart.tsx`), standardized USD formatting (`formatUsd`), and threshold-based next-step CTAs (`src/components/calculator/SavingsCtaSection.tsx`).
+
+## Pending Integrations (Not Yet Implemented)
+
+- **Meterline Call Scheduling Backend:** `"Book a Call with Meterline"` (displayed for savings `> $1,000/mo`) currently discloses that scheduling integration is pending and does not create real bookings.
+- **Price-Drop Email Alert Backend:** `"Notify Me When Prices Drop"` (displayed for savings `< $50/mo` or already optimized workloads) currently discloses that email subscription integration is pending.
+- **Saved Reports & Public Report Sharing:** `"Save Your Savings Report"` (displayed for savings between `$50` and `$1,000/mo`) and shareable public report links / database persistence are deferred to Day 3.
 
 ## Tech Stack
 
-- **Framework:** Next.js (App Router)
-- **UI:** React, Tailwind CSS
-- **Language:** TypeScript
-- **Linting:** ESLint (`eslint-config-next`)
+- **Framework:** Next.js `16.5.1` (App Router)
+- **UI & Charts:** React `19.3.1`, Tailwind CSS `4.3.3`, Recharts `3.11.3`
+- **Language & Validation:** TypeScript `^5`, Zod `^4.6.7`
+- **AI Extraction:** `@google/genai` (server-side only)
+- **Linting & Testing:** ESLint (`eslint-config-next`), `node --test`
 
 ## Project Structure
 
@@ -15,15 +36,18 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
 .
 ├── public/               # Static assets
 ├── src/
-│   ├── app/              # App Router pages, layouts, routes (/ and /calculator)
-│   ├── components/       # Reusable UI, layout, and landing page components
-│   ├── data/             # Static structured content and configuration data
-│   ├── lib/              # Shared utilities and business logic
+│   ├── app/              # App Router pages, layouts, and /api/extract-workload route
+│   ├── components/       # UI and calculator components (forms, analysis, optimization sections, chart, CTA)
+│   ├── data/             # Verified 6-provider model catalog and pricing data
+│   ├── lib/              # Deterministic calculation, 5-strategy optimizer, quality tiers, chart/CTA helpers, storage
 │   └── types/            # Shared TypeScript interfaces and types
-├── tests/                # Automated tests
-├── .env.example          # Environment variable template (no secrets)
-├── BUILD_LOG.md          # Development progress log
-├── LANDING_COPY.md       # Landing page copy reference
+├── tests/                # Unit tests across 11 test suites (49 passing tests)
+├── .env.example          # Environment variable template (no real secrets)
+├── BUILD_LOG.md          # Chronological development log and decisions
+├── MODEL_TIERS.md        # Task-specific quality tier classifications & evidence
+├── PRICING_SOURCES.md    # Official provider pricing URLs, caching, batch & commitment rules
+├── PROMPTS.md            # Gemini extraction prompt, schema, and guardrails
+├── TESTS.md              # Automated test suite inventory and latest verified run
 └── package.json          # Project dependencies and scripts
 ```
 
@@ -35,11 +59,14 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
    npm install
    ```
 
-2. Create a local environment file from the template:
+2. Create `.env.local` from the template and add your server-side Gemini API key:
 
    ```bash
    cp .env.example .env.local
    ```
+
+   Set `GEMINI_API_KEY="your-key-here"` in `.env.local` (never commit `.env.local`).  
+   Optionally adjust `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`) or `GEMINI_DAILY_SPEND_CAP_USD` (hard-capped at `$5.00`/day).
 
 3. Start the development server:
 
@@ -56,3 +83,4 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
 - `npm run start` — Start the production server
 - `npm run lint` — Run ESLint checks
 - `npm run typecheck` — Run TypeScript type checking (`tsc --noEmit`)
+- `npm test` — Run all unit tests (`tests/*.test.ts`)
