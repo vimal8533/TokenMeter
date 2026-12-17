@@ -441,7 +441,12 @@ export default function Home() {
           onToggle={setCommittedCapacityEnabled}
         />
 
-        <SavingsCtaSection optimization={committedOptimization} />
+        <SavingsCtaSection
+          optimization={committedOptimization}
+          workloads={workloads}
+          simpleRoutingPercentage={validSimpleRoutingPct}
+          committedCapacityEnabled={committedCapacityEnabled}
+        />
       </main>
 
       <footer className="border-t border-slate-200 bg-white">

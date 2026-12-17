@@ -13,6 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000",
+  ),
   title: "TokenMeter — LLM Cost Optimizer",
   description:
     "Compare LLM API pricing across providers, estimate workload costs, and stop overpaying for AI—no login required.",

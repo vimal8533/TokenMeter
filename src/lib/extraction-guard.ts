@@ -111,8 +111,17 @@ async function acquireLock(lockPath: string): Promise<void> {
       return;
     } catch (error) {
       const code = (error as NodeJS.ErrnoException)?.code;
-      if (code !== "EEXIST") {
+      if (code !== "EEXIST" && code !== "EPERM") {
         throw error;
+      }
+
+      if (Date.now() >= deadline) {
+        throw new Error("Timed out acquiring guard lock");
+      }
+
+      if (code === "EPERM") {
+        await sleep(LOCK_RETRY_MS);
+        continue;
       }
 
       try {
@@ -122,12 +131,9 @@ async function acquireLock(lockPath: string): Promise<void> {
           continue;
         }
       } catch {
-        // Lock was removed between EEXIST and stat; retry immediately.
+        // Lock was removed or pending delete on Windows; retry briefly.
+        await sleep(LOCK_RETRY_MS);
         continue;
-      }
-
-      if (Date.now() >= deadline) {
-        throw new Error("Timed out acquiring guard lock");
       }
 
       await sleep(LOCK_RETRY_MS);

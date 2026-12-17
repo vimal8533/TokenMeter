@@ -11,7 +11,7 @@ All automated tests run via Node's native test runner (`node --import ./tests/re
 
 ---
 
-## Test Inventory (11 Suites · 49 Tests)
+## Test Inventory (14 Suites · 64 Tests)
 
 | Test File | Scope Covered | Count |
 | :--- | :--- | :--- |
@@ -26,7 +26,10 @@ All automated tests run via Node's native test runner (`node --import ./tests/re
 | `tests/committed-capacity.test.ts` | `formatUsd` rounding (`$76.825` → `$76.83`, no `-$0.00`, tiny sub-cent precision), disabled-by-default toggle, 20% discount, non-stacking rejection when caching/batch win, zero usage, `0%`/`70%`/`100%` splits | `5` |
 | `tests/savings-chart.test.ts` | Monthly & Annual chart data transformation (`1x` / `12x`), zero savings `$0.00` state, sum reconciliation without double-counting | `2` |
 | `tests/savings-cta.test.ts` | Exact CTA thresholds (`$0`, `$49.99`, `$50`, `$1,000`, `$1,000.01`), pending-backend disclosures, engine savings integration | `2` |
+| `tests/reports.test.ts` | Request payload Zod validation, invalid & large payload rejection, IP rate-limiting persistence, server-side savings recalculation, RPC persistence error & success handling | `6` |
+| `tests/public-report.test.ts` | UUID shareId validation, explicit public column allowlist excluding PII (`email`, `company`, `role`, `id`, `lead_id`), 404 on invalid/missing IDs, report sanitization | `4` |
+| `tests/email-reports.test.ts` | Resend email success with server-calculated HTML/link payload, failure preserving saved report, missing Resend env config handling, duplicate submission lock | `5` |
 
 ## Scope Covered & Test Count
 
-*(All 49 tests span 11 test suites in `tests/`.)*
+*(All 64 tests span 14 test suites in `tests/`.)*

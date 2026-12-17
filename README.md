@@ -15,12 +15,13 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
   4. **Dynamic Routing (`src/lib/dynamic-routing.ts`):** Configurable split (default `70%` simple / `30%` complex assumption) comparing split routing (with recalculated caching and batch) against Full Model Switching and rejecting routing when Full Switching is cheaper.
   5. **Committed Capacity (`src/lib/committed-capacity.ts`):** Opt-in, disabled-by-default illustrative flat `20%` list-price discount evaluated on a non-stacking basis against caching and batch savings.
 - **Savings Visualization & Dynamic CTA:** Responsive Recharts **Savings Breakdown Chart** with Monthly/Annual toggle (`src/components/calculator/SavingsBreakdownChart.tsx`), standardized USD formatting (`formatUsd`), and threshold-based next-step CTAs (`src/components/calculator/SavingsCtaSection.tsx`).
+- **Saved Reports & Public Sharing:** Server-side Supabase persistence via `POST /api/reports` (`public.leads` and `public.reports` inserted atomically via RPC with server-side cost recalculation and IP rate limiting), privacy-allowlisted public report pages at `/report/[shareId]` (`src/app/report/[shareId]/page.tsx`), `Copy Report Link` and `View Report` actions, clean 404 handling, and dynamic Open Graph / Twitter cards.
+- **Transactional Report Emails:** Post-save Resend HTML report emails (`src/lib/email-service.ts`, `src/lib/email-template.ts`) featuring server-calculated savings and a direct `View Full Report` link, with SHA-256 duplicate-submission protection and fail-safe preservation of the saved report if email delivery fails.
 
 ## Pending Integrations (Not Yet Implemented)
 
 - **Meterline Call Scheduling Backend:** `"Book a Call with Meterline"` (displayed for savings `> $1,000/mo`) currently discloses that scheduling integration is pending and does not create real bookings.
 - **Price-Drop Email Alert Backend:** `"Notify Me When Prices Drop"` (displayed for savings `< $50/mo` or already optimized workloads) currently discloses that email subscription integration is pending.
-- **Saved Reports & Public Report Sharing:** `"Save Your Savings Report"` (displayed for savings between `$50` and `$1,000/mo`) and shareable public report links / database persistence are deferred to Day 3.
 
 ## Tech Stack
 
@@ -28,6 +29,7 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
 - **UI & Charts:** React `19.3.1`, Tailwind CSS `4.3.3`, Recharts `3.11.3`
 - **Language & Validation:** TypeScript `^5`, Zod `^4.6.7`
 - **AI Extraction:** `@google/genai` (server-side only)
+- **Database & Email:** `@supabase/supabase-js` `^2.120.1` (server-only), `resend` `^6.48.0` (server-only)
 - **Linting & Testing:** ESLint (`eslint-config-next`), `node --test`
 
 ## Project Structure
@@ -36,12 +38,14 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
 .
 ├── public/               # Static assets
 ├── src/
-│   ├── app/              # App Router pages, layouts, and /api/extract-workload route
-│   ├── components/       # UI and calculator components (forms, analysis, optimization sections, chart, CTA)
+│   ├── app/              # App Router pages, layouts, /report/[shareId], and /api/{extract-workload,reports}
+│   ├── components/       # UI, calculator, and public report components
 │   ├── data/             # Verified 6-provider model catalog and pricing data
-│   ├── lib/              # Deterministic calculation, 5-strategy optimizer, quality tiers, chart/CTA helpers, storage
+│   ├── lib/              # Deterministic 5-strategy engine, Supabase/Resend services, privacy allowlists, guardrails, storage
 │   └── types/            # Shared TypeScript interfaces and types
-├── tests/                # Unit tests across 11 test suites (49 passing tests)
+├── supabase/
+│   └── migrations/       # Reproducible SQL migrations for leads, reports, and atomic RPC
+├── tests/                # Unit tests across 14 test suites (64 passing tests)
 ├── .env.example          # Environment variable template (no real secrets)
 ├── BUILD_LOG.md          # Chronological development log and decisions
 ├── MODEL_TIERS.md        # Task-specific quality tier classifications & evidence
@@ -59,14 +63,15 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
    npm install
    ```
 
-2. Create `.env.local` from the template and add your server-side Gemini API key:
+2. Create `.env.local` from the template and configure your server-side credentials:
 
    ```bash
    cp .env.example .env.local
    ```
 
-   Set `GEMINI_API_KEY="your-key-here"` in `.env.local` (never commit `.env.local`).  
-   Optionally adjust `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`) or `GEMINI_DAILY_SPEND_CAP_USD` (hard-capped at `$5.00`/day).
+   - **Gemini extraction:** Set `GEMINI_API_KEY="your-key-here"` in `.env.local` (never commit `.env.local`). Optionally adjust `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`) or `GEMINI_DAILY_SPEND_CAP_USD` (hard-capped at `$5.00`/day).
+   - **Supabase report persistence:** Set `SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`, and apply `supabase/migrations/20261217_create_leads_and_reports.sql` in your Supabase project SQL editor.
+   - **Resend report emails:** Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. Note: Resend's test/onboarding sender (`onboarding@resend.dev`) only delivers to the Resend account owner's verified email address; sending reports to arbitrary external recipients in production requires verifying a custom sending domain in Resend (SPF/DKIM) and setting `RESEND_FROM_EMAIL` to an address on that domain.
 
 3. Start the development server:
 
