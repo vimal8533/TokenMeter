@@ -1,36 +1,39 @@
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/ui/Icons";
 
 /**
- * Closing call-to-action banner linking directly to the calculator route.
+ * Conversion banner at the bottom of the landing page.
  */
 export function CtaSection() {
   return (
     <section
-      aria-labelledby="cta-heading"
-      className="bg-white py-16 sm:py-20 dark:bg-zinc-950"
+      aria-labelledby="landing-cta-heading"
+      className="bg-[#F8FAFC] py-16 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-zinc-200 bg-zinc-900 px-6 py-10 text-white sm:px-10 lg:flex-row lg:items-center dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-xl border border-[#E2E8F0] bg-[#0F172A] px-6 py-8 text-white shadow-[0_8px_24px_rgba(15,23,42,0.08)] sm:flex-row sm:items-center sm:px-10 sm:py-10">
           <div className="max-w-xl">
             <h2
-              id="cta-heading"
-              className="text-2xl font-semibold tracking-tight sm:text-3xl"
+              id="landing-cta-heading"
+              className="text-xl font-semibold tracking-tight text-white sm:text-2xl"
             >
-              Ready to benchmark your LLM workload?
+              Ready to benchmark your AI workloads?
             </h2>
-            <p className="mt-2 text-sm leading-6 text-zinc-300 sm:text-base">
-              Explore model cost differences across six AI providers—with no
-              account, no signup, and no API keys required.
+            <p className="mt-2 text-sm leading-6 text-slate-300">
+              Configure your workloads manually or extract parameters from a
+              short description—no API keys or login required.
             </p>
           </div>
 
-          <Link
-            href="/calculator"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-          >
-            Calculate My Savings
-            <span aria-hidden="true">&rarr;</span>
-          </Link>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Link
+              href="/calculator"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#059669] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <span>Calculate Your Savings</span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

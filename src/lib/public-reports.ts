@@ -34,6 +34,7 @@ export const PUBLIC_REPORT_SELECT_COLUMNS =
 
 const StoredWorkloadSchema = z.object({
   index: z.number().int().min(0).optional(),
+  name: z.string().trim().max(80).optional(),
   provider: z.string(),
   model: z.string(),
   monthlyRequests: z.union([z.number(), z.string()]).transform(Number),
@@ -80,6 +81,7 @@ const StoredOptimizationResultsSchema = z
 
 export interface PublicReportWorkloadDetail {
   index: number;
+  name?: string;
   provider: string;
   modelId: string;
   modelDisplayName: string;
@@ -95,6 +97,8 @@ export interface PublicReportWorkloadDetail {
   selectedStrategy: string;
   recommendedModelDisplayName: string | null;
   recommendedProvider: string | null;
+  recommendedQualityTier: string | null;
+  recommendationExplanation: string | null;
   commitmentDecision: string;
 }
 
@@ -190,6 +194,7 @@ function hydrateWorkloads(
 
     inputs.push({
       id: String(idx + 1),
+      ...(item.name && item.name.trim() !== "" ? { name: item.name.trim() } : {}),
       provider: item.provider as (typeof PROVIDERS)[number],
       model: item.model,
       monthlyRequests: String(item.monthlyRequests),
@@ -230,6 +235,7 @@ function hydrateWorkloads(
         const c = committed.workloads[idx];
         return {
           index: idx,
+          ...(w.name ? { name: w.name } : {}),
           provider: w.provider,
           modelId: w.modelId,
           modelDisplayName: w.modelDisplayName,
@@ -246,6 +252,16 @@ function hydrateWorkloads(
           recommendedModelDisplayName:
             rec.recommendedAlternative?.modelDisplayName ?? null,
           recommendedProvider: rec.recommendedAlternative?.provider ?? null,
+          recommendedQualityTier:
+            rec.recommendedAlternative?.taskQualityTier ??
+            rec.currentTaskQualityTier ??
+            null,
+          recommendationExplanation:
+            r.selectedStrategy === "dynamic-routing"
+              ? r.selectionReason
+              : rec.recommendedAlternative?.reason ??
+                rec.noAlternativeReason ??
+                null,
           commitmentDecision: c.decisionStatus,
         };
       });
@@ -266,6 +282,7 @@ function hydrateWorkloads(
 
     return {
       index: idx,
+      ...(item.name && item.name.trim() !== "" ? { name: item.name.trim() } : {}),
       provider: item.provider,
       modelId: item.model,
       modelDisplayName: pricing?.displayName ?? item.model,
@@ -288,6 +305,8 @@ function hydrateWorkloads(
       selectedStrategy: storedSummary?.baseSelectedStrategy ?? "retain-current",
       recommendedModelDisplayName: storedSummary?.recommendedModelId ?? null,
       recommendedProvider: null,
+      recommendedQualityTier: null,
+      recommendationExplanation: null,
       commitmentDecision: storedSummary?.commitmentDecision ?? "disabled",
     };
   });

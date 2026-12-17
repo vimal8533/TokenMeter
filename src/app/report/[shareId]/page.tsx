@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AppHeader } from "@/components/calculator/AppHeader";
 import { PublicReportView } from "@/components/report/PublicReportView";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { SiteFooter } from "@/components/ui/SiteFooter";
 import { formatUsd } from "@/lib/calculator";
 import { getPublicReportByShareId } from "@/lib/public-reports";
 
@@ -33,7 +34,9 @@ export async function generateMetadata({
   const currentSpend = formatUsd(report.summary.currentMonthlyCost);
   const optimizedSpend = formatUsd(report.summary.optimizedMonthlyCost);
   const workloadLabel =
-    report.workloads.length === 1 ? "1 workload" : `${report.workloads.length} workloads`;
+    report.workloads.length === 1
+      ? "1 workload"
+      : `${report.workloads.length} workloads`;
 
   const title = `TokenMeter Report — Save ${monthlySavings}/mo (${report.summary.savingsPercentage.toFixed(1)}%)`;
   const description = `Verified LLM cost optimization across ${workloadLabel}: ${currentSpend}/mo reduced to ${optimizedSpend}/mo (${annualSavings}/yr estimated savings).`;
@@ -58,15 +61,20 @@ export async function generateMetadata({
 
 function PublicReportLoadingFallback() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <AppHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-2xs">
-          <p className="text-sm font-medium text-slate-700">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
+      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8">
+          <BrandLogo href="/" size="sm" />
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="text-sm font-medium text-[#64748B]">
             Loading shared savings report...
           </p>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

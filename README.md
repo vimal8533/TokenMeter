@@ -14,14 +14,15 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
   3. **Batch Processing (`src/lib/batch-processing.ts`):** Applies verified batch discounts while stacking only where officially supported (Anthropic) and keeping output costs/traffic splits isolated elsewhere.
   4. **Dynamic Routing (`src/lib/dynamic-routing.ts`):** Configurable split (default `70%` simple / `30%` complex assumption) comparing split routing (with recalculated caching and batch) against Full Model Switching and rejecting routing when Full Switching is cheaper.
   5. **Committed Capacity (`src/lib/committed-capacity.ts`):** Opt-in, disabled-by-default illustrative flat `20%` list-price discount evaluated on a non-stacking basis against caching and batch savings.
-- **Savings Visualization & Dynamic CTA:** Responsive Recharts **Savings Breakdown Chart** with Monthly/Annual toggle (`src/components/calculator/SavingsBreakdownChart.tsx`), standardized USD formatting (`formatUsd`), and threshold-based next-step CTAs (`src/components/calculator/SavingsCtaSection.tsx`).
-- **Saved Reports & Public Sharing:** Server-side Supabase persistence via `POST /api/reports` (`public.leads` and `public.reports` inserted atomically via RPC with server-side cost recalculation and IP rate limiting), privacy-allowlisted public report pages at `/report/[shareId]` (`src/app/report/[shareId]/page.tsx`), `Copy Report Link` and `View Report` actions, clean 404 handling, and dynamic Open Graph / Twitter cards.
+- **SaaS Multi-Screen Workflow:** Connected conversion landing page (`/`) with illustrative demo preview, dedicated workspace (`/calculator`) stepping cleanly between workload configuration, interactive Optimization Results dashboard (with 12-month Spend Trajectory Chart, Strategy Contribution Chart, per-workload table, and expandable 5-strategy accordions), Save & Share (`/calculator`), `/sample-report`, and anonymized `/report/[shareId]` pages.
+- **Savings Visualization & Conversion Backends:** Responsive Recharts **12-Month Spend Trajectory Chart** (`src/components/calculator/SpendTrajectoryChart.tsx`), **Savings Breakdown Chart** (`src/components/calculator/SavingsBreakdownChart.tsx`), standardized USD formatting (`formatUsd`), and threshold-driven next-step collection backed by `POST /api/consultations` (Meterline consultation request persistence with duplicate prevention) and `POST /api/price-alerts` (price-drop alert signup persistence with duplicate prevention) in Supabase (`supabase/migrations/20261218_create_conversion_tables.sql`). Automatic meeting booking and scheduled background price monitoring are not yet implemented.
+- **Saved Reports & Public Sharing:** Server-side Supabase persistence via `POST /api/reports` (`public.leads` and `public.reports` inserted atomically via RPC with server-side cost recalculation and IP rate limiting), privacy-allowlisted public report pages at `/report/[shareId]` (`src/app/report/[shareId]/page.tsx`), `Copy Report Link`, `Share`, and `View Report` actions, clean 404 handling, and dynamic Open Graph / Twitter cards.
 - **Transactional Report Emails:** Post-save Resend HTML report emails (`src/lib/email-service.ts`, `src/lib/email-template.ts`) featuring server-calculated savings and a direct `View Full Report` link, with SHA-256 duplicate-submission protection and fail-safe preservation of the saved report if email delivery fails.
 
-## Pending Integrations (Not Yet Implemented)
+## Pending Automation & Operational Notes
 
-- **Meterline Call Scheduling Backend:** `"Book a Call with Meterline"` (displayed for savings `> $1,000/mo`) currently discloses that scheduling integration is pending and does not create real bookings.
-- **Price-Drop Email Alert Backend:** `"Notify Me When Prices Drop"` (displayed for savings `< $50/mo` or already optimized workloads) currently discloses that email subscription integration is pending.
+- **Conversion Collection vs Automation:** `POST /api/consultations` and `POST /api/price-alerts` persist validated consultation requests and price-alert signups in Supabase with optional Resend acknowledgment emails; automatic calendar booking and scheduled background price-change monitoring/alerting are not implemented yet.
+- **Optional External Scheduling Link:** Set `METERLINE_CALENDAR_URL` in `.env.local` if you want consultation confirmations to include an external booking calendar link.
 
 ## Tech Stack
 
@@ -45,7 +46,7 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
 │   └── types/            # Shared TypeScript interfaces and types
 ├── supabase/
 │   └── migrations/       # Reproducible SQL migrations for leads, reports, and atomic RPC
-├── tests/                # Unit tests across 14 test suites (64 passing tests)
+├── tests/                # Unit tests across 15 test suites (69 passing tests)
 ├── .env.example          # Environment variable template (no real secrets)
 ├── BUILD_LOG.md          # Chronological development log and decisions
 ├── MODEL_TIERS.md        # Task-specific quality tier classifications & evidence

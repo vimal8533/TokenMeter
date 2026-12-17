@@ -1,6 +1,5 @@
 import type {
   AiProvider,
-  ExamplePreviewRow,
   FaqItem,
   HowItWorksStep,
   NavLink,
@@ -12,47 +11,24 @@ export const NAV_LINKS: NavLink[] = [
   { label: "FAQ", href: "/#faq" },
 ];
 
-export const EXAMPLE_WORKLOAD_SUMMARY =
-  "Example workload: 10M input + 2M output tokens / month";
-
-export const EXAMPLE_PREVIEW_ROWS: ExamplePreviewRow[] = [
-  {
-    label: "Illustrative baseline",
-    modelTier: "Single flagship reasoning model for all tasks",
-    monthlyCostLabel: "~$150 / mo",
-    note: "Example only",
-    isOptimized: false,
-  },
-  {
-    label: "Illustrative optimized mix",
-    modelTier: "Flagship for complex tasks + lightweight tier for routine prompts",
-    monthlyCostLabel: "~$42 / mo",
-    note: "Example only",
-    isOptimized: true,
-  },
-];
-
-export const EXAMPLE_DISCLAIMER =
-  "Illustrative example only — figures are sample estimates to show the comparison format, not live pricing or a guaranteed savings claim.";
-
 export const HOW_IT_WORKS_STEPS: HowItWorksStep[] = [
   {
     stepNumber: "01",
-    title: "Enter Your Workload",
+    title: "Describe your AI workloads",
     description:
-      "Specify your estimated monthly request volume, average prompt length, and expected output size—no API keys or account required.",
+      "Paste a plain-English description to auto-fill parameters with Gemini, or configure monthly requests, token sizes, task types, caching prefixes, and batch windows manually.",
   },
   {
     stepNumber: "02",
-    title: "Compare Model Pricing",
+    title: "Evaluate models and optimization strategies",
     description:
-      "TokenMeter calculates side-by-side monthly cost estimates across supported providers and model tiers using transparent per-token math.",
+      "TokenMeter deterministically compares eligible models against task-specific quality tiers and applies model switching, prompt caching, batch processing, dynamic routing, and optional commitment discounts without double-counting.",
   },
   {
     stepNumber: "03",
-    title: "Optimize Your Spend",
+    title: "Discover and share your savings",
     description:
-      "See where faster, lower-cost models fit routine workloads so you can reserve flagship models for high-complexity reasoning.",
+      "Inspect your baseline vs optimized spend, review quality and performance trade-offs, save server-verified reports, email stakeholders, and share anonymized public report links.",
   },
 ];
 
@@ -61,69 +37,75 @@ export const SUPPORTED_PROVIDERS: AiProvider[] = [
     id: "openai",
     name: "OpenAI",
     shortCode: "OA",
-    summary: "Flagship reasoning, multimodal, and high-throughput mini tiers.",
+    summary:
+      "GPT-6 series flagship reasoning, mid-range balanced, and ultra-fast small tiers with automatic caching and batch rates.",
   },
   {
     id: "anthropic",
     name: "Anthropic",
     shortCode: "AN",
-    summary: "Claude model family spanning deep analysis to fast, low-cost tiers.",
+    summary:
+      "Claude 5.5 Opus, Sonnet, and Haiku tiers supporting stackable prompt caching breakpoints and 50% async batch pricing.",
   },
   {
     id: "google-gemini",
     name: "Google Gemini",
     shortCode: "GG",
-    summary: "Long-context Pro and cost-efficient Flash models.",
-  },
-  {
-    id: "mistral",
-    name: "Mistral",
-    shortCode: "MS",
-    summary: "Efficient open-weight and enterprise instruction models.",
+    summary:
+      "Gemini 4 Carbon, Hydrogen, and 3.5 Flash-Lite tiers with implicit/explicit context caching and batch support.",
   },
   {
     id: "deepseek",
     name: "DeepSeek",
     shortCode: "DS",
-    summary: "Cost-competitive chat and reasoning models for scale.",
+    summary:
+      "DeepSeek V4 Pro and V4.1 Flash models offering competitive peak/off-peak rates and automatic disk context caching.",
   },
   {
-    id: "groq",
-    name: "Groq",
-    shortCode: "GQ",
-    summary: "Ultra-low-latency inference across hosted open models.",
+    id: "mistral-ai",
+    name: "Mistral AI",
+    shortCode: "MS",
+    summary:
+      "Mistral Large 4, Small 4, and Ministral 3 (3B) tiers for multilingual chat, extraction, and 50% batch discounts.",
+  },
+  {
+    id: "together-ai",
+    name: "Together AI",
+    shortCode: "TG",
+    summary:
+      "Hosted open-weight inference including Kimi K3.1 Pro, GLM-5.3, and MiniMax M3.1 Flash with serverless caching rates.",
   },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    id: "data-privacy",
-    question: "How does TokenMeter handle my data privacy?",
-    answer:
-      "TokenMeter does not require your API keys, prompt contents, or an account login. You only enter high-level workload estimates (such as request volume and token counts), keeping sensitive prompts and proprietary data completely out of the tool.",
-  },
-  {
     id: "calculation-accuracy",
-    question: "How accurate are the cost calculations?",
+    question: "How accurate are the savings estimates?",
     answer:
-      "Calculations are transparent estimates derived from your stated token counts and publicly listed per-token input and output rates. Actual provider bills can differ based on prompt caching, batch discounts, rate changes, or variations in real-world token length.",
+      "All cost totals and savings are calculated deterministically using official provider per-token pricing tables, documented cache write/read multipliers, minimum prefix thresholds, and provider-specific batch stacking rules. Assumptions such as an 80% cache hit rate on repeated prefixes, 70/30 default routing splits, and opt-in 20% committed capacity discounts are explicitly disclosed.",
   },
   {
-    id: "no-signup",
-    question: "Do I need to create an account or sign in?",
+    id: "quality-impact",
+    question: "Will cheaper models affect response quality?",
     answer:
-      "No. TokenMeter is open to use with zero login, signup, or credit card required. You can jump straight into the calculator when it is ready.",
+      "TokenMeter filters candidate models against task-specific quality tiers (Frontier, Good, Basic) and your selected quality requirement (Must stay frontier, Good enough is fine, or Cheapest that works). Recommendations also surface explicit capability trade-offs so you never silently downgrade mission-critical prompts.",
   },
   {
-    id: "supported-providers",
-    question: "Which AI providers are supported?",
+    id: "api-key-needed",
+    question: "Do I need to provide an API key?",
     answer:
-      "TokenMeter is built to compare workloads across six major LLM providers: OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq.",
+      "No. You never need to enter your own provider API keys, billing credentials, or an account password. You only supply workload volume and token estimates.",
   },
   {
-    id: "quality-tradeoffs",
-    question: "Does lowering AI costs mean sacrificing output quality?",
+    id: "multiple-workloads",
+    question: "Can I analyze multiple workloads?",
     answer:
-      "Not necessarily. Many teams overpay by sending every classification, summarization, or extraction call to an expensive flagship model. TokenMeter helps you evaluate cost differences across tiers so you can match model capability to each task.",
+      "Yes. You can configure multiple independent workloads—each with its own provider, model, request count, token length, task type, and quality requirement—and inspect both per-workload optimization breakdowns and combined monthly and annual totals.",
+  },
+  {
+    id: "data-privacy",
+    question: "How is my workload and report information protected?",
+    answer:
+      "Workloads are saved locally in your browser until you explicitly save a report. When saving a report, contact fields (email, company, role) are stored privately and excluded from public /report/[shareId] URLs via an explicit server-side allowlist. API keys remain strictly server-side.",
   },
 ];

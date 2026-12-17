@@ -111,6 +111,9 @@ export function generateShareId(): string {
 export function recalculateReportFromPayload(payload: SaveReportRequestPayload) {
   const workloadInputs: WorkloadInput[] = payload.workloads.map((item, idx) => ({
     id: item.id ?? String(idx + 1),
+    ...(item.name && item.name.trim() !== ""
+      ? { name: item.name.trim().slice(0, 80) }
+      : {}),
     provider: item.provider,
     model: item.model,
     monthlyRequests: item.monthlyRequests,
@@ -162,6 +165,9 @@ export function recalculateReportFromPayload(payload: SaveReportRequestPayload) 
 
   const sanitizedWorkloads = payload.workloads.map((w, idx) => ({
     index: idx,
+    ...(w.name && w.name.trim() !== ""
+      ? { name: w.name.trim().slice(0, 80) }
+      : {}),
     provider: w.provider,
     model: w.model,
     monthlyRequests: Number(w.monthlyRequests),

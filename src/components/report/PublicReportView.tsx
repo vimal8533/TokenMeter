@@ -1,12 +1,17 @@
 import Link from "next/link";
-import { AppHeader } from "@/components/calculator/AppHeader";
 import { SavingsBreakdownChart } from "@/components/calculator/SavingsBreakdownChart";
+import { SpendTrajectoryChart } from "@/components/calculator/SpendTrajectoryChart";
+import { ShareReportButton } from "@/components/report/ShareReportButton";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { ArrowRightIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { SiteFooter } from "@/components/ui/SiteFooter";
 import { formatUsd } from "@/lib/calculator";
 import type { PublicSavingsReport } from "@/lib/public-reports";
 import { formatSavingsPercentage } from "@/lib/recommendations";
 
 interface PublicReportViewProps {
   report: PublicSavingsReport;
+  isSampleDemo?: boolean;
 }
 
 function formatUtcDate(isoTimestamp: string): string {
@@ -22,342 +27,381 @@ function formatUtcDate(isoTimestamp: string): string {
   }).format(parsed);
 }
 
-function formatStrategyLabel(strategy: string): string {
-  if (strategy === "full-model-switching") {
-    return "Full Model Switching";
-  }
-  if (strategy === "dynamic-routing") {
-    return "Dynamic Routing";
-  }
-  return "Retained Current Model";
-}
-
 /**
- * Renders an anonymized, read-only public cost optimization report containing
- * strictly allowlisted non-personal pricing and workload fields.
+ * Screen 5 — Read-only public savings report displaying anonymized workload economics,
+ * charts, recommended model mapping, and optimization breakdown without private lead data.
  */
-export function PublicReportView({ report }: PublicReportViewProps) {
+export function PublicReportView({
+  report,
+  isSampleDemo = false,
+}: PublicReportViewProps) {
   const { summary, settings, strategyContributions, workloads } = report;
+  const sharePath = isSampleDemo
+    ? "/sample-report"
+    : `/report/${report.shareId}`;
+
+  const strategiesList = [
+    {
+      name: "1. Model Switching",
+      explanation:
+        "Switches baseline models to lower-cost verified models meeting task quality and context requirements.",
+      savings: strategyContributions.modelSwitchingMonthly,
+      assumption:
+        "Evaluated first against official list pricing without degrading minimum required task quality tiers.",
+    },
+    {
+      name: "2. Prompt Caching",
+      explanation:
+        "Applies official cached input read/write pricing to repeated prompt prefixes above provider minimum lengths.",
+      savings: strategyContributions.promptCachingMonthly,
+      assumption:
+        "Assumes an 80% cache-hit rate on repeated prefixes (20% cache writes/misses); output costs stay unchanged.",
+    },
+    {
+      name: "3. Batch Processing",
+      explanation:
+        "Applies provider-specific asynchronous 24-hour batch discounts strictly to batch-eligible requests.",
+      savings: strategyContributions.batchProcessingMonthly,
+      assumption:
+        "Stacks with prompt caching only where officially supported (Anthropic); regular traffic remains at standard rates.",
+    },
+    {
+      name: "4. Dynamic Routing",
+      explanation:
+        "Routes simpler requests to a smaller eligible model while retaining the baseline model for complex prompts.",
+      savings: strategyContributions.dynamicRoutingMonthly,
+      assumption: `Evaluated at ${settings.simpleRoutingPercentage}% simple / ${settings.complexRoutingPercentage}% complex split as an alternative to full model switching.`,
+    },
+    {
+      name: "5. Committed Capacity",
+      explanation:
+        "Evaluates an optional flat commitment discount against non-stacked list pricing.",
+      savings: strategyContributions.committedCapacityMonthly,
+      assumption: settings.committedCapacityEnabled
+        ? "Enabled with an illustrative 20% flat list-price discount assumption (minimum spend obligations apply)."
+        : "Opt-in disabled by default; requires contractual minimum spend commitments.",
+    },
+  ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <AppHeader />
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {/* Top Banner */}
-        <section className="rounded-lg border border-slate-200 border-l-4 border-l-[#0f2942] bg-white p-6 shadow-2xs">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">
-                  Shared Savings Report
-                </span>
-                <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                  Generated {formatUtcDate(report.createdAt)} UTC
-                </span>
-              </div>
-              <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">
-                LLM Cost Optimization Summary
-              </h1>
-              <p className="mt-1 text-xs leading-5 text-slate-600">
-                Read-only TokenMeter estimate across {workloads.length}{" "}
-                {workloads.length === 1 ? "workload" : "workloads"}. Personal
-                contact, company, and account fields are omitted from public
-                reports.
-              </p>
-            </div>
-
-            <div className="shrink-0">
-              <Link
-                href="/"
-                className="inline-flex w-full items-center justify-center rounded-md bg-[#0f2942] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#0a1c2e] focus:ring-2 focus:ring-[#0f2942] focus:ring-offset-2 focus:outline-none sm:w-auto"
-              >
-                Run Your Own Estimate
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Key Metrics & Optimization Strategies Overview */}
-        <section
-          aria-labelledby="public-report-overview-heading"
-          className="mt-6 rounded-lg border border-slate-200 bg-white shadow-2xs"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
-            <div>
-              <h2
-                id="public-report-overview-heading"
-                className="text-sm font-semibold text-slate-900"
-              >
-                Cost &amp; Savings Overview
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Verified server-recalculated baseline spend vs optimized monthly
-                and annual totals.
-              </p>
-            </div>
-            <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 tabular-nums">
-              {workloads.length}{" "}
-              {workloads.length === 1 ? "Workload" : "Workloads"}
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
+      {/* Screen 5 Header */}
+      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white">
+        <div className="mx-auto flex min-h-16 max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <BrandLogo href="/" size="sm" />
+            <span className="hidden text-slate-300 sm:inline">/</span>
+            <span className="font-mono-code rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-[#64748B]">
+              {isSampleDemo
+                ? "Sample Demo Report"
+                : `ID: ${report.shareId.slice(0, 8)}…`}
+            </span>
+            <span className="hidden text-xs text-[#64748B] md:inline">
+              {isSampleDemo
+                ? "Illustrative Demo"
+                : `${formatUtcDate(report.createdAt)} UTC`}
             </span>
           </div>
 
-          <div className="divide-y divide-slate-200">
-            <div className="bg-slate-50/50 px-6 py-5">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                <div className="rounded-md border border-slate-200 bg-white p-3.5">
-                  <p className="text-xs font-medium text-slate-500">
-                    Original monthly cost
-                  </p>
-                  <p className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
-                    {formatUsd(summary.currentMonthlyCost)}
-                  </p>
-                </div>
+          <div className="flex items-center gap-2">
+            <ShareReportButton sharePath={sharePath} />
+            <Link
+              href="/calculator"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] sm:text-sm"
+            >
+              <span>New Analysis</span>
+              <ArrowRightIcon className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </header>
 
-                <div className="rounded-md border border-slate-200 border-l-4 border-l-[#0f2942] bg-white p-3.5">
-                  <p className="text-xs font-medium text-slate-500">
-                    Optimized monthly cost
-                  </p>
-                  <p className="mt-1 text-lg font-semibold text-[#0f2942] tabular-nums">
-                    {formatUsd(summary.optimizedMonthlyCost)}
-                  </p>
-                </div>
+      <main className="mx-auto w-full max-w-[1200px] flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {isSampleDemo && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-xs text-amber-900"
+          >
+            <p>
+              <span className="font-semibold">Illustrative Demo Report:</span>{" "}
+              Figures below show an example three-workload configuration calculated
+              with TokenMeter&apos;s deterministic rate engine—not actual customer results.
+            </p>
+            <Link
+              href="/calculator"
+              className="shrink-0 font-semibold text-[#0F172A] underline underline-offset-2"
+            >
+              Configure your workloads &rarr;
+            </Link>
+          </div>
+        )}
 
-                <div className="rounded-md border border-slate-200 bg-white p-3.5">
-                  <p className="text-xs font-medium text-slate-500">
-                    Monthly savings
-                  </p>
-                  <p
-                    className={
-                      summary.monthlySavings > 0
-                        ? "mt-1 text-lg font-semibold text-emerald-700 tabular-nums"
-                        : "mt-1 text-lg font-semibold text-slate-700 tabular-nums"
-                    }
-                  >
-                    {formatUsd(summary.monthlySavings)}
-                  </p>
-                </div>
-
-                <div className="rounded-md border border-slate-200 bg-white p-3.5">
-                  <p className="text-xs font-medium text-slate-500">
-                    Annual savings
-                  </p>
-                  <p
-                    className={
-                      summary.annualSavings > 0
-                        ? "mt-1 text-lg font-semibold text-emerald-700 tabular-nums"
-                        : "mt-1 text-lg font-semibold text-slate-700 tabular-nums"
-                    }
-                  >
-                    {formatUsd(summary.annualSavings)}
-                  </p>
-                </div>
-
-                <div className="rounded-md border border-slate-200 bg-white p-3.5">
-                  <p className="text-xs font-medium text-slate-500">
-                    Savings percentage
-                  </p>
-                  <p
-                    className={
-                      summary.savingsPercentage > 0
-                        ? "mt-1 text-lg font-semibold text-emerald-700 tabular-nums"
-                        : "mt-1 text-lg font-semibold text-slate-700 tabular-nums"
-                    }
-                  >
-                    {formatSavingsPercentage(summary.savingsPercentage)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                    Optimization Strategies Breakdown
-                  </h3>
-                  <span className="text-[11px] text-slate-500">
-                    Routing split: {settings.simpleRoutingPercentage}% simple /{" "}
-                    {settings.complexRoutingPercentage}% complex &middot;
-                    Committed capacity:{" "}
-                    {settings.committedCapacityEnabled
-                      ? "Enabled (20% assumed list discount)"
-                      : "Disabled"}
-                  </span>
-                </div>
-
-                <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs">
-                    <span className="font-medium text-slate-600">
-                      Model switching
-                    </span>
-                    <span className="font-semibold text-slate-900 tabular-nums">
-                      {formatUsd(strategyContributions.modelSwitchingMonthly)} /
-                      mo
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs">
-                    <span className="font-medium text-slate-600">
-                      Dynamic routing
-                    </span>
-                    <span className="font-semibold text-slate-900 tabular-nums">
-                      {formatUsd(strategyContributions.dynamicRoutingMonthly)} /
-                      mo
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs">
-                    <span className="font-medium text-slate-600">
-                      Prompt caching
-                    </span>
-                    <span className="font-semibold text-slate-900 tabular-nums">
-                      {formatUsd(strategyContributions.promptCachingMonthly)} /
-                      mo
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs">
-                    <span className="font-medium text-slate-600">
-                      Batch processing
-                    </span>
-                    <span className="font-semibold text-slate-900 tabular-nums">
-                      {formatUsd(strategyContributions.batchProcessingMonthly)} /
-                      mo
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs">
-                    <span className="font-medium text-slate-600">
-                      Committed capacity
-                    </span>
-                    <span className="font-semibold text-slate-900 tabular-nums">
-                      {formatUsd(
-                        strategyContributions.committedCapacityMonthly,
-                      )}{" "}
-                      / mo
-                    </span>
-                  </div>
-                </div>
-              </div>
+        {/* Title & Privacy Banner */}
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-xs font-semibold tracking-wider text-[#059669] uppercase">
+                {isSampleDemo
+                  ? "Illustrative Optimization Report"
+                  : "Verified Public Savings Report"}
+              </p>
+              <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
+                LLM Cost Optimization Summary
+              </h1>
+              <p className="mt-1 text-xs leading-5 text-[#64748B]">
+                Report ID:{" "}
+                <span className="font-mono-code text-[#0F172A]">
+                  {report.shareId}
+                </span>{" "}
+                &middot; Generated{" "}
+                {isSampleDemo
+                  ? "with sample data"
+                  : `${formatUtcDate(report.createdAt)} UTC`}
+              </p>
             </div>
 
-            {/* Reusable Savings Breakdown Chart */}
-            <SavingsBreakdownChart
-              savings={{
-                modelSwitchingMonthly:
-                  strategyContributions.modelSwitchingMonthly,
-                promptCachingMonthly:
-                  strategyContributions.promptCachingMonthly,
-                batchProcessingMonthly:
-                  strategyContributions.batchProcessingMonthly,
-                dynamicRoutingMonthly:
-                  strategyContributions.dynamicRoutingMonthly,
-                committedCapacityMonthly:
-                  strategyContributions.committedCapacityMonthly,
-                totalMonthlySavings: summary.monthlySavings,
-              }}
-            />
-
-            {/* Workload Details & Recommended Models */}
-            <div className="space-y-4 px-6 py-5">
-              <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                Workload Details &amp; Recommended Models
-              </h3>
-
-              <div className="space-y-4">
-                {workloads.map((w) => (
-                  <div
-                    key={w.index}
-                    className="rounded-md border border-slate-200 bg-slate-50/60 p-4 sm:p-5"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-3">
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">
-                          Workload {w.index + 1} &middot; {w.provider}{" "}
-                          {w.modelDisplayName}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                          Task: {w.taskType} &middot; Requirement:{" "}
-                          {w.qualityRequirement} &middot; Strategy:{" "}
-                          {formatStrategyLabel(w.selectedStrategy)}
-                        </p>
-                      </div>
-
-                      <div className="text-right text-xs tabular-nums">
-                        {w.recommendedModelDisplayName ? (
-                          <p className="font-semibold text-emerald-700">
-                            Recommended:{" "}
-                            {w.recommendedProvider
-                              ? `${w.recommendedProvider} `
-                              : ""}
-                            {w.recommendedModelDisplayName}
-                          </p>
-                        ) : (
-                          <p className="font-medium text-slate-700">
-                            Retained current model
-                          </p>
-                        )}
-                        {w.baselineMonthlyCost !== null &&
-                          w.finalOptimizedMonthlyCost !== null && (
-                            <p className="mt-0.5 text-slate-500">
-                              {formatUsd(w.baselineMonthlyCost)} &rarr;{" "}
-                              {formatUsd(w.finalOptimizedMonthlyCost)} / mo
-                            </p>
-                          )}
-                      </div>
-                    </div>
-
-                    <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
-                      <div className="rounded border border-slate-200 bg-white p-3">
-                        <dt className="text-[11px] text-slate-500">
-                          Monthly requests
-                        </dt>
-                        <dd className="mt-1 font-semibold text-slate-900 tabular-nums">
-                          {w.monthlyRequests.toLocaleString()}
-                        </dd>
-                      </div>
-                      <div className="rounded border border-slate-200 bg-white p-3">
-                        <dt className="text-[11px] text-slate-500">
-                          Input tokens / req
-                        </dt>
-                        <dd className="mt-1 font-semibold text-slate-900 tabular-nums">
-                          {w.inputTokens.toLocaleString()}
-                        </dd>
-                      </div>
-                      <div className="rounded border border-slate-200 bg-white p-3">
-                        <dt className="text-[11px] text-slate-500">
-                          Output tokens / req
-                        </dt>
-                        <dd className="mt-1 font-semibold text-slate-900 tabular-nums">
-                          {w.outputTokens.toLocaleString()}
-                        </dd>
-                      </div>
-                      <div className="rounded border border-slate-200 bg-white p-3">
-                        <dt className="text-[11px] text-slate-500">
-                          Repeated prefix
-                        </dt>
-                        <dd className="mt-1 font-semibold text-slate-900 tabular-nums">
-                          {w.repeatedPrefixPercentage}%
-                        </dd>
-                      </div>
-                      <div className="rounded border border-slate-200 bg-white p-3">
-                        <dt className="text-[11px] text-slate-500">
-                          Batch eligible
-                        </dt>
-                        <dd className="mt-1 font-semibold text-slate-900 tabular-nums">
-                          {w.batchEligiblePercentage}%
-                        </dd>
-                      </div>
-                    </dl>
-                  </div>
-                ))}
-              </div>
+            <div className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#64748B]">
+              <ShieldCheckIcon className="h-4 w-4 shrink-0 text-[#059669]" />
+              <span>
+                Anonymized view · Personal contact &amp; company info omitted
+              </span>
             </div>
+          </div>
+
+          {/* 6 Report Summary KPIs */}
+          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <dt className="text-[11px] font-medium text-[#64748B]">
+                Spend Reduction
+              </dt>
+              <dd className="mt-1 text-lg font-semibold text-[#059669] tabular-nums">
+                {formatSavingsPercentage(summary.savingsPercentage)}
+              </dd>
+            </div>
+
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <dt className="text-[11px] font-medium text-[#64748B]">
+                Workloads
+              </dt>
+              <dd className="mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
+                {workloads.length}
+              </dd>
+            </div>
+
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <dt className="text-[11px] font-medium text-[#64748B]">
+                Current Monthly Spend
+              </dt>
+              <dd className="mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
+                {formatUsd(summary.currentMonthlyCost)}
+              </dd>
+            </div>
+
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <dt className="text-[11px] font-medium text-[#64748B]">
+                Optimized Monthly Spend
+              </dt>
+              <dd className="mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
+                {formatUsd(summary.optimizedMonthlyCost)}
+              </dd>
+            </div>
+
+            <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
+              <dt className="text-[11px] font-medium text-[#059669]">
+                Net Monthly Savings
+              </dt>
+              <dd className="mt-1 text-lg font-semibold text-[#059669] tabular-nums">
+                {formatUsd(summary.monthlySavings)}
+              </dd>
+            </div>
+
+            <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
+              <dt className="text-[11px] font-medium text-[#059669]">
+                Projected Annual Savings
+              </dt>
+              <dd className="mt-1 text-lg font-semibold text-[#059669] tabular-nums">
+                {formatUsd(summary.annualSavings)}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        {/* Trajectory & Contribution Charts */}
+        <section
+          aria-label="Report financial projections and savings breakdown"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+        >
+          <SpendTrajectoryChart
+            currentMonthlyCost={summary.currentMonthlyCost}
+            optimizedMonthlyCost={summary.optimizedMonthlyCost}
+          />
+
+          <SavingsBreakdownChart
+            savings={{
+              modelSwitchingMonthly: strategyContributions.modelSwitchingMonthly,
+              promptCachingMonthly: strategyContributions.promptCachingMonthly,
+              batchProcessingMonthly:
+                strategyContributions.batchProcessingMonthly,
+              dynamicRoutingMonthly: strategyContributions.dynamicRoutingMonthly,
+              committedCapacityMonthly:
+                strategyContributions.committedCapacityMonthly,
+              totalMonthlySavings: summary.monthlySavings,
+            }}
+          />
+        </section>
+
+        {/* Recommended Model Mapping Table */}
+        <section
+          aria-labelledby="public-model-mapping-heading"
+          className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+        >
+          <div className="border-b border-[#E2E8F0] px-5 py-4 sm:px-6">
+            <h2
+              id="public-model-mapping-heading"
+              className="text-sm font-semibold text-[#0F172A]"
+            >
+              Recommended Model Mapping
+            </h2>
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              Per-workload model transitions, task quality tiers, and verified
+              monthly savings.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-xs">
+              <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                <tr>
+                  <th className="px-5 py-3 font-medium">Workload</th>
+                  <th className="px-5 py-3 font-medium">Baseline Model</th>
+                  <th className="px-5 py-3 font-medium">Recommended Model</th>
+                  <th className="px-5 py-3 font-medium">Quality Tier</th>
+                  <th className="px-5 py-3 text-right font-medium">
+                    Monthly Savings
+                  </th>
+                  <th className="px-5 py-3 font-medium">Explanation</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] bg-white">
+                {workloads.map((w) => {
+                  const workloadTitle =
+                    w.name && w.name.trim() !== ""
+                      ? w.name
+                      : `Workload ${w.index + 1}`;
+                  const monthlyWorkloadSavings =
+                    w.baselineMonthlyCost !== null &&
+                    w.finalOptimizedMonthlyCost !== null
+                      ? Math.max(
+                          0,
+                          w.baselineMonthlyCost - w.finalOptimizedMonthlyCost,
+                        )
+                      : 0;
+                  const recommendedLabel = w.recommendedModelDisplayName
+                    ? `${w.recommendedProvider ? `${w.recommendedProvider} ` : ""}${w.recommendedModelDisplayName}`
+                    : `${w.provider} ${w.modelDisplayName} (Retained)`;
+
+                  return (
+                    <tr key={w.index} className="align-top">
+                      <td className="px-5 py-3.5">
+                        <p className="font-semibold text-[#0F172A]">
+                          {workloadTitle}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#64748B]">
+                          {w.taskType} &middot;{" "}
+                          {w.monthlyRequests.toLocaleString()} req/mo
+                        </p>
+                      </td>
+                      <td className="font-mono-code px-5 py-3.5 text-[#64748B]">
+                        {w.provider} {w.modelDisplayName}
+                      </td>
+                      <td className="font-mono-code px-5 py-3.5 font-medium text-[#0F172A]">
+                        {recommendedLabel}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-[#0F172A]">
+                          {w.recommendedQualityTier ?? w.qualityRequirement}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-semibold text-[#059669] tabular-nums">
+                        {formatUsd(monthlyWorkloadSavings)} / mo
+                      </td>
+                      <td className="max-w-xs px-5 py-3.5 leading-5 text-[#64748B]">
+                        {w.recommendationExplanation ??
+                          `Evaluated for ${w.taskType} (${w.qualityRequirement}).`}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Optimization Breakdown */}
+        <section
+          aria-labelledby="public-optimization-breakdown-heading"
+          className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4">
+            <div>
+              <h2
+                id="public-optimization-breakdown-heading"
+                className="text-sm font-semibold text-[#0F172A]"
+              >
+                Optimization Breakdown
+              </h2>
+              <p className="mt-0.5 text-xs text-[#64748B]">
+                Strategy contributions reconciled without double-counting against
+                total monthly savings.
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-[#059669] tabular-nums">
+              Total: {formatUsd(summary.monthlySavings)} / mo
+            </span>
+          </div>
+
+          <div className="mt-4 divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0]">
+            {strategiesList.map((strategy) => (
+              <div
+                key={strategy.name}
+                className="flex flex-col justify-between gap-3 bg-white p-4 sm:flex-row sm:items-start"
+              >
+                <div className="max-w-2xl space-y-1">
+                  <p className="text-xs font-semibold text-[#0F172A]">
+                    {strategy.name}
+                  </p>
+                  <p className="text-xs leading-5 text-[#64748B]">
+                    {strategy.explanation}
+                  </p>
+                  <p className="text-[11px] leading-4 text-[#64748B]">
+                    <span className="font-medium text-[#0F172A]">
+                      Assumptions:
+                    </span>{" "}
+                    {strategy.assumption}
+                  </p>
+                </div>
+
+                <div className="shrink-0 text-left sm:text-right">
+                  <p className="text-[11px] text-[#64748B]">
+                    Estimated monthly savings
+                  </p>
+                  <p
+                    className={
+                      strategy.savings > 0
+                        ? "mt-0.5 text-sm font-semibold text-[#059669] tabular-nums"
+                        : "mt-0.5 text-sm font-semibold text-[#0F172A] tabular-nums"
+                    }
+                  >
+                    {formatUsd(strategy.savings)} / mo
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-          <span>TokenMeter · Anonymized Public Cost Report</span>
-          <span>Report ID: {report.shareId}</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

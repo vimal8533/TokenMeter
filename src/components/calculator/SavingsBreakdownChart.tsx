@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   Bar,
   BarChart,
@@ -84,12 +84,12 @@ function CustomSavingsTooltip({
   const periodSuffix = period === "annual" ? "/ yr" : "/ mo";
 
   return (
-    <div className="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm">
-      <p className="font-semibold text-slate-900">{datum.label}</p>
-      <p className="mt-1 font-semibold text-[#0f2942] tabular-nums">
+    <div className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs shadow-md">
+      <p className="font-semibold text-[#0F172A]">{datum.label}</p>
+      <p className="mt-1 font-semibold text-[#059669] tabular-nums">
         {formatUsd(datum.amount)} {periodSuffix}
       </p>
-      <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+      <p className="mt-0.5 text-[11px] text-[#64748B] tabular-nums">
         {datum.sharePercent.toFixed(1)}% of total savings
       </p>
     </div>
@@ -100,12 +100,21 @@ function formatYAxisCurrency(value: number): string {
   return formatUsd(value);
 }
 
+const emptySubscribe = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
+
 /**
  * Responsive Recharts bar chart visualizing deterministic savings
  * contributions across all five optimization strategies.
  */
 export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
   const [period, setPeriod] = useState<SavingsPeriod>("monthly");
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    getClientMounted,
+    getServerMounted,
+  );
   const chartData = buildSavingsChartData(savings, period);
   const periodLabel = period === "annual" ? "Annual" : "Monthly";
   const accessibleSummary = chartData.bars
@@ -115,19 +124,19 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
   return (
     <div
       aria-labelledby="savings-breakdown-chart-heading"
-      className="px-6 py-5"
+      className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3
             id="savings-breakdown-chart-heading"
-            className="text-xs font-semibold tracking-wider text-slate-500 uppercase"
+            className="text-sm font-semibold text-[#0F172A]"
           >
-            Savings Breakdown Chart
+            Savings Contribution by Strategy
           </h3>
-          <p className="mt-0.5 text-xs text-slate-500">
-            {periodLabel} net savings by strategy without double-counting (total:{" "}
-            <span className="font-semibold text-emerald-700 tabular-nums">
+          <p className="mt-0.5 text-xs text-[#64748B]">
+            {periodLabel} net savings without double-counting (total:{" "}
+            <span className="font-semibold text-[#059669] tabular-nums">
               {chartData.formattedTotalSavings}
             </span>
             ).
@@ -137,7 +146,7 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
         <div
           role="group"
           aria-label="Savings chart billing period"
-          className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5"
+          className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5"
         >
           <button
             type="button"
@@ -145,8 +154,8 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
             onClick={() => setPeriod("monthly")}
             className={
               period === "monthly"
-                ? "cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-[#0f2942] shadow-2xs focus:ring-2 focus:ring-[#0f2942]/20 focus:outline-none"
-                : "cursor-pointer rounded px-3 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 focus:ring-2 focus:ring-[#0f2942]/20 focus:outline-none"
+                ? "cursor-pointer rounded-md bg-white px-3 py-1 text-xs font-medium text-[#0F172A] shadow-2xs ring-1 ring-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
+                : "cursor-pointer rounded-md px-3 py-1 text-xs font-medium text-[#64748B] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
             }
           >
             Monthly
@@ -157,8 +166,8 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
             onClick={() => setPeriod("annual")}
             className={
               period === "annual"
-                ? "cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-[#0f2942] shadow-2xs focus:ring-2 focus:ring-[#0f2942]/20 focus:outline-none"
-                : "cursor-pointer rounded px-3 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 focus:ring-2 focus:ring-[#0f2942]/20 focus:outline-none"
+                ? "cursor-pointer rounded-md bg-white px-3 py-1 text-xs font-medium text-[#0F172A] shadow-2xs ring-1 ring-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
+                : "cursor-pointer rounded-md px-3 py-1 text-xs font-medium text-[#64748B] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
             }
           >
             Annual
@@ -169,7 +178,7 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
       {!chartData.hasAnySavings && (
         <p
           role="status"
-          className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600"
+          className="mt-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#64748B]"
         >
           No savings identified for the current configuration ($0.00 across all
           five optimization strategies).
@@ -179,58 +188,64 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
       <div
         role="img"
         aria-label={`${periodLabel} savings breakdown bar chart. Total ${chartData.formattedTotalSavings}. ${accessibleSummary}`}
-        className="mt-4 min-w-0 w-full rounded-md border border-slate-200 bg-white p-3 sm:p-4"
+        className="mt-4 min-w-0 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/50 p-3 sm:p-4"
       >
         <div className="h-[260px] w-full min-w-0">
-          <ResponsiveContainer
-            width="100%"
-            height="100%"
-            minWidth={0}
-            initialDimension={{ width: 640, height: 260 }}
-          >
-            <BarChart
-              accessibilityLayer
-              data={chartData.bars}
-              margin={{ top: 12, right: 12, left: 4, bottom: 26 }}
+          {isMounted ? (
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={0}
+              initialDimension={{ width: 640, height: 260 }}
             >
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                stroke="#e2e8f0"
-              />
-              <XAxis
-                dataKey="label"
-                interval={0}
-                axisLine={{ stroke: "#cbd5e1" }}
-                tickLine={false}
-                tick={WrappedXAxisTick}
-                height={42}
-              />
-              <YAxis
-                width={80}
-                axisLine={false}
-                tickLine={false}
-                tick={{ fontSize: 11, fill: "#475569" }}
-                tickFormatter={formatYAxisCurrency}
-                domain={chartData.hasAnySavings ? [0, "auto"] : [0, 1]}
-              />
-              <Tooltip
-                cursor={{ fill: "#f8fafc" }}
-                content={(tooltipProps) => (
-                  <CustomSavingsTooltip
-                    active={tooltipProps.active}
-                    payload={tooltipProps.payload}
-                    period={period}
-                  />
-                )}
-              />
-              <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={56}>
-                {chartData.bars.map((entry) => (
-                  <Cell key={entry.key} fill={entry.fill} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+              <BarChart
+                accessibilityLayer
+                data={chartData.bars}
+                margin={{ top: 12, right: 12, left: 4, bottom: 26 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="#e2e8f0"
+                />
+                <XAxis
+                  dataKey="label"
+                  interval={0}
+                  axisLine={{ stroke: "#cbd5e1" }}
+                  tickLine={false}
+                  tick={WrappedXAxisTick}
+                  height={42}
+                />
+                <YAxis
+                  width={80}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fill: "#475569" }}
+                  tickFormatter={formatYAxisCurrency}
+                  domain={chartData.hasAnySavings ? [0, "auto"] : [0, 1]}
+                />
+                <Tooltip
+                  cursor={{ fill: "#f8fafc" }}
+                  content={(tooltipProps) => (
+                    <CustomSavingsTooltip
+                      active={tooltipProps.active}
+                      payload={tooltipProps.payload}
+                      period={period}
+                    />
+                  )}
+                />
+                <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={56}>
+                  {chartData.bars.map((entry) => (
+                    <Cell key={entry.key} fill={entry.fill} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-full items-center justify-center rounded-md bg-white text-xs text-[#64748B]">
+              Loading savings breakdown chart...
+            </div>
+          )}
         </div>
 
         {/* Concise visible legend/value strip matching navy + emerald theme */}

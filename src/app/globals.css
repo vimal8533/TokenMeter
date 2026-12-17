@@ -1,30 +1,51 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --tm-page-bg: #F8FAFC;
+  --tm-card-bg: #FFFFFF;
+  --tm-navy: #0F172A;
+  --tm-navy-hover: #1E293B;
+  --tm-secondary: #64748B;
+  --tm-border: #E2E8F0;
+  --tm-emerald: #059669;
+  --tm-emerald-bg: #ECFDF5;
+  --tm-error: #DC2626;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--tm-page-bg);
+  --color-foreground: var(--tm-navy);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--tm-page-bg);
+  color: var(--tm-navy);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background-color: var(--tm-page-bg);
+  color: var(--tm-navy);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -11,7 +11,7 @@ All automated tests run via Node's native test runner (`node --import ./tests/re
 
 ---
 
-## Test Inventory (14 Suites · 64 Tests)
+## Test Inventory (15 Suites · 69 Tests)
 
 | Test File | Scope Covered | Count |
 | :--- | :--- | :--- |
@@ -29,7 +29,8 @@ All automated tests run via Node's native test runner (`node --import ./tests/re
 | `tests/reports.test.ts` | Request payload Zod validation, invalid & large payload rejection, IP rate-limiting persistence, server-side savings recalculation, RPC persistence error & success handling | `6` |
 | `tests/public-report.test.ts` | UUID shareId validation, explicit public column allowlist excluding PII (`email`, `company`, `role`, `id`, `lead_id`), 404 on invalid/missing IDs, report sanitization | `4` |
 | `tests/email-reports.test.ts` | Resend email success with server-calculated HTML/link payload, failure preserving saved report, missing Resend env config handling, duplicate submission lock | `5` |
+| `tests/conversions.test.ts` | 12-month spend trajectory projections, consultation & price-alert Zod validation, server-side savings recalculation, duplicate-submission prevention, retry after DB failure, missing migration 503 handling, independent IP rate limiting | `5` |
 
 ## Scope Covered & Test Count
 
-*(All 64 tests span 14 test suites in `tests/`.)*
+*(All 69 tests span 15 test suites in `tests/`.)*

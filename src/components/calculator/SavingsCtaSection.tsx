@@ -1,11 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import {
+  ArrowRightIcon,
+  BellIcon,
+  CalendarIcon,
+  CheckIcon,
+  ExternalLinkIcon,
+} from "@/components/ui/Icons";
 import { formatUsd, type WorkloadInput } from "@/lib/calculator";
 import type { CombinedCommittedCapacitySummary } from "@/lib/committed-capacity";
-import type { EmailDeliveryResult } from "@/lib/email-service";
-import { MONTHLY_SPEND_BANDS } from "@/lib/reports-schema";
+import { PREFERRED_CONSULTATION_WINDOWS } from "@/lib/conversions-schema";
+import type { EmailDeliveryStatus } from "@/lib/email-service";
 import {
   resolveSavingsCta,
   type SavingsCtaDescriptor,
@@ -16,22 +22,34 @@ interface SavingsCtaSectionProps {
   workloads: WorkloadInput[];
   simpleRoutingPercentage: number;
   committedCapacityEnabled: boolean;
+  onNavigateSave: () => void;
 }
 
-type SaveStatus = "idle" | "loading" | "success" | "error";
-
-interface SavedReportInfo {
-  shareId: string;
-  monthlySavings: number;
-  optimizedMonthlyCost: number;
-  emailDelivery?: EmailDeliveryResult;
-}
+type SubmissionStatus = "idle" | "loading" | "success" | "error";
 
 function isValidEmailFormat(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
-function SaveReportForm({
+function serializeWorkloadsForApi(workloads: WorkloadInput[]) {
+  return workloads.map((item) => ({
+    id: item.id,
+    ...(item.name && item.name.trim() !== ""
+      ? { name: item.name.trim().slice(0, 80) }
+      : {}),
+    provider: item.provider,
+    model: item.model,
+    monthlyRequests: item.monthlyRequests,
+    inputTokens: item.inputTokens,
+    outputTokens: item.outputTokens,
+    taskType: item.taskType,
+    qualityRequirement: item.qualityRequirement,
+    repeatedPrefixPercentage: item.repeatedPrefixPercentage,
+    batchEligiblePercentage: item.batchEligiblePercentage,
+  }));
+}
+
+function ConsultationRequestForm({
   workloads,
   simpleRoutingPercentage,
   committedCapacityEnabled,
@@ -45,22 +63,28 @@ function SaveReportForm({
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
-  const [monthlySpendBand, setMonthlySpendBand] = useState("");
+  const [preferredWindow, setPreferredWindow] = useState<string>("Flexible");
+  const [notes, setNotes] = useState("");
   const [emailError, setEmailError] = useState("");
-  const [status, setStatus] = useState<SaveStatus>("idle");
+  const [status, setStatus] = useState<SubmissionStatus>("idle");
   const [serverError, setServerError] = useState("");
-  const [savedReport, setSavedReport] = useState<SavedReportInfo | null>(null);
-  const [copiedShareId, setCopiedShareId] = useState(false);
+  const [savedOutcome, setSavedOutcome] = useState<{
+    requestId: string;
+    estimatedMonthlySavings: number;
+    calendarUrl?: string;
+    emailDelivery: { status: EmailDeliveryStatus; message: string };
+  } | null>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "loading") {
+      return;
+    }
     const trimmedEmail = email.trim();
-
     if (!trimmedEmail) {
       setEmailError("Please enter your email address.");
       return;
     }
-
     if (!isValidEmailFormat(trimmedEmail)) {
       setEmailError("Please enter a valid email address.");
       return;
@@ -71,144 +95,87 @@ function SaveReportForm({
     setStatus("loading");
 
     try {
-      const response = await fetch("/api/reports", {
+      const response = await fetch("/api/consultations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          lead: {
-            email: trimmedEmail,
-            company: company.trim(),
-            role: role.trim(),
-            monthlySpendBand,
-          },
-          workloads: workloads.map((item) => ({
-            id: item.id,
-            provider: item.provider,
-            model: item.model,
-            monthlyRequests: item.monthlyRequests,
-            inputTokens: item.inputTokens,
-            outputTokens: item.outputTokens,
-            taskType: item.taskType,
-            qualityRequirement: item.qualityRequirement,
-            repeatedPrefixPercentage: item.repeatedPrefixPercentage,
-            batchEligiblePercentage: item.batchEligiblePercentage,
-          })),
+          email: trimmedEmail,
+          company: company.trim(),
+          role: role.trim(),
+          preferredWindow,
+          notes: notes.trim(),
+          workloads: serializeWorkloadsForApi(workloads),
           simpleRoutingPercentage,
           committedCapacityEnabled,
         }),
       });
 
       const payload = (await response.json().catch(() => null)) as {
-        shareId?: string;
-        summary?: {
-          monthlySavings?: number;
-          optimizedMonthlyCost?: number;
-        };
-        emailDelivery?: EmailDeliveryResult;
+        requestId?: string;
+        estimatedMonthlySavings?: number;
+        calendarUrl?: string;
+        emailDelivery?: { status: EmailDeliveryStatus; message: string };
         error?: string;
       } | null;
 
-      if (!response.ok || !payload?.shareId) {
+      if (!response.ok || !payload?.requestId) {
         setStatus("error");
         setServerError(
           payload?.error ??
-            "Unable to save your report right now. Please try again.",
+            "Unable to save your consultation request right now.",
         );
         return;
       }
 
       setStatus("success");
-      setSavedReport({
-        shareId: payload.shareId,
-        monthlySavings: payload.summary?.monthlySavings ?? 0,
-        optimizedMonthlyCost: payload.summary?.optimizedMonthlyCost ?? 0,
-        emailDelivery: payload.emailDelivery,
+      setSavedOutcome({
+        requestId: payload.requestId,
+        estimatedMonthlySavings: payload.estimatedMonthlySavings ?? 0,
+        calendarUrl: payload.calendarUrl,
+        emailDelivery: payload.emailDelivery ?? {
+          status: "skipped",
+          message: "Consultation request saved.",
+        },
       });
     } catch {
       setStatus("error");
       setServerError(
-        "Network error while saving your report. Please check your connection and try again.",
+        "Network error while sending your request. Please check your connection.",
       );
     }
   }
 
-  async function handleCopyReportLink() {
-    if (!savedReport?.shareId) {
-      return;
-    }
-    const shareUrl =
-      typeof window !== "undefined"
-        ? `${window.location.origin}/report/${savedReport.shareId}`
-        : `/report/${savedReport.shareId}`;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopiedShareId(true);
-    } catch {
-      setCopiedShareId(false);
-    }
-  }
-
-  if (status === "success" && savedReport) {
-    const reportHref = `/report/${savedReport.shareId}`;
-    const delivery = savedReport.emailDelivery;
-    const isEmailWarning =
-      delivery?.status === "failed" || delivery?.status === "skipped";
-
-    const titleText =
-      delivery?.status === "accepted"
-        ? "Savings report saved · Email request queued"
-        : delivery?.status === "duplicate_suppressed"
-          ? "Savings report saved · Duplicate email skipped"
-          : isEmailWarning
-            ? "Savings report saved · Email not sent"
-            : "Savings report saved";
-
+  if (status === "success" && savedOutcome) {
     return (
       <div
         role="status"
-        className="mt-4 rounded-md border border-emerald-200 bg-emerald-50/70 p-4 text-xs"
+        className="mt-4 rounded-lg border border-emerald-200 bg-[#ECFDF5] p-4 text-xs"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-semibold text-emerald-900">{titleText}</p>
-            <p className="mt-1 text-emerald-800 tabular-nums">
-              Server-verified savings: {formatUsd(savedReport.monthlySavings)} /
-              mo (optimized spend {formatUsd(savedReport.optimizedMonthlyCost)} /
-              mo).
+        <div className="flex items-start gap-2.5">
+          <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+          <div className="space-y-1.5">
+            <p className="font-semibold text-[#0F172A]">
+              Meterline consultation request saved
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopyReportLink}
-              className="cursor-pointer rounded border border-emerald-300 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-50 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
-            >
-              {copiedShareId ? "Link Copied" : "Copy Report Link"}
-            </button>
-            <Link
-              href={reportHref}
-              className="inline-flex items-center rounded bg-[#0f2942] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0a1c2e] focus:ring-2 focus:ring-[#0f2942] focus:ring-offset-1 focus:outline-none"
-            >
-              View Report
-            </Link>
+            <p className="text-[#0F172A]/80 tabular-nums">
+              Recorded server-verified opportunity of{" "}
+              {formatUsd(savedOutcome.estimatedMonthlySavings)} / mo (Request ID:{" "}
+              <span className="font-mono-code">{savedOutcome.requestId}</span>).
+            </p>
+            <p className="text-[#64748B]">{savedOutcome.emailDelivery.message}</p>
+            {savedOutcome.calendarUrl && (
+              <a
+                href={savedOutcome.calendarUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1E293B]"
+              >
+                <span>Open Meterline Scheduling Calendar</span>
+                <ExternalLinkIcon className="h-3.5 w-3.5" />
+              </a>
+            )}
           </div>
         </div>
-
-        {isEmailWarning ? (
-          <p
-            role="alert"
-            className="mt-2.5 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900"
-          >
-            {delivery?.message ??
-              "Your report was saved and is accessible via the link above, but the email could not be sent."}
-          </p>
-        ) : (
-          <p className="mt-2.5 text-[11px] leading-4 text-emerald-800">
-            {delivery?.message ??
-              "Share this anonymized report URL with your team (personal contact fields are omitted)."}
-          </p>
-        )}
       </div>
     );
   }
@@ -219,38 +186,32 @@ function SaveReportForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mt-4 rounded-md border border-slate-200 bg-slate-50/70 p-4"
+      className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5"
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
-            htmlFor="report-lead-email"
-            className="block text-xs font-medium text-slate-700"
+            htmlFor="consult-email"
+            className="block text-xs font-medium text-[#0F172A]"
           >
-            Email <span className="text-red-600">*</span>
+            Email <span className="text-[#DC2626]">*</span>
           </label>
           <input
-            id="report-lead-email"
+            id="consult-email"
             type="email"
             required
             disabled={isLoading}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (emailError) {
-                setEmailError("");
-              }
+              if (emailError) setEmailError("");
             }}
             placeholder="you@company.com"
             aria-invalid={Boolean(emailError)}
-            className={
-              emailError
-                ? "mt-1.5 block w-full rounded-md border border-red-400 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-red-600 focus:ring-2 focus:ring-red-600/15 focus:outline-none"
-                : "mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0f2942] focus:ring-2 focus:ring-[#0f2942]/15 focus:outline-none"
-            }
+            className="mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none"
           />
           {emailError && (
-            <p role="alert" className="mt-1 text-xs font-medium text-red-600">
+            <p role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
               {emailError}
             </p>
           )}
@@ -258,98 +219,301 @@ function SaveReportForm({
 
         <div>
           <label
-            htmlFor="report-lead-company"
-            className="block text-xs font-medium text-slate-700"
+            htmlFor="consult-company"
+            className="block text-xs font-medium text-[#0F172A]"
           >
-            Company <span className="text-slate-400">(optional)</span>
+            Company <span className="text-[#64748B]">(optional)</span>
           </label>
           <input
-            id="report-lead-company"
+            id="consult-company"
             type="text"
             maxLength={120}
             disabled={isLoading}
             value={company}
             onChange={(e) => setCompany(e.target.value)}
-            placeholder="Acme Labs"
-            className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0f2942] focus:ring-2 focus:ring-[#0f2942]/15 focus:outline-none"
+            placeholder="Acme Corp"
+            className="mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none"
           />
         </div>
 
         <div>
           <label
-            htmlFor="report-lead-role"
-            className="block text-xs font-medium text-slate-700"
+            htmlFor="consult-role"
+            className="block text-xs font-medium text-[#0F172A]"
           >
-            Role <span className="text-slate-400">(optional)</span>
+            Role <span className="text-[#64748B]">(optional)</span>
           </label>
           <input
-            id="report-lead-role"
+            id="consult-role"
             type="text"
             maxLength={120}
             disabled={isLoading}
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            placeholder="Engineering Lead, CTO"
-            className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0f2942] focus:ring-2 focus:ring-[#0f2942]/15 focus:outline-none"
+            placeholder="VP Engineering, CTO"
+            className="mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none"
           />
         </div>
 
         <div>
           <label
-            htmlFor="report-lead-spend-band"
-            className="block text-xs font-medium text-slate-700"
+            htmlFor="consult-window"
+            className="block text-xs font-medium text-[#0F172A]"
           >
-            Monthly spend band <span className="text-slate-400">(optional)</span>
+            Preferred timing
           </label>
           <select
-            id="report-lead-spend-band"
+            id="consult-window"
             disabled={isLoading}
-            value={monthlySpendBand}
-            onChange={(e) => setMonthlySpendBand(e.target.value)}
-            className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f2942] focus:ring-2 focus:ring-[#0f2942]/15 focus:outline-none"
+            value={preferredWindow}
+            onChange={(e) => setPreferredWindow(e.target.value)}
+            className="mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none"
           >
-            <option value="">Select spend band...</option>
-            {MONTHLY_SPEND_BANDS.map((band) => (
-              <option key={band} value={band}>
-                {band}
+            {PREFERRED_CONSULTATION_WINDOWS.map((option) => (
+              <option key={option} value={option}>
+                {option}
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="sm:col-span-2">
+          <label
+            htmlFor="consult-notes"
+            className="block text-xs font-medium text-[#0F172A]"
+          >
+            Architecture notes <span className="text-[#64748B]">(optional)</span>
+          </label>
+          <textarea
+            id="consult-notes"
+            rows={2}
+            maxLength={500}
+            disabled={isLoading}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Latency constraints, evaluation criteria, or committed spend questions..."
+            className="mt-1.5 block w-full resize-y rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none"
+          />
         </div>
       </div>
 
       {status === "error" && serverError && (
         <div
           role="alert"
-          className="mt-3 rounded-md border border-red-200 bg-red-50/80 px-3.5 py-2.5 text-xs text-red-800"
+          className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-[#DC2626]"
         >
           {serverError}
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[11px] text-slate-500">
-          Savings are recalculated server-side before saving and requesting
-          email delivery.
-        </p>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          disabled={isLoading}
+          onClick={onCancel}
+          className="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#0F172A] hover:bg-slate-50"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
+        >
+          {isLoading ? "Submitting request..." : "Request Consultation"}
+        </button>
+      </div>
+    </form>
+  );
+}
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={onCancel}
-            className="cursor-pointer rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:ring-2 focus:ring-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="cursor-pointer rounded-md bg-[#0f2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0a1c2e] focus:ring-2 focus:ring-[#0f2942] focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoading ? "Saving & emailing..." : "Save Report"}
-          </button>
+function PriceAlertSignupForm({
+  workloads,
+  simpleRoutingPercentage,
+  committedCapacityEnabled,
+  onCancel,
+}: {
+  workloads: WorkloadInput[];
+  simpleRoutingPercentage: number;
+  committedCapacityEnabled: boolean;
+  onCancel: () => void;
+}) {
+  const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [status, setStatus] = useState<SubmissionStatus>("idle");
+  const [serverError, setServerError] = useState("");
+  const [savedOutcome, setSavedOutcome] = useState<{
+    requestId: string;
+    emailDelivery: { status: EmailDeliveryStatus; message: string };
+  } | null>(null);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "loading") {
+      return;
+    }
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setEmailError("Please enter your email address.");
+      return;
+    }
+    if (!isValidEmailFormat(trimmedEmail)) {
+      setEmailError("Please enter a valid email address.");
+      return;
+    }
+
+    setEmailError("");
+    setServerError("");
+    setStatus("loading");
+
+    try {
+      const response = await fetch("/api/price-alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: trimmedEmail,
+          company: company.trim(),
+          workloads: serializeWorkloadsForApi(workloads),
+          simpleRoutingPercentage,
+          committedCapacityEnabled,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        requestId?: string;
+        emailDelivery?: { status: EmailDeliveryStatus; message: string };
+        error?: string;
+      } | null;
+
+      if (!response.ok || !payload?.requestId) {
+        setStatus("error");
+        setServerError(
+          payload?.error ??
+            "Unable to register your price-drop notification right now.",
+        );
+        return;
+      }
+
+      setStatus("success");
+      setSavedOutcome({
+        requestId: payload.requestId,
+        emailDelivery: payload.emailDelivery ?? {
+          status: "skipped",
+          message: "Price alert saved.",
+        },
+      });
+    } catch {
+      setStatus("error");
+      setServerError("Network error while saving your notification preference.");
+    }
+  }
+
+  if (status === "success" && savedOutcome) {
+    return (
+      <div
+        role="status"
+        className="mt-4 rounded-lg border border-emerald-200 bg-[#ECFDF5] p-4 text-xs"
+      >
+        <div className="flex items-start gap-2.5">
+          <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+          <div className="space-y-1">
+            <p className="font-semibold text-[#0F172A]">
+              Price-drop notification signup saved
+            </p>
+            <p className="text-[#0F172A]/80">
+              Signup ID:{" "}
+              <span className="font-mono-code">{savedOutcome.requestId}</span>
+            </p>
+            <p className="text-[#64748B]">{savedOutcome.emailDelivery.message}</p>
+          </div>
         </div>
+      </div>
+    );
+  }
+
+  const isLoading = status === "loading";
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5"
+    >
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="alert-email"
+            className="block text-xs font-medium text-[#0F172A]"
+          >
+            Email <span className="text-[#DC2626]">*</span>
+          </label>
+          <input
+            id="alert-email"
+            type="email"
+            required
+            disabled={isLoading}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (emailError) setEmailError("");
+            }}
+            placeholder="you@company.com"
+            aria-invalid={Boolean(emailError)}
+            className="mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none"
+          />
+          {emailError && (
+            <p role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+              {emailError}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="alert-company"
+            className="block text-xs font-medium text-[#0F172A]"
+          >
+            Company <span className="text-[#64748B]">(optional)</span>
+          </label>
+          <input
+            id="alert-company"
+            type="text"
+            maxLength={120}
+            disabled={isLoading}
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            placeholder="Acme Corp"
+            className="mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {status === "error" && serverError && (
+        <div
+          role="alert"
+          className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-[#DC2626]"
+        >
+          {serverError}
+        </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          disabled={isLoading}
+          onClick={onCancel}
+          className="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#0F172A] hover:bg-slate-50"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
+        >
+          {isLoading ? "Registering alert..." : "Notify Me When Prices Drop"}
+        </button>
       </div>
     </form>
   );
@@ -360,21 +524,30 @@ function SavingsCtaCardContent({
   workloads,
   simpleRoutingPercentage,
   committedCapacityEnabled,
+  onNavigateSave,
 }: {
   descriptor: SavingsCtaDescriptor;
   workloads: WorkloadInput[];
   simpleRoutingPercentage: number;
   committedCapacityEnabled: boolean;
+  onNavigateSave: () => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+
+  const Icon =
+    descriptor.variant === "book-call"
+      ? CalendarIcon
+      : descriptor.variant === "notify-price-drop"
+        ? BellIcon
+        : ArrowRightIcon;
 
   return (
     <section
       aria-labelledby="savings-cta-heading"
       className={
         descriptor.isProminent
-          ? "mt-6 rounded-lg border border-[#0f2942]/30 border-l-4 border-l-[#0f2942] bg-white p-6 shadow-2xs"
-          : "mt-6 rounded-lg border border-slate-200 bg-white p-6 shadow-2xs"
+          ? "rounded-xl border border-emerald-200 bg-[#ECFDF5]/60 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6"
+          : "rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6"
       }
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -382,71 +555,91 @@ function SavingsCtaCardContent({
           <p
             className={
               descriptor.isProminent
-                ? "text-xs font-semibold tracking-wider text-emerald-700 uppercase"
-                : "text-xs font-semibold tracking-wider text-slate-500 uppercase"
+                ? "text-xs font-semibold tracking-wider text-[#059669] uppercase"
+                : "text-xs font-semibold tracking-wider text-[#64748B] uppercase"
             }
           >
             {descriptor.eyebrow}
           </p>
           <h2
             id="savings-cta-heading"
-            className="mt-1 text-base font-semibold text-slate-900"
+            className="mt-1 text-base font-semibold text-[#0F172A]"
           >
             {descriptor.headline}
           </h2>
-          <p className="mt-1.5 text-xs leading-5 text-slate-600">
+          <p className="mt-1.5 text-xs leading-5 text-[#64748B]">
             {descriptor.description}
           </p>
         </div>
 
-        <div className="shrink-0">
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+          {descriptor.variant !== "save-report" && (
+            <button
+              type="button"
+              onClick={onNavigateSave}
+              className="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
+            >
+              Save Report
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={() => setIsOpen((prev) => !prev)}
-            aria-expanded={isOpen}
+            onClick={() => {
+              if (descriptor.variant === "save-report") {
+                onNavigateSave();
+              } else {
+                setIsOpen((prev) => !prev);
+              }
+            }}
+            aria-expanded={
+              descriptor.variant === "save-report" ? undefined : isOpen
+            }
             className={
               descriptor.isProminent
-                ? "w-full cursor-pointer rounded-md bg-[#0f2942] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0a1c2e] focus:ring-2 focus:ring-[#0f2942] focus:ring-offset-2 focus:outline-none sm:w-auto"
-                : "w-full cursor-pointer rounded-md border border-[#0f2942] bg-white px-4 py-2 text-sm font-medium text-[#0f2942] hover:bg-slate-50 focus:ring-2 focus:ring-[#0f2942] focus:ring-offset-2 focus:outline-none sm:w-auto"
+                ? "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] sm:w-auto"
+                : "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] sm:w-auto"
             }
           >
-            {descriptor.ctaLabel}
+            <Icon className="h-4 w-4" />
+            <span>{descriptor.ctaLabel}</span>
           </button>
         </div>
       </div>
 
-      {isOpen &&
-        (descriptor.variant === "save-report" ? (
-          <SaveReportForm
-            workloads={workloads}
-            simpleRoutingPercentage={simpleRoutingPercentage}
-            committedCapacityEnabled={committedCapacityEnabled}
-            onCancel={() => setIsOpen(false)}
-          />
-        ) : (
-          <div
-            role="status"
-            className="mt-4 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-700"
-          >
-            <span className="font-semibold text-slate-900">
-              Backend integration pending:
-            </span>{" "}
-            {descriptor.pendingIntegrationNotice}
-          </div>
-        ))}
+      {isOpen && descriptor.variant === "book-call" && (
+        <ConsultationRequestForm
+          workloads={workloads}
+          simpleRoutingPercentage={simpleRoutingPercentage}
+          committedCapacityEnabled={committedCapacityEnabled}
+          onCancel={() => setIsOpen(false)}
+        />
+      )}
+
+      {isOpen && descriptor.variant === "notify-price-drop" && (
+        <PriceAlertSignupForm
+          workloads={workloads}
+          simpleRoutingPercentage={simpleRoutingPercentage}
+          committedCapacityEnabled={committedCapacityEnabled}
+          onCancel={() => setIsOpen(false)}
+        />
+      )}
     </section>
   );
 }
 
 /**
- * Displays a deterministic next-step CTA below the TokenMeter results based
- * on the final optimized monthly savings across all active strategies.
+ * Threshold-driven conversion panel displayed below Optimization Results:
+ * - >$1,000/mo: Prominent Meterline consultation request backed by Supabase
+ * - <$50/mo or $0/mo: Honest assessment + price-drop alert signup backed by Supabase
+ * - $50-$1,000/mo: Direct CTA to Save & Share Report screen
  */
 export function SavingsCtaSection({
   optimization,
   workloads,
   simpleRoutingPercentage,
   committedCapacityEnabled,
+  onNavigateSave,
 }: SavingsCtaSectionProps) {
   if (!optimization || optimization.pricedCount === 0) {
     return null;
@@ -468,6 +661,7 @@ export function SavingsCtaSection({
       workloads={workloads}
       simpleRoutingPercentage={simpleRoutingPercentage}
       committedCapacityEnabled={committedCapacityEnabled}
+      onNavigateSave={onNavigateSave}
     />
   );
 }

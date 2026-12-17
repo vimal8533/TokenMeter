@@ -22,7 +22,7 @@ export async function renderReportSocialImage(
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            backgroundColor: "#0f2942",
+            backgroundColor: "#0F172A",
             color: "#ffffff",
             padding: "64px",
             fontFamily: "sans-serif",
@@ -90,7 +90,7 @@ export async function renderReportSocialImage(
                 width: "44px",
                 height: "44px",
                 borderRadius: "10px",
-                backgroundColor: "#0f2942",
+                backgroundColor: "#0F172A",
                 color: "#ffffff",
                 fontSize: "22px",
                 fontWeight: 700,
@@ -108,9 +108,9 @@ export async function renderReportSocialImage(
               display: "flex",
               padding: "8px 18px",
               borderRadius: "8px",
-              backgroundColor: "#ecfdf5",
-              border: "1px solid #a7f3d0",
-              color: "#047857",
+              backgroundColor: "#ECFDF5",
+              border: "1px solid #A7F3D0",
+              color: "#059669",
               fontSize: 20,
               fontWeight: 600,
             }}
@@ -125,7 +125,7 @@ export async function renderReportSocialImage(
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            backgroundColor: "#0f2942",
+            backgroundColor: "#0F172A",
             color: "#ffffff",
             borderRadius: "16px",
             padding: "40px 44px",
@@ -140,7 +140,7 @@ export async function renderReportSocialImage(
                 display: "flex",
                 fontSize: 64,
                 fontWeight: 700,
-                color: "#34d399",
+                color: "#059669",
               }}
             >
               {`${formatUsd(summary.monthlySavings)} / mo`}
@@ -190,7 +190,7 @@ export async function renderReportSocialImage(
           <div style={{ display: "flex" }}>
             Deterministic optimization · Model Switching, Caching, Batch, Routing &amp; Commitment
           </div>
-          <div style={{ display: "flex", color: "#0f2942", fontWeight: 600 }}>
+          <div style={{ display: "flex", color: "#0F172A", fontWeight: 600 }}>
             Verified Pricing
           </div>
         </div>

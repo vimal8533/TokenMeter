@@ -1,4 +1,6 @@
 import type React from "react";
+import { TrashIcon } from "@/components/ui/Icons";
+import { Tooltip } from "@/components/ui/Tooltip";
 import {
   PROVIDERS,
   findModelPricing,
@@ -9,7 +11,9 @@ import {
 import {
   QUALITY_REQUIREMENTS,
   TASK_TYPES,
+  formatUsd,
   normalizeNumericInput,
+  validateAndCalculateWorkload,
   type QualityRequirement,
   type TaskType,
   type WorkloadErrors,
@@ -20,7 +24,6 @@ import {
 interface WorkloadFormProps {
   workload: WorkloadInput;
   index: number;
-  canRemove: boolean;
   onUpdate: (
     id: string,
     updates: Partial<Omit<WorkloadInput, "id" | "errors">>,
@@ -31,19 +34,19 @@ interface WorkloadFormProps {
 }
 
 const selectClassName =
-  "mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0f2942] focus:ring-2 focus:ring-[#0f2942]/15 focus:outline-none";
+  "mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none";
 
 const errorSelectClassName =
-  "mt-1.5 block w-full rounded-md border border-red-400 bg-white px-3 py-2 text-sm text-slate-900 focus:border-red-600 focus:ring-2 focus:ring-red-600/15 focus:outline-none";
+  "mt-1.5 block w-full rounded-lg border border-[#DC2626] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#DC2626] focus:ring-2 focus:ring-red-600/15 focus:outline-none";
 
 const warningSelectClassName =
-  "mt-1.5 block w-full rounded-md border border-amber-400 bg-white px-3 py-2 text-sm text-slate-900 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 focus:outline-none";
+  "mt-1.5 block w-full rounded-lg border border-amber-400 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 focus:outline-none";
 
 const inputBaseClassName =
-  "block w-full rounded-md border bg-white py-2 pl-3 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:outline-none";
+  "block w-full rounded-lg border bg-white py-2 pl-3 text-sm text-[#0F172A] tabular-nums placeholder:text-slate-400 focus:outline-none";
 
-const normalInputClassName = `${inputBaseClassName} border-slate-300 focus:border-[#0f2942] focus:ring-2 focus:ring-[#0f2942]/15`;
-const errorInputClassName = `${inputBaseClassName} border-red-400 focus:border-red-600 focus:ring-2 focus:ring-red-600/15`;
+const normalInputClassName = `${inputBaseClassName} border-[#E2E8F0] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10`;
+const errorInputClassName = `${inputBaseClassName} border-[#DC2626] focus:border-[#DC2626] focus:ring-2 focus:ring-red-600/15`;
 
 function formatRate(rate: number): string {
   return `$${Number(rate.toFixed(4))}`;
@@ -54,22 +57,27 @@ function FieldLabel({
   label,
   isInferred,
   isMissing,
+  tooltip,
 }: {
   htmlFor: string;
   label: string;
   isInferred?: boolean;
   isMissing?: boolean;
+  tooltip?: string;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-1.5">
-      <label
-        htmlFor={htmlFor}
-        className="block text-xs font-medium text-slate-700"
-      >
-        {label}
-      </label>
+      <div className="inline-flex items-center gap-1.5">
+        <label
+          htmlFor={htmlFor}
+          className="block text-xs font-medium text-[#0F172A]"
+        >
+          {label}
+        </label>
+        {tooltip && <Tooltip label={`Info: ${label}`} content={tooltip} />}
+      </div>
       {isInferred && (
-        <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+        <span className="rounded border border-emerald-200 bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-medium text-[#059669]">
           AI inferred
         </span>
       )}
@@ -83,12 +91,12 @@ function FieldLabel({
 }
 
 /**
- * Single workload configuration card with dynamically populated provider/model dropdowns.
+ * Editable workload configuration card with live monthly cost preview,
+ * provider/model selectors, caching/batch tooltips, and AI-inferred tags.
  */
 export function WorkloadForm({
   workload,
   index,
-  canRemove,
   onUpdate,
   onRemove,
 }: WorkloadFormProps) {
@@ -102,9 +110,15 @@ export function WorkloadForm({
     selectedPricing.outputPerMillion !== null;
   const hasUnresolvedModel = Boolean(workload.unavailableRequestedModel);
 
+  const liveEvaluation = validateAndCalculateWorkload(workload, index);
+  const liveMonthlyCost = liveEvaluation.result?.costs?.monthlyCost ?? null;
+
   const { errors } = workload;
   const inferred = new Set(workload.aiInferredFields ?? []);
   const missing = new Set(workload.missingFields ?? []);
+
+  const displayWorkloadName =
+    workload.name !== undefined ? workload.name : `Workload ${index + 1}`;
 
   function handleProviderChange(event: React.ChangeEvent<HTMLSelectElement>) {
     const selectedProvider = event.target.value as Provider;
@@ -123,38 +137,65 @@ export function WorkloadForm({
   return (
     <section
       aria-labelledby={`workload-heading-${workload.id}`}
-      className="rounded-lg border border-slate-200 bg-white shadow-2xs"
+      className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
-        <div>
-          <h2
-            id={`workload-heading-${workload.id}`}
-            className="text-sm font-semibold text-slate-900"
-          >
-            Workload {index + 1}
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Select a provider, model, and expected monthly request volume.
+      {/* Card Header with Editable Workload Name + Live Monthly Cost + Remove */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4 sm:px-6">
+        <div className="min-w-0 flex-1">
+          <label htmlFor={`workload-name-${workload.id}`} className="sr-only">
+            Workload {index + 1} name
+          </label>
+          <input
+            id={`workload-name-${workload.id}`}
+            type="text"
+            maxLength={80}
+            value={displayWorkloadName}
+            onChange={(e) =>
+              onUpdate(workload.id, { name: e.target.value })
+            }
+            placeholder={`Workload ${index + 1}`}
+            className="w-full max-w-xs rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#E2E8F0] hover:bg-[#F8FAFC] focus:border-[#0F172A] focus:bg-white focus:outline-none"
+          />
+          <p className="mt-0.5 px-1.5 text-xs text-[#64748B]">
+            Workload {index + 1} &middot; {workload.taskType}
           </p>
         </div>
 
-        {canRemove && (
+        <div className="flex items-center gap-3">
+          <div className="text-right">
+            <p className="text-[11px] font-medium text-[#64748B]">
+              Est. monthly
+            </p>
+            <p
+              id={`workload-heading-${workload.id}`}
+              className="text-sm font-semibold text-[#0F172A] tabular-nums"
+            >
+              {liveMonthlyCost !== null
+                ? `${formatUsd(liveMonthlyCost)} / mo`
+                : workload.model === ""
+                  ? "Select model"
+                  : !hasActivePricing
+                    ? "No rate"
+                    : "Enter volume"}
+            </p>
+          </div>
+
           <button
             type="button"
             onClick={() => onRemove(workload.id)}
-            aria-label={`Remove Workload ${index + 1}`}
-            className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:ring-2 focus:ring-red-500/20 focus:outline-none"
+            aria-label={`Remove ${displayWorkloadName || `Workload ${index + 1}`}`}
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-[#DC2626] focus-visible:outline-2 focus-visible:outline-[#DC2626]"
           >
-            Remove
+            <TrashIcon className="h-3.5 w-3.5" />
           </button>
-        )}
+        </div>
       </div>
 
-      <div className="divide-y divide-slate-200">
+      <div className="divide-y divide-[#E2E8F0]">
         {/* Group 1: Model Selection */}
-        <div className="px-6 py-5">
-          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-            01 · Model Selection
+        <div className="px-5 py-5 sm:px-6">
+          <h3 className="text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
+            Model &amp; Provider
           </h3>
 
           <div className="mt-3.5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -181,7 +222,7 @@ export function WorkloadForm({
             <div>
               <FieldLabel
                 htmlFor={`ai-model-${workload.id}`}
-                label="AI Model"
+                label="Current Model"
                 isInferred={inferred.has("model")}
                 isMissing={
                   !workload.model ||
@@ -228,36 +269,40 @@ export function WorkloadForm({
           {workload.unavailableRequestedModel && (
             <div
               role="alert"
-              className="mt-3.5 rounded-md border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs leading-5 text-amber-900"
+              className="mt-3.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-5 text-amber-900"
             >
               <span className="font-semibold">
                 Requested model &ldquo;{workload.unavailableRequestedModel}
                 &rdquo; is unavailable.
               </span>{" "}
-              Please select a supported model manually before calculating costs.
+              Select a supported model manually before calculating costs.
             </div>
           )}
 
           {errors.model && !workload.unavailableRequestedModel && (
-            <p role="alert" className="mt-2 text-xs font-medium text-red-600">
+            <p role="alert" className="mt-2 text-xs font-medium text-[#DC2626]">
               {errors.model}
             </p>
           )}
 
-          <div className="mt-3.5 space-y-2 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+          <div className="mt-3.5 space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-slate-600">
+              <span className="font-medium text-[#64748B]">
                 Standard Rate{" "}
-                {selectedPricing ? `· ${selectedPricing.category}` : ""}
+                {selectedPricing ? (
+                  <span className="font-mono-code text-[11px] text-[#0F172A]">
+                    ({selectedPricing.modelId})
+                  </span>
+                ) : null}
               </span>
               {hasActivePricing ? (
-                <span className="font-medium text-slate-800 tabular-nums">
-                  {formatRate(selectedPricing.inputPerMillion!)} / 1M in &middot;{" "}
-                  {formatRate(selectedPricing.outputPerMillion!)} / 1M out
+                <span className="font-mono-code font-medium text-[#0F172A] tabular-nums">
+                  {formatRate(selectedPricing.inputPerMillion!)}/1M in &middot;{" "}
+                  {formatRate(selectedPricing.outputPerMillion!)}/1M out
                 </span>
               ) : workload.model === "" ? (
-                <span className="font-medium text-slate-500">
-                  Select a supported model to view pricing
+                <span className="font-medium text-[#64748B]">
+                  Select a model to view rates
                 </span>
               ) : (
                 <span className="font-medium text-amber-700">
@@ -267,25 +312,29 @@ export function WorkloadForm({
             </div>
 
             {selectedPricing && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-2 text-[11px] text-slate-500 tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2 text-[11px] text-[#64748B] tabular-nums">
                 <span>
                   Cached input:{" "}
-                  {selectedPricing.cachedInputPerMillion !== null
-                    ? `${formatRate(selectedPricing.cachedInputPerMillion)} / 1M`
-                    : "Not supported"}
+                  <span className="font-mono-code text-[#0F172A]">
+                    {selectedPricing.cachedInputPerMillion !== null
+                      ? `${formatRate(selectedPricing.cachedInputPerMillion)}/1M`
+                      : "Not supported"}
+                  </span>
                 </span>
                 <span>
                   Batch:{" "}
-                  {selectedPricing.batchInputPerMillion !== null &&
-                  selectedPricing.batchOutputPerMillion !== null
-                    ? `${formatRate(selectedPricing.batchInputPerMillion)} in / ${formatRate(selectedPricing.batchOutputPerMillion)} out`
-                    : "Not supported"}
+                  <span className="font-mono-code text-[#0F172A]">
+                    {selectedPricing.batchInputPerMillion !== null &&
+                    selectedPricing.batchOutputPerMillion !== null
+                      ? `${formatRate(selectedPricing.batchInputPerMillion)} in / ${formatRate(selectedPricing.batchOutputPerMillion)} out`
+                      : "Not supported"}
+                  </span>
                 </span>
               </div>
             )}
 
             {selectedPricing?.conditionalPricingNote && (
-              <p className="border-t border-slate-200/80 pt-2 text-[11px] leading-4 text-slate-600">
+              <p className="border-t border-[#E2E8F0] pt-2 text-[11px] leading-4 text-[#64748B]">
                 {selectedPricing.conditionalPricingNote}
               </p>
             )}
@@ -293,12 +342,12 @@ export function WorkloadForm({
         </div>
 
         {/* Group 2: Monthly Volume & Token Size */}
-        <div className="px-6 py-5">
-          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-            02 · Request &amp; Token Volume
+        <div className="px-5 py-5 sm:px-6">
+          <h3 className="text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
+            Request &amp; Token Volume
           </h3>
 
-          <div className="mt-3.5 space-y-4">
+          <div className="mt-3.5 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <FieldLabel
                 htmlFor={`monthly-requests-${workload.id}`}
@@ -323,13 +372,13 @@ export function WorkloadForm({
                       ["monthlyRequests"],
                     )
                   }
-                  placeholder="10000"
+                  placeholder="100000"
                   aria-invalid={Boolean(errors.monthlyRequests)}
-                  className={`${errors.monthlyRequests ? errorInputClassName : normalInputClassName} pr-16`}
+                  className={`${errors.monthlyRequests ? errorInputClassName : normalInputClassName} font-mono-code pr-14`}
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-400"
+                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] text-[#64748B]"
                 >
                   req/mo
                 </span>
@@ -337,277 +386,273 @@ export function WorkloadForm({
               {errors.monthlyRequests && (
                 <p
                   role="alert"
-                  className="mt-1.5 text-xs font-medium text-red-600"
+                  className="mt-1.5 text-xs font-medium text-[#DC2626]"
                 >
                   {errors.monthlyRequests}
                 </p>
               )}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <FieldLabel
-                  htmlFor={`input-tokens-${workload.id}`}
-                  label="Input tokens per request"
-                  isInferred={inferred.has("inputTokens")}
-                  isMissing={
-                    missing.has("inputTokens") && workload.inputTokens === ""
+            <div>
+              <FieldLabel
+                htmlFor={`input-tokens-${workload.id}`}
+                label="Avg input tokens"
+                isInferred={inferred.has("inputTokens")}
+                isMissing={
+                  missing.has("inputTokens") && workload.inputTokens === ""
+                }
+              />
+              <div className="relative mt-1.5">
+                <input
+                  id={`input-tokens-${workload.id}`}
+                  type="number"
+                  min="0"
+                  value={workload.inputTokens}
+                  onChange={(e) =>
+                    onUpdate(
+                      workload.id,
+                      { inputTokens: normalizeNumericInput(e.target.value) },
+                      "inputTokens",
+                      ["inputTokens"],
+                    )
                   }
+                  placeholder="1500"
+                  aria-invalid={Boolean(errors.inputTokens)}
+                  className={`${errors.inputTokens ? errorInputClassName : normalInputClassName} font-mono-code pr-14`}
                 />
-                <div className="relative mt-1.5">
-                  <input
-                    id={`input-tokens-${workload.id}`}
-                    type="number"
-                    min="0"
-                    value={workload.inputTokens}
-                    onChange={(e) =>
-                      onUpdate(
-                        workload.id,
-                        { inputTokens: normalizeNumericInput(e.target.value) },
-                        "inputTokens",
-                        ["inputTokens"],
-                      )
-                    }
-                    placeholder="500"
-                    aria-invalid={Boolean(errors.inputTokens)}
-                    className={`${errors.inputTokens ? errorInputClassName : normalInputClassName} pr-16`}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-400"
-                  >
-                    tokens
-                  </span>
-                </div>
-                {errors.inputTokens && (
-                  <p
-                    role="alert"
-                    className="mt-1.5 text-xs font-medium text-red-600"
-                  >
-                    {errors.inputTokens}
-                  </p>
-                )}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] text-[#64748B]"
+                >
+                  tokens
+                </span>
               </div>
+              {errors.inputTokens && (
+                <p
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-[#DC2626]"
+                >
+                  {errors.inputTokens}
+                </p>
+              )}
+            </div>
 
-              <div>
-                <FieldLabel
-                  htmlFor={`output-tokens-${workload.id}`}
-                  label="Output tokens per request"
-                  isInferred={inferred.has("outputTokens")}
-                  isMissing={
-                    missing.has("outputTokens") && workload.outputTokens === ""
+            <div>
+              <FieldLabel
+                htmlFor={`output-tokens-${workload.id}`}
+                label="Avg output tokens"
+                isInferred={inferred.has("outputTokens")}
+                isMissing={
+                  missing.has("outputTokens") && workload.outputTokens === ""
+                }
+              />
+              <div className="relative mt-1.5">
+                <input
+                  id={`output-tokens-${workload.id}`}
+                  type="number"
+                  min="0"
+                  value={workload.outputTokens}
+                  onChange={(e) =>
+                    onUpdate(
+                      workload.id,
+                      { outputTokens: normalizeNumericInput(e.target.value) },
+                      "outputTokens",
+                      ["outputTokens"],
+                    )
                   }
+                  placeholder="500"
+                  aria-invalid={Boolean(errors.outputTokens)}
+                  className={`${errors.outputTokens ? errorInputClassName : normalInputClassName} font-mono-code pr-14`}
                 />
-                <div className="relative mt-1.5">
-                  <input
-                    id={`output-tokens-${workload.id}`}
-                    type="number"
-                    min="0"
-                    value={workload.outputTokens}
-                    onChange={(e) =>
-                      onUpdate(
-                        workload.id,
-                        { outputTokens: normalizeNumericInput(e.target.value) },
-                        "outputTokens",
-                        ["outputTokens"],
-                      )
-                    }
-                    placeholder="200"
-                    aria-invalid={Boolean(errors.outputTokens)}
-                    className={`${errors.outputTokens ? errorInputClassName : normalInputClassName} pr-16`}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-400"
-                  >
-                    tokens
-                  </span>
-                </div>
-                {errors.outputTokens && (
-                  <p
-                    role="alert"
-                    className="mt-1.5 text-xs font-medium text-red-600"
-                  >
-                    {errors.outputTokens}
-                  </p>
-                )}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] text-[#64748B]"
+                >
+                  tokens
+                </span>
               </div>
+              {errors.outputTokens && (
+                <p
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-[#DC2626]"
+                >
+                  {errors.outputTokens}
+                </p>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Group 3: Workload Characteristics */}
-        <div className="px-6 py-5">
-          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-            03 · Workload Characteristics
+        {/* Group 3: Task, Quality & Optimization Eligibility */}
+        <div className="px-5 py-5 sm:px-6">
+          <h3 className="text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
+            Task Profile &amp; Eligibility
           </h3>
 
-          <div className="mt-3.5 space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <FieldLabel
-                  htmlFor={`task-type-${workload.id}`}
-                  label="Task Type"
-                  isInferred={inferred.has("taskType")}
-                />
-                <select
-                  id={`task-type-${workload.id}`}
-                  value={workload.taskType}
-                  onChange={(e) =>
-                    onUpdate(
-                      workload.id,
-                      { taskType: e.target.value as TaskType },
-                      undefined,
-                      ["taskType"],
-                    )
-                  }
-                  className={selectClassName}
-                >
-                  {TASK_TYPES.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          <div className="mt-3.5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <FieldLabel
+                htmlFor={`task-type-${workload.id}`}
+                label="Task Type"
+                isInferred={inferred.has("taskType")}
+              />
+              <select
+                id={`task-type-${workload.id}`}
+                value={workload.taskType}
+                onChange={(e) =>
+                  onUpdate(
+                    workload.id,
+                    { taskType: e.target.value as TaskType },
+                    undefined,
+                    ["taskType"],
+                  )
+                }
+                className={selectClassName}
+              >
+                {TASK_TYPES.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-              <div>
-                <FieldLabel
-                  htmlFor={`quality-requirement-${workload.id}`}
-                  label="Quality Requirement"
-                  isInferred={inferred.has("qualityRequirement")}
-                />
-                <select
-                  id={`quality-requirement-${workload.id}`}
-                  value={workload.qualityRequirement}
+            <div>
+              <FieldLabel
+                htmlFor={`quality-requirement-${workload.id}`}
+                label="Quality Requirement"
+                isInferred={inferred.has("qualityRequirement")}
+              />
+              <select
+                id={`quality-requirement-${workload.id}`}
+                value={workload.qualityRequirement}
+                onChange={(e) =>
+                  onUpdate(
+                    workload.id,
+                    {
+                      qualityRequirement: e.target
+                        .value as QualityRequirement,
+                    },
+                    undefined,
+                    ["qualityRequirement"],
+                  )
+                }
+                className={selectClassName}
+              >
+                {QUALITY_REQUIREMENTS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <FieldLabel
+                htmlFor={`repeated-prefix-percentage-${workload.id}`}
+                label="Repeated Prefix Percentage"
+                isInferred={inferred.has("repeatedPrefixPercentage")}
+                tooltip="Share of input tokens that repeat verbatim at the start of every prompt (e.g., system prompt and shared context). Used to evaluate prompt caching eligibility."
+              />
+              <div className="relative mt-1.5">
+                <input
+                  id={`repeated-prefix-percentage-${workload.id}`}
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={workload.repeatedPrefixPercentage}
                   onChange={(e) =>
                     onUpdate(
                       workload.id,
                       {
-                        qualityRequirement: e.target
-                          .value as QualityRequirement,
+                        repeatedPrefixPercentage: normalizeNumericInput(
+                          e.target.value,
+                        ),
                       },
-                      undefined,
-                      ["qualityRequirement"],
+                      "repeatedPrefixPercentage",
+                      ["repeatedPrefixPercentage"],
                     )
                   }
-                  className={selectClassName}
+                  aria-invalid={Boolean(errors.repeatedPrefixPercentage)}
+                  aria-describedby={`repeated-prefix-help-${workload.id}`}
+                  className={`${errors.repeatedPrefixPercentage ? errorInputClassName : normalInputClassName} font-mono-code pr-8`}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-[#64748B]"
                 >
-                  {QUALITY_REQUIREMENTS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                  %
+                </span>
               </div>
+              <p
+                id={`repeated-prefix-help-${workload.id}`}
+                className="mt-1.5 text-[11px] leading-4 text-[#64748B]"
+              >
+                Percentage of input tokens repeated at the beginning of each
+                request.
+              </p>
+              {errors.repeatedPrefixPercentage && (
+                <p
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-[#DC2626]"
+                >
+                  {errors.repeatedPrefixPercentage}
+                </p>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <FieldLabel
-                  htmlFor={`repeated-prefix-percentage-${workload.id}`}
-                  label="Repeated Prefix Percentage"
-                  isInferred={inferred.has("repeatedPrefixPercentage")}
+            <div>
+              <FieldLabel
+                htmlFor={`batch-eligible-percentage-${workload.id}`}
+                label="Batch Eligible Percentage"
+                isInferred={inferred.has("batchEligiblePercentage")}
+                tooltip="Share of monthly requests that can tolerate up to a 24-hour asynchronous turnaround via provider Batch APIs."
+              />
+              <div className="relative mt-1.5">
+                <input
+                  id={`batch-eligible-percentage-${workload.id}`}
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={workload.batchEligiblePercentage}
+                  onChange={(e) =>
+                    onUpdate(
+                      workload.id,
+                      {
+                        batchEligiblePercentage: normalizeNumericInput(
+                          e.target.value,
+                        ),
+                      },
+                      "batchEligiblePercentage",
+                      ["batchEligiblePercentage"],
+                    )
+                  }
+                  aria-invalid={Boolean(errors.batchEligiblePercentage)}
+                  aria-describedby={`batch-eligible-help-${workload.id}`}
+                  className={`${errors.batchEligiblePercentage ? errorInputClassName : normalInputClassName} font-mono-code pr-8`}
                 />
-                <div className="relative mt-1.5">
-                  <input
-                    id={`repeated-prefix-percentage-${workload.id}`}
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={workload.repeatedPrefixPercentage}
-                    onChange={(e) =>
-                      onUpdate(
-                        workload.id,
-                        {
-                          repeatedPrefixPercentage: normalizeNumericInput(
-                            e.target.value,
-                          ),
-                        },
-                        "repeatedPrefixPercentage",
-                        ["repeatedPrefixPercentage"],
-                      )
-                    }
-                    aria-invalid={Boolean(errors.repeatedPrefixPercentage)}
-                    aria-describedby={`repeated-prefix-help-${workload.id}`}
-                    className={`${errors.repeatedPrefixPercentage ? errorInputClassName : normalInputClassName} pr-8`}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-400"
-                  >
-                    %
-                  </span>
-                </div>
-                <p
-                  id={`repeated-prefix-help-${workload.id}`}
-                  className="mt-1.5 text-xs leading-4 text-slate-500"
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-[#64748B]"
                 >
-                  Percentage of input tokens that repeat at the beginning of
-                  each request.
-                </p>
-                {errors.repeatedPrefixPercentage && (
-                  <p
-                    role="alert"
-                    className="mt-1.5 text-xs font-medium text-red-600"
-                  >
-                    {errors.repeatedPrefixPercentage}
-                  </p>
-                )}
+                  %
+                </span>
               </div>
-
-              <div>
-                <FieldLabel
-                  htmlFor={`batch-eligible-percentage-${workload.id}`}
-                  label="Batch Eligible Percentage"
-                  isInferred={inferred.has("batchEligiblePercentage")}
-                />
-                <div className="relative mt-1.5">
-                  <input
-                    id={`batch-eligible-percentage-${workload.id}`}
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={workload.batchEligiblePercentage}
-                    onChange={(e) =>
-                      onUpdate(
-                        workload.id,
-                        {
-                          batchEligiblePercentage: normalizeNumericInput(
-                            e.target.value,
-                          ),
-                        },
-                        "batchEligiblePercentage",
-                        ["batchEligiblePercentage"],
-                      )
-                    }
-                    aria-invalid={Boolean(errors.batchEligiblePercentage)}
-                    aria-describedby={`batch-eligible-help-${workload.id}`}
-                    className={`${errors.batchEligiblePercentage ? errorInputClassName : normalInputClassName} pr-8`}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-400"
-                  >
-                    %
-                  </span>
-                </div>
+              <p
+                id={`batch-eligible-help-${workload.id}`}
+                className="mt-1.5 text-[11px] leading-4 text-[#64748B]"
+              >
+                Percentage of requests that can wait up to 24 hours for a
+                response.
+              </p>
+              {errors.batchEligiblePercentage && (
                 <p
-                  id={`batch-eligible-help-${workload.id}`}
-                  className="mt-1.5 text-xs leading-4 text-slate-500"
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-[#DC2626]"
                 >
-                  Percentage of requests that can wait up to 24 hours for a
-                  response.
+                  {errors.batchEligiblePercentage}
                 </p>
-                {errors.batchEligiblePercentage && (
-                  <p
-                    role="alert"
-                    className="mt-1.5 text-xs font-medium text-red-600"
-                  >
-                    {errors.batchEligiblePercentage}
-                  </p>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </div>

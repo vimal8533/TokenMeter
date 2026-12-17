@@ -1,29 +1,30 @@
 import { FAQ_ITEMS } from "@/data/landing";
+import { ChevronDownIcon } from "@/components/ui/Icons";
 
 /**
- * Accessible five-question FAQ section covering privacy, accuracy, and usage.
+ * Five-question FAQ accordion reflecting TokenMeter's actual estimation, privacy, and architecture.
  */
 export function FaqSection() {
   return (
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="border-b border-zinc-200/80 bg-white py-16 sm:py-20 dark:border-zinc-800/80 dark:bg-zinc-950"
+      className="border-b border-[#E2E8F0] bg-white py-16 sm:py-20"
     >
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <p className="text-xs font-semibold tracking-wider text-[#059669] uppercase">
             FAQ
           </p>
           <h2
             id="faq-heading"
-            className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
+            className="mt-2 text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl"
           >
             Frequently asked questions
           </h2>
-          <p className="mt-3 text-base leading-7 text-zinc-600 dark:text-zinc-400">
-            Clear answers about data privacy, cost calculation accuracy, and
-            supported providers.
+          <p className="mt-3 text-base leading-7 text-[#64748B]">
+            Transparent answers on pricing methodology, quality tiers, privacy,
+            and multi-workload analysis.
           </p>
         </div>
 
@@ -31,18 +32,13 @@ export function FaqSection() {
           {FAQ_ITEMS.map((item) => (
             <details
               key={item.id}
-              className="group rounded-xl border border-zinc-200 bg-zinc-50/60 px-5 py-4 open:bg-white open:shadow-2xs dark:border-zinc-800 dark:bg-zinc-900/50 dark:open:bg-zinc-900"
+              className="group rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 transition-colors open:bg-white open:shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-medium text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-zinc-50 [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-sm font-semibold text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] sm:text-base [&::-webkit-details-marker]:hidden">
                 <span>{item.question}</span>
-                <span
-                  aria-hidden="true"
-                  className="shrink-0 text-lg leading-none text-zinc-500 transition-transform group-open:rotate-45 dark:text-zinc-400"
-                >
-                  +
-                </span>
+                <ChevronDownIcon className="h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-200 group-open:rotate-180" />
               </summary>
-              <p className="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+              <p className="mt-3 border-t border-[#E2E8F0] pt-3 text-sm leading-6 text-[#64748B]">
                 {item.answer}
               </p>
             </details>

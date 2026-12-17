@@ -52,6 +52,7 @@ export interface WorkloadErrors {
 
 export interface WorkloadInput {
   id: string;
+  name?: string;
   provider: Provider;
   model: string;
   monthlyRequests: string;
@@ -70,6 +71,7 @@ export interface WorkloadInput {
 export interface WorkloadResult {
   id: string;
   index: number;
+  name: string;
   provider: Provider;
   modelId: string;
   modelDisplayName: string;
@@ -126,6 +128,7 @@ export function createDefaultWorkload(id: string): WorkloadInput {
   const defaultProvider = PROVIDERS[0];
   return {
     id,
+    name: `Workload ${id}`,
     provider: defaultProvider,
     model: getDefaultModelId(defaultProvider),
     monthlyRequests: "",
@@ -260,6 +263,10 @@ export function validateAndCalculateWorkload(
 
   const totalInputTokens = requests * inputPerRequest;
   const totalOutputTokens = requests * outputPerRequest;
+  const resolvedName =
+    workload.name && workload.name.trim() !== ""
+      ? workload.name.trim()
+      : `Workload ${index + 1}`;
 
   if (
     pricing &&
@@ -277,6 +284,7 @@ export function validateAndCalculateWorkload(
       result: {
         id: workload.id,
         index,
+        name: resolvedName,
         provider: workload.provider,
         modelId: pricing.modelId,
         modelDisplayName: pricing.displayName,
@@ -311,6 +319,7 @@ export function validateAndCalculateWorkload(
     result: {
       id: workload.id,
       index,
+      name: resolvedName,
       provider: workload.provider,
       modelId: pricing?.modelId ?? workload.model,
       modelDisplayName: pricing?.displayName ?? workload.model,

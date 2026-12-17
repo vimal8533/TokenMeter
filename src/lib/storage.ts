@@ -20,6 +20,7 @@ import {
 } from "@/lib/calculator";
 
 export const WORKLOADS_STORAGE_KEY = "tokenmeter_workloads_v1";
+export const WORKLOADS_EMPTY_FLAG_KEY = "tokenmeter_workloads_empty_v1";
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -29,6 +30,7 @@ export interface StorageLike {
 
 interface StoredWorkloadRecord {
   id: string;
+  name?: string;
   provider: Provider;
   model: string;
   monthlyRequests: string;
@@ -187,8 +189,14 @@ function sanitizeStoredWorkload(
     ? rawItem.qualityRequirement
     : defaults.qualityRequirement;
 
+  const name =
+    typeof rawItem.name === "string" && rawItem.name.trim() !== ""
+      ? rawItem.name.trim().slice(0, 80)
+      : undefined;
+
   return {
     id,
+    ...(name ? { name } : {}),
     provider,
     model,
     monthlyRequests: sanitizeNumberString(rawItem.monthlyRequests, ""),
@@ -219,6 +227,9 @@ export function serializeWorkloads(workloads: WorkloadInput[]): string {
     version: 1,
     workloads: workloads.map((item) => ({
       id: item.id,
+      ...(item.name && item.name.trim() !== ""
+        ? { name: item.name.trim().slice(0, 80) }
+        : {}),
       provider: item.provider,
       model: item.model,
       monthlyRequests: item.monthlyRequests,
@@ -314,7 +325,13 @@ export function saveWorkloads(
   }
 
   try {
-    storage.setItem(WORKLOADS_STORAGE_KEY, serializeWorkloads(workloads));
+    if (workloads.length === 0) {
+      storage.removeItem(WORKLOADS_STORAGE_KEY);
+      storage.setItem(WORKLOADS_EMPTY_FLAG_KEY, "1");
+    } else {
+      storage.removeItem(WORKLOADS_EMPTY_FLAG_KEY);
+      storage.setItem(WORKLOADS_STORAGE_KEY, serializeWorkloads(workloads));
+    }
     return true;
   } catch {
     return false;
@@ -333,6 +350,7 @@ export function clearWorkloads(
 
   try {
     storage.removeItem(WORKLOADS_STORAGE_KEY);
+    storage.removeItem(WORKLOADS_EMPTY_FLAG_KEY);
     return true;
   } catch {
     return false;
@@ -393,6 +411,15 @@ export function subscribeWorkloads(listener: () => void): () => void {
  */
 export function getWorkloadsSnapshot(): WorkloadInput[] {
   if (cachedWorkloads === null) {
+    const storage = getBrowserStorage();
+    try {
+      if (storage?.getItem(WORKLOADS_EMPTY_FLAG_KEY) === "1") {
+        cachedWorkloads = [];
+        return cachedWorkloads;
+      }
+    } catch {
+      // Ignore storage read errors
+    }
     cachedWorkloads = loadWorkloads() ?? DEFAULT_WORKLOADS;
   }
   return cachedWorkloads;

@@ -1,4 +1,5 @@
 import type React from "react";
+import { SparklesIcon } from "@/components/ui/Icons";
 import { MAX_DESCRIPTION_LENGTH } from "@/lib/extraction-schema";
 
 export type InputMode = "describe" | "manual";
@@ -13,7 +14,7 @@ export interface WorkloadExtractionState {
 }
 
 export const EXAMPLE_WORKLOAD_DESCRIPTION =
-  "We use an AI model for customer support with 40,000 monthly requests, averaging 500 input tokens and 200 output tokens per request.";
+  "We use GPT-4o for customer support with 100,000 monthly requests, averaging 1,500 input tokens and 500 output tokens per request.";
 
 interface WorkloadDescriptionSectionProps {
   mode: InputMode;
@@ -26,7 +27,8 @@ interface WorkloadDescriptionSectionProps {
 }
 
 /**
- * Plain-English workload intake section with mode toggle, character limit, loading, error, and success states.
+ * Plain-English workload intake card with mode switcher, Gemini extraction,
+ * validation bounds, loading/error states, and manual configuration fallback.
  */
 export function WorkloadDescriptionSection({
   mode,
@@ -46,25 +48,34 @@ export function WorkloadDescriptionSection({
   return (
     <section
       aria-labelledby="describe-workload-heading"
-      className="mb-6 rounded-lg border border-slate-200 bg-white shadow-2xs"
+      className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
-        <div>
-          <h2
-            id="describe-workload-heading"
-            className="text-sm font-semibold text-slate-900"
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4 sm:px-6">
+        <div className="flex items-start gap-2.5">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]"
           >
-            Describe your workload
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Write a plain-English summary or configure workloads manually below.
-          </p>
+            <SparklesIcon className="h-3.5 w-3.5" />
+          </span>
+          <div>
+            <h2
+              id="describe-workload-heading"
+              className="text-sm font-semibold text-[#0F172A]"
+            >
+              AI Workload Description
+            </h2>
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              Describe your AI usage in plain English to auto-fill workloads, or
+              configure fields manually below.
+            </p>
+          </div>
         </div>
 
         <div
           role="tablist"
           aria-label="Workload input mode"
-          className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5"
+          className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5"
         >
           <button
             type="button"
@@ -75,8 +86,8 @@ export function WorkloadDescriptionSection({
             onClick={() => onModeChange("describe")}
             className={
               mode === "describe"
-                ? "cursor-pointer rounded bg-white px-3 py-1.5 text-xs font-medium text-slate-900 shadow-2xs focus:ring-2 focus:ring-[#0f2942]/20 focus:outline-none"
-                : "cursor-pointer rounded px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 focus:ring-2 focus:ring-[#0f2942]/20 focus:outline-none"
+                ? "cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] shadow-2xs ring-1 ring-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
+                : "cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
             }
           >
             Describe workload
@@ -90,8 +101,8 @@ export function WorkloadDescriptionSection({
             onClick={() => onModeChange("manual")}
             className={
               mode === "manual"
-                ? "cursor-pointer rounded bg-white px-3 py-1.5 text-xs font-medium text-slate-900 shadow-2xs focus:ring-2 focus:ring-[#0f2942]/20 focus:outline-none"
-                : "cursor-pointer rounded px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 focus:ring-2 focus:ring-[#0f2942]/20 focus:outline-none"
+                ? "cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] shadow-2xs ring-1 ring-[#E2E8F0] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
+                : "cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
             }
           >
             Manual input
@@ -104,21 +115,21 @@ export function WorkloadDescriptionSection({
           id="panel-describe-workload"
           role="tabpanel"
           aria-labelledby="tab-describe-workload"
-          className="px-6 py-5"
+          className="px-5 py-5 sm:px-6"
         >
           <form onSubmit={onExtract} className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="workload-description"
-                className="block text-xs font-medium text-slate-700"
+                className="block text-xs font-medium text-[#0F172A]"
               >
-                Workload description
+                Workload summary (supports multiple workloads in one prompt)
               </label>
               <button
                 type="button"
                 onClick={onTryExample}
                 disabled={isLoading}
-                className="cursor-pointer rounded px-1.5 py-0.5 text-xs font-medium text-[#0f2942] underline-offset-2 hover:underline focus:ring-2 focus:ring-[#0f2942]/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded px-1.5 py-0.5 text-xs font-medium text-[#059669] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Try an example
               </button>
@@ -133,25 +144,30 @@ export function WorkloadDescriptionSection({
               placeholder={EXAMPLE_WORKLOAD_DESCRIPTION}
               disabled={isLoading}
               aria-describedby="extract-helper-note"
-              className="block w-full resize-y rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-6 text-slate-900 placeholder:text-slate-400 focus:border-[#0f2942] focus:ring-2 focus:ring-[#0f2942]/15 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500"
+              className="block w-full resize-y rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm leading-6 text-[#0F172A] placeholder:text-slate-400 focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none disabled:bg-[#F8FAFC] disabled:text-[#64748B]"
             />
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p
                 id="extract-helper-note"
-                className="text-xs leading-5 text-slate-500 tabular-nums"
+                className="text-xs leading-5 text-[#64748B] tabular-nums"
               >
-                {charCount.toLocaleString()} /{" "}
-                {MAX_DESCRIPTION_LENGTH.toLocaleString()} characters &middot;
-                Review extracted values below before clicking Calculate Cost.
+                <span className={isOverLimit ? "font-semibold text-[#DC2626]" : ""}>
+                  {charCount.toLocaleString()} /{" "}
+                  {MAX_DESCRIPTION_LENGTH.toLocaleString()} characters
+                </span>{" "}
+                &middot; Review AI-inferred fields before calculating.
               </p>
 
               <button
                 type="submit"
                 disabled={!canExtract}
-                className="shrink-0 cursor-pointer rounded-md bg-[#0f2942] px-4 py-2 text-xs font-medium text-white hover:bg-[#0a1c2e] focus:ring-2 focus:ring-[#0f2942] focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
               >
-                {isLoading ? "Extracting..." : "Extract workload"}
+                <SparklesIcon className="h-3.5 w-3.5" />
+                <span>
+                  {isLoading ? "Extracting parameters..." : "Auto-fill Parameters"}
+                </span>
               </button>
             </div>
           </form>
@@ -160,16 +176,16 @@ export function WorkloadDescriptionSection({
             <p
               role="status"
               aria-live="polite"
-              className="mt-4 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700"
+              className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#0F172A]"
             >
-              Extracting workload details...
+              Analyzing your description with Gemini and mapping parameters...
             </p>
           )}
 
           {extraction.status === "error" && extraction.errorMessage && (
             <div
               role="alert"
-              className="mt-4 rounded-md border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-xs text-red-800"
+              className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-[#DC2626]"
             >
               {extraction.errorMessage}
             </div>
@@ -178,14 +194,15 @@ export function WorkloadDescriptionSection({
           {extraction.status === "success" && (
             <div
               role="status"
-              className="mt-4 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700"
+              className="mt-4 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-3.5 py-2.5 text-xs text-[#0F172A]"
             >
-              Populated {extraction.extractedCount}{" "}
-              {extraction.extractedCount === 1 ? "workload" : "workloads"} in
-              the form below.{" "}
+              <span className="font-semibold text-[#059669]">
+                Auto-filled {extraction.extractedCount}{" "}
+                {extraction.extractedCount === 1 ? "workload" : "workloads"}.
+              </span>{" "}
               {extraction.hasMissingFields
-                ? "Resolve any unavailable models or empty fields marked Needs input, and review AI inferred values before clicking Calculate Cost."
-                : "Review any AI inferred values below, then click Calculate Cost."}
+                ? "Please resolve any unavailable models or fields labeled Needs input, and review AI inferred fields below."
+                : "Review any AI inferred fields below before clicking Calculate Cost."}
             </div>
           )}
         </div>

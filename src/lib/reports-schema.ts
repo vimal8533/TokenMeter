@@ -40,6 +40,7 @@ const PercentageStringOrNumber = z
 export const ReportWorkloadInputSchema = z
   .object({
     id: z.string().trim().min(1).max(32).optional(),
+    name: z.string().trim().max(80).optional(),
     provider: z.enum(PROVIDERS),
     model: z.string().trim().min(1).max(120),
     monthlyRequests: NonNegativeNumericStringOrNumber,

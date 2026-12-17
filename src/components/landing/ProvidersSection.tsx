@@ -1,29 +1,29 @@
 import { SUPPORTED_PROVIDERS } from "@/data/landing";
 
 /**
- * Grid displaying the six supported LLM API providers.
+ * Clean 6-provider comparison grid referencing TokenMeter's verified catalog without implying partnerships.
  */
 export function ProvidersSection() {
   return (
     <section
       id="providers"
       aria-labelledby="providers-heading"
-      className="border-b border-zinc-200/80 bg-zinc-50 py-16 sm:py-20 dark:border-zinc-800/80 dark:bg-zinc-900/40"
+      className="border-b border-[#E2E8F0] bg-[#F8FAFC] py-16 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
+          <p className="text-xs font-semibold tracking-wider text-[#059669] uppercase">
             Supported Providers
           </p>
           <h2
             id="providers-heading"
-            className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
+            className="mt-2 text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl"
           >
-            Compare six leading AI model providers side by side
+            Six providers evaluated in one deterministic engine
           </h2>
-          <p className="mt-3 text-base leading-7 text-zinc-600 dark:text-zinc-400">
-            Evaluate cost tradeoffs across frontier, mid-tier, and fast
-            inference models without vendor lock-in.
+          <p className="mt-3 text-base leading-7 text-[#64748B]">
+            Compare standard, cached input, and async batch rates across active
+            flagship, mid-range, and small models.
           </p>
         </div>
 
@@ -31,19 +31,19 @@ export function ProvidersSection() {
           {SUPPORTED_PROVIDERS.map((provider) => (
             <li
               key={provider.id}
-              className="flex items-start gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
+              className="flex items-start gap-4 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
             >
               <span
                 aria-hidden="true"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-bold tracking-wide text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                className="font-mono-code flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A]"
               >
                 {provider.shortCode}
               </span>
               <div>
-                <h3 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
+                <h3 className="text-sm font-semibold text-[#0F172A]">
                   {provider.name}
                 </h3>
-                <p className="mt-1 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+                <p className="mt-1 text-sm leading-6 text-[#64748B]">
                   {provider.summary}
                 </p>
               </div>

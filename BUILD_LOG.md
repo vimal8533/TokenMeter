@@ -9,6 +9,7 @@ This document tracks development progress across project phases. Update entries 
 - [x] Day 1: Workload Calculator, Official Pricing Lookup, Input Validation & B2B UI
 - [x] Day 2: Multi-Workload, 6-Provider Catalog, Gemini Intake, 5-Strategy Optimization Pipeline, Chart & Dynamic CTA
 - [x] Day 3: Supabase Report Persistence, Shareable Public Reports & Resend Email Delivery
+- [x] Day 4: End-to-End Verification, Conversion Guardrails, Pricing Audit & Wrap-Up
 
 ---
 
@@ -93,3 +94,47 @@ AI assistance (Antigravity) was used during Day 1, Day 2, and Day 3 development 
   - **Remaining Pending CTAs:** `"Book a Call with Meterline"` (`> $1,000/mo`) and `"Notify Me When Prices Drop"` (`< $50/mo` or already optimized) still disclose pending backend integrations.
 - **Files Changed:** `.env.example`, `package.json`, `package-lock.json`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/api/reports/route.ts`, `src/app/report/[shareId]/{page,not-found,opengraph-image,twitter-image}.tsx`, `src/components/calculator/SavingsCtaSection.tsx`, `src/components/report/PublicReportView.tsx`, `src/lib/{extraction-guard,supabase-server,reports-schema,reports-guard,reports-service,public-reports,report-og,email-service,email-template}.ts`, `supabase/migrations/20261217_create_leads_and_reports.sql`, `tests/{reports,public-report,email-reports}.test.ts`, `BUILD_LOG.md`, `README.md`, `TESTS.md`.
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm test` (`64` passed across `14` test files, `0` failed, `0` skipped), and `npm run build` passed.
+
+---
+
+## SaaS UI/UX Redesign & Conversion Backend Integration
+
+- **Summary:** Redesigned TokenMeter into a cohesive light-mode `#F8FAFC` / `#FFFFFF` / `#0F172A` / `#059669` B2B SaaS interface using `Inter` and `Source Code Pro` across five connected screens (`/` Landing Page, `/calculator` Cost Calculator -> Optimization Results -> Save & Share, and `/report/[shareId]` + `/sample-report` Public Reports) while preserving all existing deterministic optimization logic, Gemini extraction, Supabase reports, and Resend email workflows.
+- **Redesigned Screens & Navigation:**
+  - **Design System & Shared Chrome:** Configured optimized Google Fonts (`Inter`, `Source Code Pro`) in `src/app/layout.tsx`, light-mode tokens and reduced-motion rules in `src/app/globals.css`, geometric navy/emerald `BrandLogo`, zero-dependency Lucide-style icons (`src/components/ui/Icons.tsx`), accessible hover/focus tooltips (`Tooltip.tsx`), `LandingNavbar`, sticky 3-step `AppNavbar`, and `SiteFooter`.
+  - **Screen 1 — Landing Page (`/`) & Sample Report (`/sample-report`):** Hero `"Spend less on AI. Build more."`, CTAs (`Calculate Your Savings`, `View Sample Report`), embedded `Illustrative Demo Data` 3-workload dashboard preview computed deterministically via `src/data/sample-report.ts`, 6 catalog providers, 3-step How It Works, and 5-question FAQ.
+  - **Screen 2 — Cost Calculator (`/calculator`):** Header with `Clear All` confirmation and `Add Workload`, 8/4 desktop grid (`WorkloadDescriptionSection` with `Auto-fill Parameters`, `WorkloadForm` with editable names, tooltips, and live cost badges, sticky `CostAnalysisPanel` Baseline Summary), and empty-state recovery (`Add First Workload`).
+  - **Screen 3 — Optimization Results:** 4 KPI cards, 12-month `SpendTrajectoryChart` (`Annual Cumulative` / `Monthly Breakdown` toggle), `SavingsBreakdownChart` (`Monthly` / `Annual` toggle), Per-Workload Optimization Summary table, Top 3 Recommended Models cards, and 5 expandable Strategy Accordions disclosing evaluation order and double-counting prevention.
+  - **Screen 4 & 5 — Save/Share & Public Report:** Two-column `SaveShareReportView` distinguishing report persistence vs email queued/failed states, plus `PublicReportView` and `/sample-report` with interactive `ShareReportButton`, strict PII exclusion, and dynamic OG/Twitter images.
+- **Business Conversion Backends (`POST /api/consultations`, `POST /api/price-alerts`):** Implemented validated Zod schemas (`src/lib/conversions-schema.ts`), server-side savings recalculation (`src/lib/conversions-service.ts`), IP rate limiting, Supabase persistence (`supabase/migrations/20261218_create_conversion_tables.sql`), and optional Resend confirmations without fake success states.
+- **Limitations & Manual Configuration Notes:**
+  - `supabase/migrations/20261218_create_conversion_tables.sql` must be executed in the Supabase SQL Editor before live `POST /api/consultations` and `POST /api/price-alerts` requests succeed in production.
+  - Google Chrome remote debugging (`DevToolsActivePort`) was unavailable in this environment, so live browser visual screenshots and Lighthouse scores were not captured.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm test` (`68` passed across `15` test files, `0` failed, `0` skipped), and `npm run build` passed.
+
+---
+
+## Day 4: Final Testing, Conversion Guardrails, Security Audit & Pricing Verification
+
+- **Summary:** Completed Day 4 end-to-end verification across conversion persistence (`consultation_requests` and `price_drop_alerts`), duplicate-submission prevention, IP rate limits, Supabase RLS policies, server-side savings recalculation, responsive layouts, Gemini/Resend/public-report security, and official provider pricing verification.
+- **Bugs Identified & Fixed (No UI Redesign):**
+  - **Duplicate Consultation & Price-Alert Prevention (`src/lib/conversions-service.ts`, `src/app/api/{consultations,price-alerts}/route.ts`, `src/components/calculator/SavingsCtaSection.tsx`):** Added persistent SHA-256 request deduplication locks (`15`-minute window via `reserveEmailDispatch` / `completeEmailDispatch`) before Supabase insertion so rapid or repeated identical submissions return `409 Conflict` without creating duplicate database rows or duplicate Resend emails; lock automatically clears if a DB insert fails. Added HTML entity escaping (`escapeHtml`) on optional confirmation email content and double-submit `loading` guards in React forms.
+  - **Mobile Tooltip Viewport Containment (`src/components/ui/Tooltip.tsx`):** Adjusted mobile tooltip positioning (`left-0 max-w-[calc(100vw-2rem)] sm:left-1/2 sm:-translate-x-1/2`) so tooltips inside workload forms do not clip or overflow horizontally on `375px` viewports.
+  - **Accurate Non-Overclaiming Status Copy (`src/components/calculator/SavingsCtaSection.tsx`, `src/lib/conversions-service.ts`):** Clarified success messaging to reflect `"signup saved"` / `"signup has been recorded"` rather than implying active background price monitoring or automatic calendar booking.
+- **Security, RLS, Server Math & Threshold Audit:**
+  - Confirmed `ENABLE ROW LEVEL SECURITY` on `public.leads`, `public.reports`, `public.consultation_requests`, and `public.price_drop_alerts` with no `anon` or `authenticated` table policies, and `create_lead_and_report` RPC restricted strictly to `service_role`.
+  - Verified Zod schemas (`reports-schema.ts`, `conversions-schema.ts`) strip client-submitted financial fields and recompute baseline spend, optimized spend, monthly/annual savings, and percentages deterministically on the server.
+  - Verified IP rate limiting (`10` req / `10` min per scoped key across reports, consultations, alerts, and Gemini extraction) and `$5.00/day` Gemini spend cap remain server-side only; zero secret keys exposed in `NEXT_PUBLIC_` variables or `"use client"` components.
+  - Verified CTA thresholds (`> $1,000/mo` -> Meterline consultation request; `< $50/mo` or `$0` -> Price-drop notification signup; `$50–$1,000/mo` -> Save Your Savings Report) in automated tests.
+- **Official Pricing & Capability Audit (`2026-12-18`):**
+  - Cross-checked active catalog rates (`src/data/pricing.ts`) against official docs: OpenAI (`gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6-luna`), Anthropic (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`), Google Gemini (`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite`), Mistral AI (`mistral-large-4-0`, `mistral-small-4-0-26-03`, `ministral-3-3b-25-12`), and Together AI (`Kimi-K3.1-Pro`, `MiniMax-M3.1-Flash`) match verified specifications.
+  - **Flagged Discrepancies & Unsupported Entries:**
+    - **DeepSeek live rate delta:** Current DeepSeek pricing docs (`api-docs.deepseek.com/quick_start/pricing`) list `DeepSeek-V4-Pro` at `$0.435` input miss / `$0.003625` cache hit / `$0.87` output and `DeepSeek-V4-Flash` at `$0.14` / `$0.0028` / `$0.28`, lower than our `2026-12-16` snapshot (`$1.32`/`$3.96` peak Pro and `$0.30`/`$1.20` V4.1 Flash); DeepSeek Batch API remains **unsupported** (`null`).
+    - **Mistral Small 4 & Ministral 3 (3B):** Cached input pricing remains **unsupported** (`null`).
+    - **Together AI (`GLM-5.3` & batch):** Together AI serverless text batch runs at **standard rates (0% discount)**; third-party aggregator snippets show slight `GLM-5.3` drift (`~$1.40`/`$4.40` vs `$1.26`/`$3.96` catalog snapshot).
+    - **Retired/Unlisted Models (`GPT-4o`, etc.):** Flagged cleanly by `matchCatalogModel` as `unavailableRequestedModel` warnings without silent substitution.
+- **Scope & Limitations (Truthful Disclosure):**
+  - Consultation request collection (`POST /api/consultations`) and price-drop alert signup persistence (`POST /api/price-alerts`) are verified and working, **not** automatic calendar meeting booking or scheduled background price-change monitoring/alert dispatch.
+  - Chrome remote debugging (`DevToolsActivePort`) was unavailable in this environment, so live browser visual screenshots and Lighthouse audits were not captured.
+- **Files Changed:** `src/lib/conversions-service.ts`, `src/app/api/{consultations,price-alerts}/route.ts`, `src/components/calculator/SavingsCtaSection.tsx`, `src/components/ui/Tooltip.tsx`, `tests/conversions.test.ts`, `BUILD_LOG.md`, `README.md`, `TESTS.md`.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm test` (`69` passed across `15` test files, `0` failed, `0` skipped), and `npm run build` passed.
