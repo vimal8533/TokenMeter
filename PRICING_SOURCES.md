@@ -1,8 +1,8 @@
 # Pricing Sources — TokenMeter
 
-All model entries and prices in `src/data/pricing.ts` (`MODEL_CATALOG`) were verified directly against official provider pricing and model documentation. No missing prices or discount rates were invented.
+Rates are checked against official provider pricing documentation as of the date below. Rows with conflicting official billing guidance are explicitly unpriced in `src/data/pricing.ts`; null rates are not treated as confirmed prices or used for optimization.
 
-**Verification Date:** 2026-12-16
+**Verification Date:** 2026-12-18
 
 ---
 
@@ -31,36 +31,36 @@ All model entries and prices in `src/data/pricing.ts` (`MODEL_CATALOG`) were ver
 | Anthropic | `claude-opus-5-5` | Claude Opus 5.5 | flagship | `$4.00` | `$20.00` | `$0.20` | `$2.00` / `$10.00` | Standard tier; 50% Batch discount |
 | Anthropic | `claude-sonnet-5-5` | Claude Sonnet 5.5 | mid-range | `$2.00` | `$10.00` | `$0.10` | `$1.00` / `$5.00` | Standard tier; 50% Batch discount |
 | Anthropic | `claude-haiku-5-5` | Claude Haiku 5.5 | small | `$0.10` | `$0.50` | `$0.01` | `$0.05` / `$0.25` | Conditional: prompts `>100K` tokens cost `$0.50` in / `$2.50` out (`$0.05` cached, `$0.25`/`$1.25` batch) |
-| Google Gemini | `gemini-4-carbon` | Gemini 4 Carbon | flagship | `$4.00` | `$20.00` | `$0.20` | `$2.00` / `$10.00` | Implicit caching only; output includes thinking tokens |
-| Google Gemini | `gemini-4-hydrogen` | Gemini 4 Hydrogen | mid-range | `$1.50` | `$7.50` | `$0.075` | `$0.75` / `$3.75` | Implicit caching only; output includes thinking tokens |
-| Google Gemini | `gemini-3.5-flash-lite` | Gemini 3.5 Flash-Lite | small | `$0.30` | `$2.50` | `$0.03` | `$0.15` / `$1.25` | Output includes thinking tokens; explicit caching adds `$1.00/1M/hr` storage |
+| Google Gemini | `gemini-4-carbon` | Gemini 4 Carbon | flagship | `$4.00` | `$20.00` | `$0.20` | `$2.00` / `$10.00` | Paid Standard rates; implicit caching only; output includes thinking tokens |
+| Google Gemini | `gemini-4-hydrogen` | Gemini 4 Hydrogen | mid-range | `$1.50` | `$7.50` | `$0.075` | `$0.75` / `$3.75` | Paid Standard rates; implicit caching only; output includes thinking tokens |
+| Google Gemini | `gemini-3.5-flash-lite` | Gemini 3.5 Flash-Lite | small | `$0.30` | `$2.50` | `$0.03` | `$0.15` / `$1.25` | Current paid Standard rates; explicit caching adds `$1.00/1M/hr` storage |
 | Mistral AI | `mistral-large-4-0` | Mistral Large 4 | flagship | `$0.70` | `$2.10` | `$0.07` | `$0.35` / `$1.05` | Global base rates (`+10%` for regional EU/US); Batch `-50%` |
 | Mistral AI | `mistral-small-4-0-26-03` | Mistral Small 4 | mid-range | `$0.15` | `$0.60` | Not supported | `$0.075` / `$0.30` | Cached input not listed; Batch `-50%`; regional `+10%` |
 | Mistral AI | `ministral-3-3b-25-12` | Ministral 3 (3B) | small | `$0.10` | `$0.10` | Not supported | `$0.05` / `$0.05` | Cached input not listed; Batch `-50%`; regional `+10%` |
-| DeepSeek | `deepseek-v4-pro` | DeepSeek V4 Pro | flagship | `$1.32` | `$3.96` | `$0.044` | Not supported | Peak UTC shown (`01:00–04:00`, `06:00–10:00 UTC` Mon–Fri); Off-peak is 50% lower (`$0.66` / `$1.98` / `$0.022`) |
-| DeepSeek | `deepseek-flash` | DeepSeek V4.1 Flash | small | `$0.30` | `$1.20` | `$0.006` | Not supported | Peak UTC shown; Off-peak is 50% lower (`$0.15` / `$0.60` / `$0.003`); DeepSeek offers two active models (no separate mid-range tier) |
-| Together AI | `moonshotai/Kimi-K3.1-Pro` | Kimi K3.1 Pro | flagship | `$2.00` | `$10.00` | `$0.20` | `$2.00` / `$10.00` | Batch runs at standard rates (50% batch discount on Together AI applies only to listed audio models) |
-| Together AI | `zai-org/GLM-5.3` | GLM-5.3 | mid-range | `$1.26` | `$3.96` | `$0.234` | `$1.26` / `$3.96` | Batch runs at standard rates |
-| Together AI | `MiniMaxAI/MiniMax-M3.1-Flash` | MiniMax M3.1 Flash | small | `$0.15` | `$0.60` | `$0.015` | `$0.15` / `$0.60` | Batch runs at standard rates |
+| DeepSeek | `deepseek-v4-pro` | DeepSeek V4 Pro (pricing unconfirmed) | small | Unpriced | Unpriced | Unpriced | Not listed | DeepSeek pricing table and routing notice conflict; this row is excluded from priced calculations until clarified |
+| DeepSeek | `deepseek-flash` | DeepSeek V4.1 Flash | small | `$0.30` | `$1.20` | `$0.006` | Not supported | Peak UTC shown; Off-peak is 50% lower (`$0.15` / `$0.60` / `$0.003`); one DeepSeek model is currently priced because the V4 Pro alias billing is unresolved |
+| Together AI | `moonshotai/Kimi-K3.1-Pro` | Kimi K3.1 Pro | flagship | `$2.00` | `$10.00` | `$0.20` | `$2.00` / `$10.00` | Official serverless rates; model not on discounted batch list, so standard-rate batch; US-only endpoints carry `1.25x` |
+| Together AI | `zai-org/GLM-5.3` | GLM-5.3 | mid-range | `$1.26` | `$3.96` | `$0.234` | `$1.26` / `$3.96` | Official serverless rates; model not on discounted batch list, so standard-rate batch |
+| Together AI | `MiniMaxAI/MiniMax-M3.1-Flash` | MiniMax M3.1 Flash | small | `$0.15` | `$0.60` | `$0.015` | `$0.15` / `$0.60` | Official serverless rates; model not on discounted batch list, so standard-rate batch |
 
 ---
 
-## Verified Prompt Caching Specifications (Verified 2026-12-16)
+## Verified Prompt Caching Specifications (Verified 2026-12-18)
 
 | Provider | Models | Min Prefix Length | Cache Write Multiplier | Additional Official Conditions |
 | :--- | :--- | :--- | :--- | :--- |
 | **OpenAI** | `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6-luna` | `1,024` tokens | `1.25x` (30m default TTL) | 128-token increments after 1,024 tokens; 12h retention bills writes at `2.5x`; prompts `>272K` input tokens scale input/write/read rates by `2x`. |
 | **Anthropic** | `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` | `512` tokens | `1.25x` (5m default TTL) | Requires explicit cache breakpoints; 1h TTL writes bill at `2x`; `claude-haiku-5-5` prompts `>100K` tokens use `$0.50` base / `$0.625` write / `$0.05` cached per 1M. |
-| **Google Gemini** | `gemini-4-carbon`, `gemini-4-hydrogen` | `4,096` tokens | `1.25x` (5m minimum TTL) | Implicit caching only; no separate storage fee (`$0/hr`). |
+| **Google Gemini** | `gemini-4-carbon`, `gemini-4-hydrogen` | `4,096` tokens | `1.0x` (current rate card; no write surcharge listed) | Implicit caching only; no separate storage fee; Google announced cache-write `1.25x` pricing effective January 12, 2027. |
 | **Google Gemini** | `gemini-3.5-flash-lite` | `4,096` tokens | `1.0x` (implicit/standard) | Implicit caching incurs no storage fee; explicit TTL caching adds `$1.00 / 1M tokens per hour` storage fee. |
 | **Mistral AI** | `mistral-large-4-0` | `64` tokens | `1.0x` (no write surcharge) | Evaluated in 64-token cache blocks (`prompt_cache_key` supported); cached read rate is `10%` of base input. |
 | **Mistral AI** | `mistral-small-4-0-26-03`, `ministral-3-3b-25-12` | Not supported | N/A | Official Mistral pricing does not list cached input rates (`null` in `MODEL_CATALOG`). |
-| **DeepSeek** | `deepseek-v4-pro`, `deepseek-flash` | `64` tokens | `1.0x` (no write surcharge) | Automatic context caching on disk in 64-token prefix units; peak UTC rates shown (off-peak UTC is 50% lower). |
+| **DeepSeek** | `deepseek-flash` | `64` tokens | `1.0x` (no write surcharge) | Automatic context caching on disk in 64-token prefix units; off-peak rates are 50% lower. `deepseek-v4-pro` excluded because official sources conflict on its billed route. |
 | **Together AI** | `moonshotai/Kimi-K3.1-Pro`, `zai-org/GLM-5.3`, `MiniMaxAI/MiniMax-M3.1-Flash` | Unspecified | `1.0x` (none stated) | Best-effort automatic shared cache; minimum token threshold and separate write surcharges are not stated in official documentation. |
 
 ---
 
-## Verified Batch Processing & Caching Combination Policies (Verified 2026-12-16)
+## Verified Batch Processing & Caching Combination Policies (Verified 2026-12-18)
 
 | Provider | Batch Support | Batch Discount | Stacks with Prompt Caching? | Official Policy & Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -69,7 +69,7 @@ All model entries and prices in `src/data/pricing.ts` (`MODEL_CATALOG`) were ver
 | **Google Gemini** | Supported (`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite`) | `50%` off input & output | **No** *(for implicit caching)* | Gemini Batch API supports explicit `cached_content` resources (which incur `$1.00 / 1M / hr` storage on `gemini-3.5-flash-lite`), whereas Gemini 4 uses implicit caching only and does not stack implicit caching with asynchronous batch rates in this model. |
 | **Mistral AI** | Supported (`mistral-large-4-0`, `mistral-small-4-0-26-03`, `ministral-3-3b-25-12`) | `50%` off input & output | **No** | Mistral documentation does not formally endorse stacking Batch API and prompt caching discounts; batch-eligible requests use batch rates and remaining requests stay real-time. |
 | **DeepSeek** | Not offered | N/A | N/A | DeepSeek pricing documentation does not list a Batch API (`null` batch rates). |
-| **Together AI** | Standard rates only (text models) | `0%` discount | N/A | Together AI batch jobs for serverless text models run at standard input/output rates (`50%` batch discount applies only to listed audio models). |
+| **Together AI** | Supported for most serverless models | `0%` for these catalog text models | Not established | The current discounted-model list contains only `openai/whisper-large-v3` and `nvidia/parakeet-tdt-0.6b-v3`; other models run at standard rates. |
 
 ---
 

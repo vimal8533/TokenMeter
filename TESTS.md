@@ -11,13 +11,14 @@ All automated tests run via Node's native test runner (`node --import ./tests/re
 
 ---
 
-## Test Inventory (15 Suites · 69 Tests)
+## Test Inventory (16 Suites · 72 Tests)
 
 | Test File | Scope Covered | Count |
 | :--- | :--- | :--- |
 | `tests/pricing.test.ts` | 6-provider catalog integrity, cost math, null cache/batch handling, multi-workload totals, `normalizeNumericInput`, percentage bounds | `6` |
 | `tests/storage.test.ts` | Multi-workload `localStorage` save/restore, deletion/reset, corrupted JSON recovery, sanitization, sensitive-field exclusion, unresolved model persistence | `6` |
-| `tests/extraction.test.ts` | `3,000`-char limit, missing-number & unavailable-model preservation, catalog matching, system instruction coverage, persistent IP rate limit & daily spend cap | `5` |
+| `tests/extraction.test.ts` | `3,000`-char limit, missing-number & unavailable-model preservation, catalog matching, system instruction coverage, persistent IP rate limit & daily spend cap, hashed client-IP keys | `6` |
+| `tests/database-guards.test.ts` | Atomic Gemini reservation RPC parameters, deterministic IP hashing, fail-closed database rate-limit errors | `2` |
 | `tests/model-tiers.test.ts` | Task quality profiles for all 17 models across 6 tasks, quality-to-tier mapping, tier separation from pricing, capability/context gates, deterministic filtering | `5` |
 | `tests/recommendations.test.ts` | Task-specific quality filtering, cheapest 3-model ranking & context bounds, no-cheaper-alternative fallback, multi-workload switching savings | `4` |
 | `tests/prompt-caching.test.ts` | Zero repeated prefix, unsupported caching models (`null`), min prefix lengths (`512`/`4,096`/`1,024`/`64`), write surcharges & unchanged output costs, post-switch sequencing | `5` |
@@ -33,4 +34,4 @@ All automated tests run via Node's native test runner (`node --import ./tests/re
 
 ## Scope Covered & Test Count
 
-*(All 69 tests span 15 test suites in `tests/`.)*
+*(All 72 tests span 16 test suites in `tests/`.)*

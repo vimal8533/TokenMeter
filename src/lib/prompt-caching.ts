@@ -85,22 +85,22 @@ export const MODEL_CACHING_RULES: Record<string, ModelCachingRule> = {
       "Requires explicit cache breakpoints and at least 512 prefix tokens; 5-minute TTL writes bill at 1.25x. Prompts over 100,000 tokens switch to Anthropic's >100K rate tier.",
   },
 
-  // Google Gemini (4,096-token minimum floor on Gemini 3.5 / 4)
+  // Google Gemini (implicit-cache hit pricing; no write surcharge currently listed)
   "gemini-4-carbon": {
     modelId: "gemini-4-carbon",
     minPrefixTokens: 4_096,
-    cacheWriteMultiplier: 1.25,
+    cacheWriteMultiplier: 1.0,
     cachingMode: "implicit",
     conditionSummary:
-      "Implicit caching only (no storage fee) with a 4,096-token minimum prefix; default 5-minute minimum TTL writes bill at 1.25x input rate.",
+      "Implicit caching only (no storage fee) with a 4,096-token minimum prefix; the current rate card lists no separate write surcharge. Google announced 1.25x cache-write pricing effective January 12, 2027.",
   },
   "gemini-4-hydrogen": {
     modelId: "gemini-4-hydrogen",
     minPrefixTokens: 4_096,
-    cacheWriteMultiplier: 1.25,
+    cacheWriteMultiplier: 1.0,
     cachingMode: "implicit",
     conditionSummary:
-      "Implicit caching only (no storage fee) with a 4,096-token minimum prefix; default 5-minute minimum TTL writes bill at 1.25x input rate.",
+      "Implicit caching only (no storage fee) with a 4,096-token minimum prefix; the current rate card lists no separate write surcharge. Google announced 1.25x cache-write pricing effective January 12, 2027.",
   },
   "gemini-3.5-flash-lite": {
     modelId: "gemini-3.5-flash-lite",
@@ -122,14 +122,6 @@ export const MODEL_CACHING_RULES: Record<string, ModelCachingRule> = {
   },
 
   // DeepSeek (64-token disk storage blocks, standard rate on cache misses)
-  "deepseek-v4-pro": {
-    modelId: "deepseek-v4-pro",
-    minPrefixTokens: 64,
-    cacheWriteMultiplier: 1.0,
-    cachingMode: "automatic",
-    conditionSummary:
-      "Automatic context caching on disk uses 64-token prefix units with no extra write surcharge (peak UTC rates shown; off-peak UTC is 50% lower).",
-  },
   "deepseek-flash": {
     modelId: "deepseek-flash",
     minPrefixTokens: 64,

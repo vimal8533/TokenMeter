@@ -23,7 +23,9 @@ test("supports six providers with complete metadata and verified source URLs", (
     assert.ok(models.length >= 2, `${provider} should have active models`);
 
     const categories = new Set(models.map((m) => m.category));
-    assert.ok(categories.has("flagship"), `${provider} missing flagship`);
+    if (provider !== "DeepSeek") {
+      assert.ok(categories.has("flagship"), `${provider} missing flagship`);
+    }
     assert.ok(categories.has("small"), `${provider} missing small`);
 
     if (provider !== "DeepSeek") {
@@ -34,14 +36,18 @@ test("supports six providers with complete metadata and verified source URLs", (
       assert.ok(model.modelId.length > 0);
       assert.ok(model.displayName.length > 0);
       assert.ok(model.sourceUrl.startsWith("https://"));
-      assert.equal(model.verifiedDate, "2026-12-16");
+      assert.equal(model.verifiedDate, "2026-12-18");
       assert.ok(
-        model.inputPerMillion !== null && model.inputPerMillion >= 0,
-        `${model.modelId} should have verified input price`,
+        model.inputPerMillion === null
+          ? Boolean(model.unavailableReason)
+          : model.inputPerMillion >= 0,
+        `${model.modelId} must have a verified price or an explicit unavailable reason`,
       );
       assert.ok(
-        model.outputPerMillion !== null && model.outputPerMillion >= 0,
-        `${model.modelId} should have verified output price`,
+        model.outputPerMillion === null
+          ? Boolean(model.unavailableReason)
+          : model.outputPerMillion >= 0,
+        `${model.modelId} must have a verified price or an explicit unavailable reason`,
       );
     }
   }
@@ -58,6 +64,11 @@ test("calculates accurate monthly and yearly costs across all catalog models", (
 
     const { result } = validateAndCalculateWorkload(workload, 0);
     assert.ok(result, `Expected valid result for ${entry.modelId}`);
+    if (entry.unavailableReason) {
+      assert.equal(result.costs, null);
+      assert.ok(result.pricingMessage?.includes(entry.unavailableReason));
+      continue;
+    }
     assert.ok(result.costs, `Expected calculated costs for ${entry.modelId}`);
     assert.equal(result.totalInputTokens, 1_000_000);
     assert.equal(result.totalOutputTokens, 1_000_000);
@@ -77,9 +88,13 @@ test("preserves null for unsupported caching or batch rates and surfaces conditi
 
   const deepseekPro = findModelPricing("DeepSeek", "deepseek-v4-pro");
   assert.ok(deepseekPro);
+  assert.equal(deepseekPro.inputPerMillion, null);
+  assert.equal(deepseekPro.outputPerMillion, null);
+  assert.equal(deepseekPro.cachedInputPerMillion, null);
+  assert.ok(deepseekPro.unavailableReason);
   assert.equal(deepseekPro.batchInputPerMillion, null);
   assert.equal(deepseekPro.batchOutputPerMillion, null);
-  assert.ok(deepseekPro.conditionalPricingNote?.includes("Peak UTC"));
+  assert.ok(deepseekPro.conditionalPricingNote?.includes("sources conflict"));
 
   const haiku = findModelPricing("Anthropic", "claude-haiku-5-5");
   assert.ok(haiku);

@@ -353,14 +353,14 @@ export const MODEL_QUALITY_PROFILES: Record<string, ModelQualityProfile> = {
     },
     taskTiers: {
       Chat: "Good",
-      "Classification / Extraction": "Frontier",
-      Summarisation: "Frontier",
-      "Code Generation": "Frontier",
+      "Classification / Extraction": "Good",
+      Summarisation: "Good",
+      "Code Generation": "Good",
       "RAG / Q&A": "Good",
-      "Agentic / Multi-step": "Good",
+      "Agentic / Multi-step": "Basic",
     },
     evidenceSummary:
-      "DeepSeek flagship reasoning model (1M context, 384K output, JSON Output, Tool Calls, thinking mode).",
+      "Legacy API name routed to V4.1 Flash; follows Flash capability and quality levels.",
   },
   "deepseek-flash": {
     modelId: "deepseek-flash",

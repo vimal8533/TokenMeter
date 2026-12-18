@@ -15,6 +15,7 @@ import {
 
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_TIMEOUT_MS = 15_000;
+const ALLOWED_GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash-lite"]);
 
 function getClientIp(request: Request): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -57,7 +58,11 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, "utf8") > 16_384) {
+      return NextResponse.json({ error: "Request body is too large. Please use a shorter description or Manual input." }, { status: 413 });
+    }
+    body = JSON.parse(rawBody);
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON request body." },
@@ -75,6 +80,9 @@ export async function POST(request: Request) {
 
   const { description } = parsedRequest.data;
   const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+  if (!ALLOWED_GEMINI_MODELS.has(model)) {
+    return NextResponse.json({ error: "Configured Gemini model is not in the approved cost catalog. Use Manual input below." }, { status: 503 });
+  }
   const systemInstruction = buildExtractionSystemInstruction();
   const promptChars = systemInstruction.length + description.length;
 
@@ -162,6 +170,7 @@ export async function POST(request: Request) {
       await reconcileExtractionCost({
         dateKey: reservation.dateKey,
         reservedCostUsd: reservation.reservedCostUsd,
+        reservationId: reservation.reservationId,
         actualInputTokens,
         actualOutputTokens,
         model,

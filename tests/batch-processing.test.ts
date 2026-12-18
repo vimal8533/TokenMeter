@@ -85,10 +85,10 @@ test("evaluates batch processing on the recommended post-switch model", () => {
 });
 
 test("returns zero batch savings with clear reason for unsupported or standard-rate batch models", () => {
-  // DeepSeek V4 Pro does not offer a Batch API (batch rates are null)
+  // DeepSeek V4.1 Flash does not offer a Batch API (batch rates are null)
   const deepseek = evaluateWorkload({
     provider: "DeepSeek",
-    model: "deepseek-v4-pro",
+    model: "deepseek-flash",
     taskType: "Code Generation",
     qualityRequirement: "Must stay frontier",
     monthlyRequests: "10000",
@@ -332,11 +332,11 @@ test("combines model switching, prompt caching, and batch processing accurately 
   // Switches to Gemini 4 Hydrogen ($1.50/$7.50 -> batch $0.75/$3.75)
   // Baseline = $1,200.00
   // Step 1 Switch -> $225.00 (switching savings = $975.00)
-  // Step 2 Caching -> $96.75 in + $75.00 out = $171.75 (caching savings = $53.25)
+  // Step 2 Caching -> $93.00 in + $75.00 out = $168.00 (caching savings = $57.00)
   // Step 3 Non-stacking Batch (40%):
-  //   60% regular stays cached => 0.60 * $171.75 = $103.05
+  //   60% regular stays cached => 0.60 * $168.00 = $100.80
   //   40% batch uses Gemini 4 Hydrogen batch ($0.75/$3.75) => 0.40 * ($75.00 + $37.50) = $45.00
-  //   Final = $148.05 (batch savings = $171.75 - $148.05 = $23.70)
+  //   Final = $145.80 (batch savings = $168.00 - $145.80 = $22.20)
   const w1 = evaluateWorkload({
     id: "1",
     index: 0,
@@ -380,10 +380,10 @@ test("combines model switching, prompt caching, and batch processing accurately 
 
   assert.ok(Math.abs(summary.baselineMonthlyCost - 1203.0) < 1e-9);
   assert.ok(Math.abs(summary.modelSwitchingMonthlySavings - 975.0) < 1e-9);
-  assert.ok(Math.abs(summary.promptCachingMonthlySavings - 53.25) < 1e-9);
-  assert.ok(Math.abs(summary.batchMonthlySavings - 24.45) < 1e-9); // $23.70 + $0.75
-  assert.ok(Math.abs(summary.finalOptimizedMonthlyCost - 150.3) < 1e-9); // $148.05 + $2.25
-  assert.ok(Math.abs(summary.totalMonthlySavings - 1052.7) < 1e-9);
+  assert.ok(Math.abs(summary.promptCachingMonthlySavings - 57.0) < 1e-9);
+  assert.ok(Math.abs(summary.batchMonthlySavings - 22.95) < 1e-9); // $22.20 + $0.75
+  assert.ok(Math.abs(summary.finalOptimizedMonthlyCost - 148.05) < 1e-9); // $145.80 + $2.25
+  assert.ok(Math.abs(summary.totalMonthlySavings - 1054.95) < 1e-9);
 
   // Critical invariant: total savings === sum of individual strategies === baseline - final optimized
   assert.ok(

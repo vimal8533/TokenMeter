@@ -140,18 +140,17 @@ test("enforces model-specific minimum cacheable prefix lengths", () => {
 });
 
 test("calculates valid prompt caching tokens, write surcharges, input costs, and keeps output costs unchanged", () => {
-  // Anthropic Claude Opus 5.5 retained as Frontier Coding? No, DeepSeek V4 Pro ($1.32/$3.96) is cheaper Frontier Code.
-  // Use DeepSeek V4 Pro directly ($1.32 in, $3.96 out, $0.044 cached, 64-token min, 1.0x write)
+  // Use the separately priced DeepSeek V4.1 Flash model; the V4 Pro alias has conflicting official billing guidance.
   // 10,000 req * 2,000 in = 20,000,000 input tokens; 10,000 req * 500 out = 5,000,000 output tokens
   // Repeated prefix = 50% (1,000 tokens/req >= 64)
   // Eligible = 10,000,000; Cached reads (80%) = 8,000,000; Cache writes (20%) = 2,000,000
   // Regular input tokens = 20,000,000 - 8,000,000 = 12,000,000 (10M non-repeated + 2M cache write at 1.0x)
-  // Original input cost = 20 * $1.32 = $26.40
-  // Optimized input cost = 12 * $1.32 + 8 * $0.044 = $15.84 + $0.352 = $16.192
-  // Monthly savings = $26.40 - $16.192 = $10.208; Output cost stays 5 * $3.96 = $19.80
+  // Original input cost = 20 * $0.30 = $6.00
+  // Optimized input cost = 12 * $0.30 + 8 * $0.006 = $3.648
+  // Monthly savings = $6.00 - $3.648 = $2.352; Output cost stays 5 * $1.20 = $6.00
   const deepseekWorkload = evaluateWorkload({
     provider: "DeepSeek",
-    model: "deepseek-v4-pro",
+    model: "deepseek-flash",
     taskType: "Code Generation",
     qualityRequirement: "Must stay frontier",
     monthlyRequests: "10000",
@@ -169,11 +168,11 @@ test("calculates valid prompt caching tokens, write surcharges, input costs, and
   assert.equal(caching.eligibleRepeatedInputTokens, 10_000_000);
   assert.equal(caching.estimatedCachedInputTokens, 8_000_000);
   assert.equal(caching.regularInputTokens, 12_000_000);
-  assert.ok(Math.abs((caching.originalInputCost ?? 0) - 26.4) < 1e-9);
-  assert.ok(Math.abs((caching.optimizedInputCost ?? 0) - 16.192) < 1e-9);
-  assert.ok(Math.abs(caching.monthlyCachingSavings - 10.208) < 1e-9);
-  assert.ok(Math.abs(caching.annualCachingSavings - 10.208 * 12) < 1e-9);
-  assert.ok(Math.abs((caching.outputCost ?? 0) - 19.8) < 1e-9);
+  assert.ok(Math.abs((caching.originalInputCost ?? 0) - 6.0) < 1e-9);
+  assert.ok(Math.abs((caching.optimizedInputCost ?? 0) - 3.648) < 1e-9);
+  assert.ok(Math.abs(caching.monthlyCachingSavings - 2.352) < 1e-9);
+  assert.ok(Math.abs(caching.annualCachingSavings - 2.352 * 12) < 1e-9);
+  assert.ok(Math.abs((caching.outputCost ?? 0) - 6.0) < 1e-9);
 
   // Also test OpenAI 1.25x cache write multiplier: GPT-6 Luna ($0.10 in, $0.50 out, $0.01 cached, 1,024-token min)
   // 10,000 req * 2,000 in = 20,000,000; 80% prefix => 1,600 tokens/req (>= 1,024)
@@ -204,15 +203,15 @@ test("applies model switching first then prompt caching without double-counting 
   // Workload 1: OpenAI GPT-6.3 Astra ($8/$40), Chat, Must stay frontier
   // 10,000 req * 10,000 in (100M) + 10,000 * 1,000 out (10M), 50% repeated prefix (5,000 tokens/req)
   // Baseline = 100 * $8 + 10 * $40 = $800 + $400 = $1,200.00/mo
-  // Step 1 Model Switch -> Gemini 4 Hydrogen ($1.50/$7.50, $0.075 cached, 4,096 min, 1.25x write)
+  // Step 1 Model Switch -> Gemini 4 Hydrogen ($1.50/$7.50, $0.075 cached, 4,096 min, current 1.0x cache write)
   //   Post-switch cost = 100 * $1.50 + 10 * $7.50 = $150 + $75 = $225.00/mo (Model switch savings = $975.00/mo)
   // Step 2 Prompt Caching on Gemini 4 Hydrogen (prefix = 5,000 >= 4,096):
   //   Original input cost (post-switch) = $150.00
-  //   Eligible = 50M; Cached (80%) = 40M @ $0.075 ($3.00); Write (20%) = 10M @ 1.25 * $1.50 ($18.75); Non-repeated = 50M @ $1.50 ($75.00)
-  //   Optimized input cost = $75.00 + $18.75 + $3.00 = $96.75
-  //   Caching savings = $150.00 - $96.75 = $53.25/mo (Output stays $75.00)
-  //   Final monthly cost = $96.75 + $75.00 = $171.75/mo
-  //   Notice: $975.00 + $53.25 = $1,028.25 = $1,200.00 - $171.75 (zero double-counting!)
+  //   Eligible = 50M; Cached (80%) = 40M @ $0.075 ($3.00); Write (20%) = 10M @ $1.50 ($15.00); Non-repeated = 50M @ $1.50 ($75.00)
+  //   Optimized input cost = $75.00 + $15.00 + $3.00 = $93.00
+  //   Caching savings = $150.00 - $93.00 = $57.00/mo (Output stays $75.00)
+  //   Final monthly cost = $93.00 + $75.00 = $168.00/mo
+  //   Notice: $975.00 + $57.00 = $1,032.00 = $1,200.00 - $168.00 (zero double-counting!)
   const w1 = evaluateWorkload({
     id: "1",
     index: 0,
@@ -248,12 +247,12 @@ test("applies model switching first then prompt caching without double-counting 
   // Baseline stays unchanged
   assert.ok(Math.abs(summary.baselineMonthlyCost - 1201.5) < 1e-9);
   assert.ok(Math.abs(summary.postModelSwitchMonthlyCost - 226.5) < 1e-9);
-  assert.ok(Math.abs(summary.finalOptimizedMonthlyCost - 173.25) < 1e-9);
+  assert.ok(Math.abs(summary.finalOptimizedMonthlyCost - 169.5) < 1e-9);
 
   // Separate savings contributions
   assert.ok(Math.abs(summary.modelSwitchingMonthlySavings - 975.0) < 1e-9);
-  assert.ok(Math.abs(summary.promptCachingMonthlySavings - 53.25) < 1e-9);
-  assert.ok(Math.abs(summary.totalMonthlySavings - 1028.25) < 1e-9);
+  assert.ok(Math.abs(summary.promptCachingMonthlySavings - 57.0) < 1e-9);
+  assert.ok(Math.abs(summary.totalMonthlySavings - 1032.0) < 1e-9);
   assert.ok(
     Math.abs(
       summary.modelSwitchingMonthlySavings +

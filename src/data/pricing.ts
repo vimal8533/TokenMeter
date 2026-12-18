@@ -27,11 +27,12 @@ export interface ModelPricingEntry {
   unavailableReason?: string;
 }
 
-const VERIFIED_DATE = "2026-12-16";
+const VERIFIED_DATE = "2026-12-18";
 
 /**
- * Verified model catalog and pricing dataset (USD per 1 million tokens).
- * Every entry is sourced directly from official provider pricing documentation.
+ * Model catalog and pricing dataset (USD per 1 million tokens).
+ * Entries with unresolved official-source conflicts have null rates and are not
+ * used as confirmed prices or optimization candidates.
  */
 export const MODEL_CATALOG: readonly ModelPricingEntry[] = [
   // OpenAI
@@ -212,21 +213,22 @@ export const MODEL_CATALOG: readonly ModelPricingEntry[] = [
       "Cached input pricing is not listed for this model. Batch processing applies a 50% discount; regional endpoints add +10%.",
   },
 
-  // DeepSeek (officially offers two active models: Pro and Flash)
+  // DeepSeek's pricing table and routing notice currently conflict for this alias.
   {
     provider: "DeepSeek",
     modelId: "deepseek-v4-pro",
-    displayName: "DeepSeek V4 Pro",
-    category: "flagship",
-    inputPerMillion: 1.32,
-    outputPerMillion: 3.96,
-    cachedInputPerMillion: 0.044,
+    displayName: "DeepSeek V4 Pro (pricing unconfirmed)",
+    category: "small",
+    inputPerMillion: null,
+    outputPerMillion: null,
+    cachedInputPerMillion: null,
     batchInputPerMillion: null,
     batchOutputPerMillion: null,
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing",
     verifiedDate: VERIFIED_DATE,
-    conditionalPricingNote:
-      "Peak UTC rates shown (01:00–04:00 & 06:00–10:00 UTC Mon–Fri). Off-peak hours are 50% lower ($0.66 input / $1.98 output / $0.022 cache hit). Batch API is not offered.",
+    conditionalPricingNote: "Official DeepSeek sources conflict: the pricing table lists a separate V4 Pro rate card, while a routing notice says deepseek-v4-pro requests are routed to V4.1 Flash and charged at Flash rates. No price is treated as confirmed until reconciled.",
+    unavailableReason:
+      "DeepSeek's current pricing table conflicts with its routing notice for this model ID; pricing is unconfirmed.",
   },
   {
     provider: "DeepSeek",
@@ -258,7 +260,7 @@ export const MODEL_CATALOG: readonly ModelPricingEntry[] = [
     sourceUrl: "https://docs.together.ai/docs/serverless/models",
     verifiedDate: VERIFIED_DATE,
     conditionalPricingNote:
-      "Batch jobs for serverless text models run at standard rates (50% batch discount on Together AI applies only to listed audio models).",
+      "Batch jobs for serverless text models run at standard rates (50% batch discount on Together AI applies only to listed audio models); US-only endpoints carry a 1.25x multiplier.",
   },
   {
     provider: "Together AI",

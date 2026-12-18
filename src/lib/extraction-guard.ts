@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { dbReconcileGemini, dbReserveGemini } from "@/lib/database-guards";
 
 export const HARD_DAILY_SPEND_CAP_USD = 5.0;
 export const IP_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
@@ -24,6 +25,7 @@ export interface ReserveBudgetResult {
   retryAfterSeconds?: number;
   dateKey: string;
   reservedCostUsd: number;
+  reservationId?: string;
 }
 
 const GEMINI_MODEL_RATES: Record<
@@ -76,10 +78,9 @@ export function estimateMaxRequestCostUsd(
   maxOutputTokens = MAX_OUTPUT_TOKENS_BOUND,
 ): { estimatedInputTokens: number; reservedCostUsd: number } {
   const rates = getGeminiRates(model);
-  const estimatedInputTokens = Math.min(
-    MAX_INPUT_TOKENS_BOUND,
-    Math.ceil(Math.max(0, totalPromptChars) / 2) + 256,
-  );
+  // Reserve against the full accepted input bound. Character-to-token ratios
+  // vary by language and content, so a heuristic could under-reserve spend.
+  const estimatedInputTokens = MAX_INPUT_TOKENS_BOUND;
   const boundedOutputTokens = Math.min(
     MAX_OUTPUT_TOKENS_BOUND,
     Math.max(1, maxOutputTokens),
@@ -232,6 +233,17 @@ export async function reserveExtractionBudget(params: {
   );
   const capUsd = getDailySpendCapUsd();
 
+  if (!params.statePath) {
+    try {
+      const reservation = await dbReserveGemini({ ip: params.clientIp, dateKey, cost: reservedCostUsd, cap: capUsd });
+      return reservation.allowed
+        ? { allowed: true, dateKey, reservedCostUsd, reservationId: reservation.reservation_id ?? undefined }
+        : { allowed: false, reason: reservation.reason === "daily_cap" ? "daily_cap" : reservation.reason === "rate_limit" ? "rate_limit" : "storage_error", retryAfterSeconds: reservation.retry_after_seconds ?? undefined, dateKey, reservedCostUsd: 0 };
+    } catch {
+      return { allowed: false, reason: "storage_error", dateKey, reservedCostUsd: 0 };
+    }
+  }
+
   try {
     await acquireLock(lockPath);
   } catch {
@@ -317,7 +329,16 @@ export async function reconcileExtractionCost(params: {
   actualOutputTokens: number;
   model: string;
   statePath?: string;
+  reservationId?: string;
 }): Promise<void> {
+  if (!params.statePath) {
+    if (params.reservationId) {
+      const rates = getGeminiRates(params.model);
+      const actualCost = (Math.max(0, params.actualInputTokens) / 1_000_000) * rates.inputPerMillion + (Math.max(0, params.actualOutputTokens) / 1_000_000) * rates.outputPerMillion;
+      await dbReconcileGemini(params.reservationId, Number(actualCost.toFixed(8))).catch(() => undefined);
+    }
+    return;
+  }
   const statePath = params.statePath ?? getDefaultGuardStatePath();
   const lockPath = `${statePath}.lock`;
   const rates = getGeminiRates(params.model);

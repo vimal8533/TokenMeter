@@ -49,7 +49,7 @@ Before a model is eligible for a task in `findEligibleAlternativeModels`, it mus
 
 ---
 
-## 4. Task-Specific Classifications (17 Active Catalog Models)
+## 4. Task-Specific Classifications (16 Priced Catalog Models)
 
 | Provider | Model ID | Context | Chat | Classification / Extraction | Summarisation | Code Generation | RAG / Q&A | Agentic / Multi-step |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -65,7 +65,6 @@ Before a model is eligible for a task in `findEligibleAlternativeModels`, it mus
 | Mistral AI | `mistral-large-4-0` | `1.0M` | Good | Frontier | Frontier | Good | Frontier | Good |
 | Mistral AI | `mistral-small-4-0-26-03` | `256K` | Good | Good | Good | Good | Good | Basic |
 | Mistral AI | `ministral-3-3b-25-12` | `256K` | Basic | Good | Basic | Basic | Basic | Basic |
-| DeepSeek | `deepseek-v4-pro` | `1.0M` | Good | Frontier | Frontier | Frontier | Good | Good |
 | DeepSeek | `deepseek-flash` | `1.0M` | Good | Good | Good | Good | Good | Basic |
 | Together AI | `moonshotai/Kimi-K3.1-Pro` | `1.05M` | Good | Frontier | Frontier | Good | Good | Good |
 | Together AI | `zai-org/GLM-5.3` | `1.05M` | Good | Good | Good | Good | Good | Basic |
@@ -73,17 +72,17 @@ Before a model is eligible for a task in `findEligibleAlternativeModels`, it mus
 
 ---
 
-## 5. Evidence & Official Sources (Verified `2026-12-16`)
+## 5. Evidence & Official Sources (Verified `2026-12-18`)
 
 Classifications are grounded in official provider model cards, capability tables, and published evaluation summaries—without fabricating missing scores:
 
 - **OpenAI (`https://developers.openai.com/api/docs/models`):**
-  - `gpt-6.3-astra`: `1.05M` context, `128K` max output, reasoning (`low`–`max`), Functions, Web search, File search, Computer use; flagship for complex coding and long-horizon projects.
+  - `gpt-6.3-astra`: `1.05M` context, `128K` max output, reasoning (`low`–`max`), Functions, Web search, File search, Computer use; published scores up to `96.0%` on GPQA Diamond and `67.3%` on Terminal-Bench 4.1 for complex engineering and scientific tasks.
   - `gpt-6.2-sol`: `1.05M` context, `128K` max output, full tool suite; positioned for everyday coding and agents at scale.
   - `gpt-6-luna`: `1.05M` context, `128K` max output, full tool suite; positioned for focused, high-volume tasks.
 - **Anthropic (`https://platform.claude.com/docs/en/about-claude/models/overview`, `https://platform.claude.com/docs/en/about-claude/models/choosing-a-model`):**
-  - `claude-opus-5-5`: `1M` context, `128K` max output, always-on adaptive thinking, tool use; reported at `89.9%` on SWE-bench Pro and `93.9%` on SWE-bench Multilingual for autonomous multi-file engineering.
-  - `claude-sonnet-5-5`: `1M` context, `128K` max output, always-on adaptive thinking; balanced speed and intelligence.
+  - `claude-opus-5-5`: `1M` context, `128K` max output, always-on adaptive thinking, tool use; reported at `89.9%` on SWE-bench Pro, `93.9%` on SWE-bench Multilingual, and `66.4%` on Terminal-Bench 4.0 for autonomous multi-file engineering.
+  - `claude-sonnet-5-5`: `1M` context, `128K` max output, always-on adaptive thinking; reported at `~81.3%` on SWE-bench Pro, `90.3%` on SWE-bench Multilingual, and `70.6%` on Terminal-Bench 4.0.
   - `claude-haiku-5-5`: `1M` context, `128K` max output, adaptive thinking; explicitly documented by Anthropic for high-volume classification, extraction, and routing.
 - **Google Gemini (`https://aistudio.google.com/docs/models`):**
   - `gemini-4-carbon`: `1M` context, `64K / 1M` output, tunable thinking; Google's strongest reasoning model for complex software engineering, scientific reasoning, and autonomous multi-step agents.
@@ -94,7 +93,7 @@ Classifications are grounded in official provider model cards, capability tables
   - `mistral-small-4-0-26-03`: `256K` context, unified Instruct + Reasoning + Devstral model with Structured Outputs, Function Calling, and Document QnA.
   - `ministral-3-3b-25-12`: `256K` context, `3B` edge model with Structured Outputs, Function Calling, and Document QnA.
 - **DeepSeek (`https://api-docs.deepseek.com/quick_start/pricing`):**
-  - `deepseek-v4-pro`: `1M` context, `384K` max output, JSON Output, Tool Calls, thinking/non-thinking modes.
+  - DeepSeek's pricing table lists `deepseek-v4-pro` as V4-Pro-0813 while its routing notice says the API name routes to Flash at Flash rates. The alias is not priced or task-tiered here until that discrepancy is resolved.
   - `deepseek-flash`: `1M` context, `384K` max output, JSON Output, Tool Calls, Vision, thinking/non-thinking modes (`DeepSeek-V4.1-Flash-1214`).
 - **Together AI (`https://docs.together.ai/docs/serverless/models`):**
   - `moonshotai/Kimi-K3.1-Pro` (`1,048,576` context), `zai-org/GLM-5.3` (`1,048,575` context), and `MiniMaxAI/MiniMax-M3.1-Flash` (`1,048,576` context) are all verified with `Function calling: Yes` and `Structured outputs: Yes`.
@@ -102,6 +101,8 @@ Classifications are grounded in official provider model cards, capability tables
 ---
 
 ## 6. Assumptions & Limitations
+
+- `deepseek-v4-pro` remains visible for recognition but is deliberately unpriced and excluded from optimization: the official pricing table lists a V4 Pro rate card, while DeepSeek's routing notice says this API model ID routes to V4.1 Flash and is billed at Flash rates. The source conflict must be resolved before assigning a confirmed price.
 
 1. **No unified cross-provider public benchmark matrix:** Providers do not publish identical standardized scores across all 17 models on the exact same benchmark suite (e.g., SWE-bench Pro, GPQA Diamond, or MMLU-Pro). Where direct head-to-head benchmark numbers are unavailable, task tiers are conservatively classified using official model capabilities, parameter scale/architecture notes, and official workload guidance.
 2. **Task tiers represent baseline suitability, not domain evals:** Domain-specific prompts (such as niche medical/legal extraction or custom tool schemas) can behave differently than general workloads; teams should always run task-specific evals before switching production models.

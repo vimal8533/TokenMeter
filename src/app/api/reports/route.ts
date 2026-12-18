@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendSavingsReportEmail } from "@/lib/email-service";
-import { reserveReportRateLimit } from "@/lib/reports-guard";
+import { buildEmailDedupKey, completeEmailDispatch, reserveEmailDispatch, reserveReportRateLimit } from "@/lib/reports-guard";
 import {
   MAX_REPORT_BODY_BYTES,
   SaveReportRequestSchema,
@@ -70,11 +70,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: firstIssue }, { status: 400 });
   }
 
+  const dedupKey = `report:${buildEmailDedupKey({
+    email: parsed.data.lead.email,
+    workloads: { workloads: parsed.data.workloads, simpleRoutingPercentage: parsed.data.simpleRoutingPercentage, committedCapacityEnabled: parsed.data.committedCapacityEnabled },
+    simpleRoutingPercentage: parsed.data.simpleRoutingPercentage,
+    committedCapacityEnabled: parsed.data.committedCapacityEnabled,
+  })}`;
+  const dedup = await reserveEmailDispatch({ dedupKey, shareId: "pending" });
+  if (!dedup.allowed) {
+    return NextResponse.json({ error: dedup.reason === "duplicate_submission" ? "This report was already saved recently." : "Unable to verify duplicate-submission protection. Please try again." }, { status: dedup.reason === "duplicate_submission" ? 409 : 503 });
+  }
+
   const rateLimit = await reserveReportRateLimit({
     clientIp: getClientIp(request),
   });
 
   if (!rateLimit.allowed) {
+    await completeEmailDispatch({ dedupKey, sent: false, shareId: "failed" });
     if (rateLimit.reason === "rate_limit") {
       return NextResponse.json(
         {
@@ -99,11 +111,14 @@ export async function POST(request: Request) {
   const outcome = await createAndPersistSavingsReport(parsed.data);
 
   if (!outcome.ok) {
+    await completeEmailDispatch({ dedupKey, sent: false, shareId: "failed" });
     return NextResponse.json(
       { error: outcome.error },
       { status: outcome.status },
     );
   }
+
+  await completeEmailDispatch({ dedupKey, sent: true, shareId: outcome.data.shareId });
 
   const emailDelivery = await sendSavingsReportEmail({
     recipientEmail: parsed.data.lead.email,

@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { hashClientIp } from "@/lib/database-guards";
 import {
   HARD_DAILY_SPEND_CAP_USD,
   MAX_REQUESTS_PER_IP,
@@ -41,6 +42,13 @@ test("validates description bounds up to 3,000 characters", () => {
     }).success,
     true,
   );
+});
+
+test("hashes client IP keys deterministically without retaining the raw address", () => {
+  const first = hashClientIp("203.0.113.8");
+  assert.equal(first, hashClientIp("203.0.113.8"));
+  assert.notEqual(first, hashClientIp("203.0.113.9"));
+  assert.equal(first.includes("203.0.113.8"), false);
 });
 
 test("maps extracted workloads without inventing missing numbers or replacing unavailable models", () => {
@@ -268,7 +276,7 @@ test("enforces persistent IP rate limit and concurrency-safe daily spending cap"
 
     // 5. Verify cost reservation estimate bounds
     const est = estimateMaxRequestCostUsd("gemini-3.5-flash-lite", 6000, 1200);
-    assert.ok(est.estimatedInputTokens <= 4500);
+    assert.equal(est.estimatedInputTokens, 4500);
     assert.ok(est.reservedCostUsd > 0 && est.reservedCostUsd < 0.01);
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true });

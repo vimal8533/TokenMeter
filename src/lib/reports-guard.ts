@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { dbCompleteDedup, dbRateLimit, dbReserveDedup } from "@/lib/database-guards";
 
 export const REPORT_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 export const MAX_REPORT_REQUESTS_PER_IP = 10;
@@ -199,6 +200,15 @@ export async function reserveReportRateLimit(params: {
   const lockPath = `${statePath}.lock`;
   const clientIp = params.clientIp || "unknown";
 
+  if (!params.statePath) {
+    try {
+      const result = await dbRateLimit(clientIp, "report", MAX_REPORT_REQUESTS_PER_IP, REPORT_RATE_LIMIT_WINDOW_MS / 1000);
+      return result.allowed ? { allowed: true } : { allowed: false, reason: "rate_limit", retryAfterSeconds: result.retry_after_seconds };
+    } catch {
+      return { allowed: false, reason: "storage_error" };
+    }
+  }
+
   try {
     await acquireLock(lockPath);
     try {
@@ -255,6 +265,15 @@ export async function reserveEmailDispatch(params: {
   nowMs?: number;
   statePath?: string;
 }): Promise<ReserveEmailDispatchResult> {
+  if (!params.statePath) {
+    try {
+      const kind = params.dedupKey.split(":", 1)[0] ?? "request";
+      const response = await dbReserveDedup(params.dedupKey, kind);
+      return response.allowed ? { allowed: true } : { allowed: false, reason: "duplicate_submission", existingShareId: response.existing_id ?? undefined };
+    } catch {
+      return { allowed: false, reason: "storage_error" };
+    }
+  }
   const nowMs = params.nowMs ?? Date.now();
   const statePath = params.statePath ?? getDefaultReportsGuardPath();
   const lockPath = `${statePath}.lock`;
@@ -308,6 +327,10 @@ export async function completeEmailDispatch(params: {
   nowMs?: number;
   statePath?: string;
 }): Promise<void> {
+  if (!params.statePath) {
+    await dbCompleteDedup(params.dedupKey, params.sent, params.shareId).catch(() => undefined);
+    return;
+  }
   const nowMs = params.nowMs ?? Date.now();
   const statePath = params.statePath ?? getDefaultReportsGuardPath();
   const lockPath = `${statePath}.lock`;

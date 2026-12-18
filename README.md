@@ -5,8 +5,8 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
 ## Completed Features
 
 - **Multi-Workload Cost Calculator:** Configure one or more independent AI workloads with 9 validated fields (`AI Provider`, `AI Model`, `Monthly API requests`, `Input tokens per request`, `Output tokens per request`, `Task Type`, `Quality Requirement`, `Repeated Prefix Percentage`, and `Batch Eligible Percentage`) plus automatic `localStorage` persistence (`src/lib/storage.ts`).
-- **Verified 6-Provider Model Catalog (`2026-12-16`):** 17 active models across OpenAI, Anthropic, Google Gemini, Mistral AI, DeepSeek, and Together AI (`src/data/pricing.ts`, `PRICING_SOURCES.md`).
-- **Plain-English AI Workload Extraction (`/api/extract-workload`):** Uses `@google/genai` server-side with `GEMINI_API_KEY`, 3,000-character input limit, Zod schema validation, file-locked IP rate limiting & `$5.00/day` spend cap (`src/lib/extraction-guard.ts`), `AI inferred` badges, and strict unavailable-model warnings without silent replacement.
+- **6-Provider Model Catalog (`2026-12-18`):** 16 priced models plus one explicitly unavailable DeepSeek alias across OpenAI, Anthropic, Google Gemini, Mistral AI, DeepSeek, and Together AI (`src/data/pricing.ts`, `PRICING_SOURCES.md`).
+- **Plain-English AI Workload Extraction (`/api/extract-workload`):** Uses `@google/genai` server-side with `GEMINI_API_KEY`, bounded request/output sizes, Zod schema validation, database-backed IP throttling and atomic `$5.00/day` spend reservations (`src/lib/extraction-guard.ts`), `AI inferred` badges, and strict unavailable-model warnings without silent replacement.
 - **Task-Specific Model Quality Tiers (`MODEL_TIERS.md`):** Deterministic `Frontier` / `Good` / `Basic` classifications across all 6 task types, decoupled from provider pricing tiers (`src/lib/model-tiers.ts`).
 - **5-Strategy Non-Double-Counted Optimization Pipeline:**
   1. **Model Switching (`src/lib/recommendations.ts`):** Up to 3 cheaper verified alternatives meeting task quality and capability requirements.
@@ -71,7 +71,7 @@ An LLM Cost Optimizer web application built with Next.js (App Router), React, Ty
    ```
 
    - **Gemini extraction:** Set `GEMINI_API_KEY="your-key-here"` in `.env.local` (never commit `.env.local`). Optionally adjust `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`) or `GEMINI_DAILY_SPEND_CAP_USD` (hard-capped at `$5.00`/day).
-   - **Supabase report persistence:** Set `SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`, and apply `supabase/migrations/20261217_create_leads_and_reports.sql` in your Supabase project SQL editor.
+   - **Supabase persistence and security guards:** Set `SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`. Apply the migrations in `supabase/migrations/` in date order, including `20261219_create_security_guards.sql` and `20261220_revoke_untrusted_table_privileges.sql`, in your Supabase project SQL editor. AI extraction and report/conversion writes fail closed until the security functions are installed.
    - **Resend report emails:** Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. Note: Resend's test/onboarding sender (`onboarding@resend.dev`) only delivers to the Resend account owner's verified email address; sending reports to arbitrary external recipients in production requires verifying a custom sending domain in Resend (SPF/DKIM) and setting `RESEND_FROM_EMAIL` to an address on that domain.
 
 3. Start the development server:
