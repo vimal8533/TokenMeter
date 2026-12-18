@@ -122,7 +122,9 @@ export function SaveShareReportView({
       if (!response.ok || !payload?.shareId) {
         setStatus("error");
         setServerError(
-          payload?.error ??
+          response.status === 409
+            ? "A recent duplicate submission was prevented. If you already saved this report, use the original share link."
+            : payload?.error ??
             "Unable to save your report right now. Please try again.",
         );
         return;
@@ -152,9 +154,22 @@ export function SaveShareReportView({
         ? `${window.location.origin}/report/${savedReport.shareId}`
         : `/report/${savedReport.shareId}`;
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const input = document.createElement("textarea");
+        input.value = shareUrl;
+        input.setAttribute("readonly", "");
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        const didCopy = document.execCommand("copy");
+        document.body.removeChild(input);
+        if (!didCopy) throw new Error("Clipboard copy unavailable");
+      }
       setCopiedShareLink(true);
-      setTimeout(() => setCopiedShareLink(false), 3000);
+      window.setTimeout(() => setCopiedShareLink(false), 3000);
     } catch {
       setCopiedShareLink(false);
     }
@@ -173,7 +188,7 @@ export function SaveShareReportView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#0F172A]">
+          <h1 className="text-2xl font-semibold tracking-[-0.035em] text-[#102238] sm:text-3xl">
             Save &amp; Share Report
           </h1>
           <p className="mt-1 text-sm text-[#64748B]">
@@ -199,7 +214,7 @@ export function SaveShareReportView({
             <section
               role="status"
               aria-labelledby="save-success-heading"
-              className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+              className="rounded-2xl border border-emerald-200/80 bg-white p-6 shadow-[0_12px_32px_rgba(8,122,88,0.07)]"
             >
               <div className="flex items-start gap-3">
                 <span
@@ -220,8 +235,9 @@ export function SaveShareReportView({
                     <span className="font-semibold text-[#047857]">
                       {formatUsd(savedReport.monthlySavings)} / mo
                     </span>{" "}
-                    (optimized cost {formatUsd(savedReport.optimizedMonthlyCost)} /
-                    mo).
+                    &middot; {formatUsd(savedReport.monthlySavings * 12)} / yr
+                    projected &middot; Optimized cost{" "}
+                    {formatUsd(savedReport.optimizedMonthlyCost)} / mo.
                   </p>
                 </div>
               </div>
@@ -267,6 +283,8 @@ export function SaveShareReportView({
                   <button
                     type="button"
                     onClick={handleCopyReportLink}
+                    aria-live="polite"
+                    aria-label={copiedShareLink ? "Report link copied" : "Copy report link"}
                     className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
                   >
                     <CopyIcon className="h-3.5 w-3.5" />
@@ -302,7 +320,7 @@ export function SaveShareReportView({
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6"
+              className="rounded-2xl border border-[#DCE5EE] bg-white p-5 shadow-[0_8px_28px_rgba(15,35,58,0.05)] sm:p-6"
             >
               <h2 className="text-sm font-semibold text-[#0F172A]">
                 Report Details &amp; Email Delivery
@@ -444,7 +462,7 @@ export function SaveShareReportView({
         {/* Right Column: Report Snapshot */}
         <aside
           aria-labelledby="report-snapshot-heading"
-          className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6 lg:col-span-5"
+          className="rounded-2xl border border-[#DCE5EE] bg-white p-5 shadow-[0_8px_28px_rgba(15,35,58,0.05)] sm:p-6 lg:col-span-5"
         >
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
             <h2

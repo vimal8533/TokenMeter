@@ -149,13 +149,16 @@ function ConsultationRequestForm({
     return (
       <div
         role="status"
-        className="mt-4 rounded-lg border border-emerald-200 bg-[#ECFDF5] p-4 text-xs"
+        className="mt-4 rounded-2xl border border-emerald-200 bg-[#F0FDF4] p-5 text-xs shadow-[0_6px_20px_rgba(4,120,87,0.06)]"
       >
         <div className="flex items-start gap-2.5">
           <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" />
           <div className="space-y-1.5">
             <p className="font-semibold text-[#0F172A]">
               Meterline consultation request saved
+            </p>
+            <p className="text-[#475569]">
+              This request does not book a meeting. Use the scheduling link below to choose a time if it is available.
             </p>
             <p className="text-[#0F172A]/80 tabular-nums">
               Recorded server-verified opportunity of{" "}
@@ -186,7 +189,7 @@ function ConsultationRequestForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5"
+      className="mt-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,0.035)] sm:p-6"
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
@@ -546,7 +549,7 @@ function SavingsCtaCardContent({
       aria-labelledby="savings-cta-heading"
       className={
         descriptor.isProminent
-          ? "rounded-xl border border-emerald-200 bg-[#ECFDF5]/60 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6"
+          ? "rounded-2xl border border-emerald-200 bg-[#F0FDF4] p-5 shadow-[0_12px_32px_rgba(4,120,87,0.08)] sm:p-6"
           : "rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6"
       }
     >
@@ -563,7 +566,7 @@ function SavingsCtaCardContent({
           </p>
           <h2
             id="savings-cta-heading"
-            className="mt-1 text-base font-semibold text-[#0F172A]"
+          className="mt-1 text-lg font-semibold tracking-tight text-[#0F172A] sm:text-xl"
           >
             {descriptor.headline}
           </h2>
@@ -571,6 +574,19 @@ function SavingsCtaCardContent({
             {descriptor.description}
           </p>
         </div>
+
+        {descriptor.variant === "book-call" && (
+          <dl className="grid grid-cols-2 gap-3 rounded-xl border border-emerald-200/80 bg-white/80 px-4 py-3 sm:mx-auto sm:min-w-72">
+            <div>
+              <dt className="text-[11px] font-medium text-[#475569]">Estimated monthly</dt>
+              <dd className="mt-0.5 text-lg font-semibold text-[#047857] tabular-nums">{descriptor.formattedMonthlySavings}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] font-medium text-[#475569]">Annual projection</dt>
+              <dd className="mt-0.5 text-lg font-semibold text-[#047857] tabular-nums">{descriptor.formattedAnnualSavings}</dd>
+            </div>
+          </dl>
+        )}
 
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           {descriptor.variant !== "save-report" && (

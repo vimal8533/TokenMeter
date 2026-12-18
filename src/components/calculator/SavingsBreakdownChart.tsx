@@ -7,6 +7,7 @@ import {
   type SavingsBreakdownInput,
   type SavingsPeriod,
 } from "@/lib/savings-chart";
+import { useNearViewport } from "@/components/calculator/use-near-viewport";
 
 interface SavingsBreakdownChartProps {
   savings: SavingsBreakdownInput;
@@ -33,6 +34,7 @@ const SavingsBreakdownRecharts = dynamic(
  */
 export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
   const [period, setPeriod] = useState<SavingsPeriod>("monthly");
+  const { ref: plotRef, isNearViewport } = useNearViewport<HTMLDivElement>();
   const chartData = buildSavingsChartData(savings, period);
   const periodLabel = period === "annual" ? "Annual" : "Monthly";
   const accessibleSummary = chartData.bars
@@ -42,7 +44,7 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
   return (
     <div
       aria-labelledby="savings-breakdown-chart-heading"
-      className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6"
+      className="rounded-2xl border border-[#DCE5EE] bg-white p-5 shadow-[0_6px_22px_rgba(15,35,58,0.045)] sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -104,12 +106,18 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
       )}
 
       <div
-        role="img"
-        aria-label={`${periodLabel} savings breakdown bar chart. Total ${chartData.formattedTotalSavings}. ${accessibleSummary}`}
         className="mt-4 min-w-0 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/50 p-3 sm:p-4"
       >
-        <div className="h-[260px] w-full min-w-0">
-          <SavingsBreakdownRecharts chartData={chartData} period={period} />
+        <div
+          ref={plotRef}
+          role="img"
+          aria-label={`${periodLabel} savings breakdown bar chart. Total ${chartData.formattedTotalSavings}. ${accessibleSummary}`}
+          aria-busy={!isNearViewport}
+          className="h-[260px] w-full min-w-0"
+        >
+          {isNearViewport ? (
+            <SavingsBreakdownRecharts chartData={chartData} period={period} />
+          ) : null}
         </div>
 
         {/* Concise visible legend/value strip matching navy + emerald theme */}

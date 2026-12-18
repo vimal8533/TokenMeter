@@ -36,9 +36,9 @@ export function HowItWorksSection() {
             return (
               <li
                 key={step.stepNumber}
-                className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-6"
+                className="rounded-2xl border border-[#DCE5EE] bg-white p-6 shadow-[0_6px_22px_rgba(15,35,58,0.04)] transition-shadow hover:shadow-[0_10px_30px_rgba(15,35,58,0.07)]"
               >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A]">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-100 bg-[#EAF7F1] text-[#087A58]">
                   <StepIcon className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 text-base font-semibold text-[#0F172A]">

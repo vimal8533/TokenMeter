@@ -34,10 +34,10 @@ export function SavingsPreviewCard() {
   return (
     <aside
       aria-label="Illustrative TokenMeter dashboard preview"
-      className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)]"
+      className="overflow-hidden rounded-2xl border border-[#DCE5EE] bg-white shadow-[0_18px_48px_rgba(15,35,58,0.09)] ring-1 ring-white"
     >
       {/* Window chrome / Demo banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] bg-slate-50/70 px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE5EE] bg-[#F7F9FC] px-5 py-3.5 sm:px-6">
         <div className="flex items-center gap-2.5">
           <span className="h-2 w-2 rounded-full bg-[#059669]" aria-hidden="true" />
           <span className="text-xs font-semibold text-[#0F172A]">
@@ -53,10 +53,10 @@ export function SavingsPreviewCard() {
         </span>
       </div>
 
-      <div className="p-5 sm:p-6">
+      <div className="p-4 sm:p-6">
         {/* KPI Strip */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+          <div className="rounded-xl border border-[#E4EAF1] bg-[#F7F9FC] p-3.5 sm:p-4">
             <p className="text-xs font-medium text-[#64748B]">
               Current Monthly Cost
             </p>
@@ -65,7 +65,7 @@ export function SavingsPreviewCard() {
             </p>
           </div>
 
-          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+          <div className="rounded-xl border border-[#E4EAF1] bg-[#F7F9FC] p-3.5 sm:p-4">
             <p className="text-xs font-medium text-[#64748B]">
               Optimized Monthly Cost
             </p>
@@ -74,20 +74,23 @@ export function SavingsPreviewCard() {
             </p>
           </div>
 
-          <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
+          <div className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-3.5 sm:p-4">
             <p className="text-xs font-medium text-[#047857]">
-              Estimated Annual Savings
+              Monthly Savings
             </p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-[#047857] tabular-nums">
-              {formatUsd(demo.annualSavings)}
+            <p className="mt-1 text-xl font-semibold tracking-tight text-[#087A58] tabular-nums">
+              {formatUsd(demo.monthlySavings)}
+            </p>
+            <p className="mt-0.5 text-[11px] font-medium text-[#087A58] tabular-nums">
+              {formatUsd(demo.annualSavings)} projected / year
             </p>
           </div>
 
-          <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
+          <div className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-3.5 sm:p-4">
             <p className="text-xs font-medium text-[#047857]">
               Cost Reduction
             </p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-[#047857] tabular-nums">
+            <p className="mt-1 text-xl font-semibold tracking-tight text-[#087A58] tabular-nums">
               {demo.savingsPercentage.toFixed(1)}%
             </p>
           </div>
@@ -133,7 +136,7 @@ export function SavingsPreviewCard() {
         </div>
 
         {/* Small Savings Visualization Bar */}
-        <div className="mt-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+        <div className="mt-5 rounded-xl border border-[#E4EAF1] bg-[#F7F9FC] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium text-[#0F172A]">
               Monthly Savings Attribution (Example)

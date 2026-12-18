@@ -3,6 +3,11 @@ import type { ReactNode } from "react";
 import { Inter, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
 
+const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+const vercelHost = process.env.VERCEL_URL?.trim();
+const metadataOrigin =
+  configuredAppUrl || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
+
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -17,9 +22,7 @@ const sourceCodePro = Source_Code_Pro({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000",
-  ),
+  metadataBase: new URL(metadataOrigin),
   title: "TokenMeter — LLM Cost Optimizer",
   description:
     "Analyze your LLM API spending, discover cost-efficient models, and uncover practical savings without compromising your workload requirements.",

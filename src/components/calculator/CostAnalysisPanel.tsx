@@ -56,7 +56,7 @@ export const CostAnalysisPanel = memo(function CostAnalysisPanel({
   return (
     <aside
       aria-labelledby="baseline-summary-heading"
-      className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:sticky lg:top-20"
+      className="rounded-2xl border border-[#DCE5EE] bg-white shadow-[0_10px_30px_rgba(15,35,58,0.07)] lg:sticky lg:top-20"
     >
       <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
         <div>
@@ -98,17 +98,17 @@ export const CostAnalysisPanel = memo(function CostAnalysisPanel({
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#E2E8F0] bg-white p-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-4 sm:p-5">
           <p className="text-xs font-medium text-[#64748B]">
             Current monthly spend
           </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#0F172A] tabular-nums">
+          <p className="mt-1 text-3xl font-semibold tracking-[-0.035em] text-[#102238] tabular-nums">
             {pricedCount > 0 ? formatUsd(liveMonthlyCost) : "—"}
           </p>
 
-          <div className="mt-3 flex items-center justify-between border-t border-[#E2E8F0] pt-3 text-xs">
-            <span className="text-[#64748B]">Projected annual spend</span>
-            <span className="font-semibold text-[#0F172A] tabular-nums">
+          <div className="mt-3 flex items-center justify-between border-t border-emerald-200/70 pt-3 text-xs">
+            <span className="text-[#596A7E]">Projected annual spend</span>
+            <span className="font-semibold text-[#102238] tabular-nums">
               {pricedCount > 0 ? formatUsd(liveYearlyCost) : "—"}
             </span>
           </div>

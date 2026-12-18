@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Sample Cost Optimization Report — TokenMeter",
   description:
     "Illustrative three-workload LLM cost optimization report showing TokenMeter recommendations, trajectory projections, and five-strategy breakdown.",
+  alternates: { canonical: "/sample-report" },
 };
 
 export default function SampleReportPage() {

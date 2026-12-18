@@ -12,14 +12,14 @@ export function BrandLogo({ href = "/", size = "md" }: BrandLogoProps) {
   const iconDimensions = size === "sm" ? "h-7 w-7" : "h-8 w-8";
   const textClass =
     size === "sm"
-      ? "text-sm font-semibold tracking-tight text-[#0F172A]"
-      : "text-base font-semibold tracking-tight text-[#0F172A]";
+    ? "text-sm font-semibold tracking-[-0.025em] text-[#102238]"
+      : "text-base font-semibold tracking-[-0.025em] text-[#102238]";
 
   const content = (
     <>
       <span
         aria-hidden="true"
-        className={`flex ${iconDimensions} shrink-0 items-center justify-center rounded-lg bg-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.08)]`}
+        className={`flex ${iconDimensions} shrink-0 items-center justify-center rounded-[10px] bg-[#102238] shadow-[0_3px_8px_rgba(16,34,56,0.16)] ring-1 ring-inset ring-white/10`}
       >
         <svg
           viewBox="0 0 24 24"

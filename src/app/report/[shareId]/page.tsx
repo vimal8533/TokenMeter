@@ -6,7 +6,7 @@ import { PublicReportView } from "@/components/report/PublicReportView";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { formatUsd } from "@/lib/calculator";
-import { getPublicReportByShareId } from "@/lib/public-reports";
+import { getPublicReportByShareId, isValidShareId } from "@/lib/public-reports";
 
 interface ReportPageProps {
   params: Promise<{ shareId: string }>;
@@ -16,6 +16,13 @@ export async function generateMetadata({
   params,
 }: ReportPageProps): Promise<Metadata> {
   const { shareId } = await params;
+  if (!isValidShareId(shareId)) {
+    return {
+      title: "Report Not Found — TokenMeter",
+      description: "The requested TokenMeter savings report does not exist.",
+      robots: { index: false, follow: false },
+    };
+  }
   const report = await getPublicReportByShareId(shareId);
 
   if (!report) {
@@ -50,11 +57,23 @@ export async function generateMetadata({
       type: "article",
       url: `/report/${report.shareId}`,
       siteName: "TokenMeter",
+      images: [
+        {
+          url: `/report/${report.shareId}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: "TokenMeter anonymized LLM cost savings report",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [`/report/${report.shareId}/twitter-image`],
+    },
+    alternates: {
+      canonical: `/report/${report.shareId}`,
     },
   };
 }

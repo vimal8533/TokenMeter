@@ -69,7 +69,7 @@ function StrategyAccordion({
   return (
     <details
       open={defaultOpen}
-      className="group overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+      className="group overflow-hidden rounded-2xl border border-[#DCE5EE] bg-white shadow-[0_4px_16px_rgba(15,35,58,0.04)]"
     >
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0F172A] sm:px-6 [&::-webkit-details-marker]:hidden">
         <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -147,7 +147,7 @@ export function OptimizationResultsView({
   const reductionPct = committedOptimization.totalSavingsPercentage;
 
   return (
-    <div className="space-y-6">
+      <div className="space-y-6">
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -185,7 +185,7 @@ export function OptimizationResultsView({
       {/* Four Primary KPI Cards */}
       <section aria-label="Key optimization metrics">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="rounded-2xl border border-[#DCE5EE] bg-white p-5 shadow-[0_5px_18px_rgba(15,35,58,0.04)] sm:p-6">
             <p className="text-xs font-medium text-[#64748B]">
               Current Monthly Cost
             </p>
@@ -197,7 +197,7 @@ export function OptimizationResultsView({
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="rounded-2xl border border-[#DCE5EE] bg-white p-5 shadow-[0_5px_18px_rgba(15,35,58,0.04)] sm:p-6">
             <p className="text-xs font-medium text-[#64748B]">
               Optimized Monthly Cost
             </p>
@@ -209,7 +209,7 @@ export function OptimizationResultsView({
             </p>
           </div>
 
-          <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="rounded-2xl border border-emerald-200/80 bg-[#EAF7F1] p-5 shadow-[0_8px_24px_rgba(8,122,88,0.07)] sm:p-6">
             <p className="text-xs font-medium text-[#047857]">
               Monthly &amp; Annual Savings
             </p>
@@ -227,7 +227,7 @@ export function OptimizationResultsView({
             </p>
           </div>
 
-          <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="rounded-2xl border border-emerald-200/80 bg-[#EAF7F1] p-5 shadow-[0_8px_24px_rgba(8,122,88,0.07)] sm:p-6">
             <p className="text-xs font-medium text-[#047857]">
               Cost Reduction
             </p>
@@ -276,7 +276,7 @@ export function OptimizationResultsView({
       {/* Per-Workload Optimization Summary Table */}
       <section
         aria-labelledby="per-workload-summary-heading"
-        className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+        className="overflow-hidden rounded-2xl border border-[#DCE5EE] bg-white shadow-[0_5px_20px_rgba(15,35,58,0.045)]"
       >
         <div className="border-b border-[#E2E8F0] px-5 py-4 sm:px-6">
           <h2
@@ -370,7 +370,7 @@ export function OptimizationResultsView({
       {/* Recommended AI Models (Top 3 per workload) */}
       <section
         aria-labelledby="recommended-ai-models-heading"
-        className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+        className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_8px_28px_rgba(15,23,42,0.05)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4 sm:px-6">
           <div>
@@ -380,9 +380,13 @@ export function OptimizationResultsView({
             >
               Recommended AI Models
             </h2>
-            <p className="mt-0.5 text-xs text-[#64748B]">
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-[#475569]">
               Up to three eligible verified models ranked by lowest monthly
               cost matching your task type, quality tier, and context limits.
+            </p>
+            <p className="mt-1 text-[11px] leading-4 text-[#64748B]">
+              Quality tiers are estimates based on documented capabilities;
+              evaluate production prompts before switching.
             </p>
           </div>
           <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#0F172A] tabular-nums">
@@ -401,12 +405,12 @@ export function OptimizationResultsView({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-semibold text-[#0F172A]">
-                      {workloadName} &middot; Baseline:{" "}
-                      <span className="font-mono-code">
-                        {item.currentProvider} {item.currentModelDisplayName}
-                      </span>
+                      {workloadName}
                     </h3>
                     <p className="mt-0.5 text-xs text-[#64748B]">
+                      Baseline: {item.currentProvider} {item.currentModelDisplayName}
+                      <span className="font-mono-code"> ({item.currentModelId})</span>
+                      {" "}&middot;{" "}
                       Task: {item.taskType} &middot; Minimum required tier:{" "}
                       {item.minimumRequiredTier}
                     </p>
@@ -420,14 +424,14 @@ export function OptimizationResultsView({
                 </div>
 
                 {item.hasCheaperAlternative ? (
-                  <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
                     {item.alternatives.map((option) => (
                       <div
                         key={option.modelId}
                         className={
                           option.isRecommended
-                            ? "flex flex-col justify-between rounded-xl border border-[#0F172A] bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
-                            : "flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/50 p-4"
+                            ? "flex flex-col justify-between rounded-2xl border border-emerald-300 bg-[#F7FCF9] p-4 shadow-[0_8px_24px_rgba(4,120,87,0.09)] ring-1 ring-emerald-100"
+                            : "flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_2px_8px_rgba(15,23,42,0.025)]"
                         }
                       >
                         <div>
@@ -436,17 +440,17 @@ export function OptimizationResultsView({
                               <p className="text-[11px] font-medium text-[#64748B]">
                                 {option.provider}
                               </p>
-                              <h4 className="font-mono-code text-sm font-semibold text-[#0F172A]">
+                              <h4 className="mt-0.5 break-words text-base font-semibold leading-5 text-[#0F172A]">
                                 {option.modelDisplayName}
                               </h4>
-                              <p className="font-mono-code text-[11px] text-[#64748B]">
+                              <p className="font-mono-code mt-1 break-all text-[11px] text-[#64748B]">
                                 {option.modelId}
                               </p>
                             </div>
                             <span
                               className={
                                 option.isRecommended
-                                  ? "shrink-0 rounded-md bg-[#0F172A] px-2 py-0.5 text-[11px] font-medium text-white"
+                                  ? "shrink-0 rounded-full bg-[#047857] px-2.5 py-1 text-[11px] font-semibold text-white"
                                   : "shrink-0 rounded-md border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-medium text-[#64748B]"
                               }
                             >
@@ -479,6 +483,9 @@ export function OptimizationResultsView({
                               </dt>
                               <dd className="font-semibold text-[#0F172A] tabular-nums">
                                 {formatUsd(option.estimatedMonthlyCost)}
+                                <span className="block text-[10px] font-normal text-[#64748B]">
+                                  {formatUsd(option.estimatedMonthlyCost * 12)} / yr projected
+                                </span>
                               </dd>
                             </div>
                             <div className="text-right">
