@@ -131,7 +131,7 @@ export const WorkloadDescriptionSection = memo(
                 type="button"
                 onClick={onTryExample}
                 disabled={isLoading}
-                className="cursor-pointer rounded px-1.5 py-0.5 text-xs font-medium text-[#059669] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded px-1.5 py-0.5 text-xs font-medium text-[#047857] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Try an example
               </button>
@@ -198,7 +198,7 @@ export const WorkloadDescriptionSection = memo(
               role="status"
               className="mt-4 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-3.5 py-2.5 text-xs text-[#0F172A]"
             >
-              <span className="font-semibold text-[#059669]">
+              <span className="font-semibold text-[#047857]">
                 Auto-filled {extraction.extractedCount}{" "}
                 {extraction.extractedCount === 1 ? "workload" : "workloads"}.
               </span>{" "}

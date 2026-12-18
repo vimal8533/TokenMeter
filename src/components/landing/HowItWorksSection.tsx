@@ -11,11 +11,11 @@ export function HowItWorksSection() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="border-b border-[#E2E8F0] bg-white py-16 sm:py-20"
+      className="cv-auto border-b border-[#E2E8F0] bg-white py-16 sm:py-20"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-wider text-[#059669] uppercase">
+          <p className="text-xs font-semibold tracking-wider text-[#047857] uppercase">
             How It Works
           </p>
           <h2

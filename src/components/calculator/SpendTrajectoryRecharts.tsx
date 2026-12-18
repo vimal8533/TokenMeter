@@ -54,13 +54,13 @@ function CustomTrajectoryTooltip({
         </div>
         <div className="flex items-center justify-between gap-4">
           <dt className="text-[#64748B]">Optimized Spend:</dt>
-          <dd className="font-semibold text-[#059669]">
+          <dd className="font-semibold text-[#047857]">
             {formatUsd(point.optimizedSpend)}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-4 border-t border-[#E2E8F0] pt-1">
-          <dt className="font-medium text-[#059669]">Estimated Savings:</dt>
-          <dd className="font-semibold text-[#059669]">
+          <dt className="font-medium text-[#047857]">Estimated Savings:</dt>
+          <dd className="font-semibold text-[#047857]">
             {formatUsd(point.projectedSavings)}
           </dd>
         </div>

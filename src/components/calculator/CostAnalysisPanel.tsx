@@ -136,7 +136,7 @@ export const CostAnalysisPanel = memo(function CostAnalysisPanel({
             all workloads to enable calculation.
           </div>
         ) : (
-          <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-3.5 py-3 text-xs text-[#059669]">
+          <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-3.5 py-3 text-xs text-[#047857]">
             <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               All {workloads.length}{" "}

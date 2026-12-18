@@ -96,7 +96,7 @@ function StrategyAccordion({
             <p
               className={
                 savingsMonthly > 0
-                  ? "text-sm font-semibold text-[#059669] tabular-nums"
+                  ? "text-sm font-semibold text-[#047857] tabular-nums"
                   : "text-sm font-semibold text-[#0F172A] tabular-nums"
               }
             >
@@ -210,37 +210,37 @@ export function OptimizationResultsView({
           </div>
 
           <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-            <p className="text-xs font-medium text-[#059669]">
+            <p className="text-xs font-medium text-[#047857]">
               Monthly &amp; Annual Savings
             </p>
             <p
               className={
                 monthlySavings > 0
-                  ? "mt-1.5 text-2xl font-semibold tracking-tight text-[#059669] tabular-nums"
+                  ? "mt-1.5 text-2xl font-semibold tracking-tight text-[#047857] tabular-nums"
                   : "mt-1.5 text-2xl font-semibold tracking-tight text-[#0F172A] tabular-nums"
               }
             >
               {formatUsd(monthlySavings)} / mo
             </p>
-            <p className="mt-1 text-xs font-medium text-[#059669] tabular-nums">
+            <p className="mt-1 text-xs font-medium text-[#047857] tabular-nums">
               {formatUsd(annualSavings)} / yr estimated
             </p>
           </div>
 
           <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-            <p className="text-xs font-medium text-[#059669]">
+            <p className="text-xs font-medium text-[#047857]">
               Cost Reduction
             </p>
             <p
               className={
                 reductionPct > 0
-                  ? "mt-1.5 text-2xl font-semibold tracking-tight text-[#059669] tabular-nums"
+                  ? "mt-1.5 text-2xl font-semibold tracking-tight text-[#047857] tabular-nums"
                   : "mt-1.5 text-2xl font-semibold tracking-tight text-[#0F172A] tabular-nums"
               }
             >
               {formatSavingsPercentage(reductionPct)}
             </p>
-            <p className="mt-1 text-xs text-[#059669]">
+            <p className="mt-1 text-xs text-[#047857]">
               Net reduction without double-counting
             </p>
           </div>
@@ -353,7 +353,7 @@ export function OptimizationResultsView({
                     <td className="px-5 py-3.5 text-right font-semibold text-[#0F172A] tabular-nums">
                       {finalCost !== null ? formatUsd(finalCost) : "—"}
                     </td>
-                    <td className="px-5 py-3.5 text-right font-semibold text-[#059669] tabular-nums">
+                    <td className="px-5 py-3.5 text-right font-semibold text-[#047857] tabular-nums">
                       {formatUsd(totalWorkloadSavings)}
                     </td>
                     <td className="max-w-xs px-5 py-3.5 text-[#64748B]">
@@ -413,7 +413,7 @@ export function OptimizationResultsView({
                   </div>
 
                   {item.hasCheaperAlternative && item.recommendedAlternative && (
-                    <span className="rounded-md border border-emerald-200 bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold text-[#059669] tabular-nums">
+                    <span className="rounded-md border border-emerald-200 bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold text-[#047857] tabular-nums">
                       Model switch saves {formatUsd(item.monthlySavings)} / mo
                     </span>
                   )}
@@ -485,7 +485,7 @@ export function OptimizationResultsView({
                               <dt className="text-[11px] text-[#64748B]">
                                 Monthly savings
                               </dt>
-                              <dd className="font-semibold text-[#059669] tabular-nums">
+                              <dd className="font-semibold text-[#047857] tabular-nums">
                                 {formatUsd(option.monthlySavings)} (
                                 {formatSavingsPercentage(
                                   option.savingsPercentage,
@@ -573,7 +573,7 @@ export function OptimizationResultsView({
           <div className="space-y-3 rounded-lg border border-[#E2E8F0] bg-white p-4 text-xs leading-5 text-[#64748B]">
             <p>
               Model switching accounts for{" "}
-              <span className="font-semibold text-[#059669] tabular-nums">
+              <span className="font-semibold text-[#047857] tabular-nums">
                 {formatUsd(committedOptimization.modelSwitchingMonthlySavings)} /
                 mo
               </span>{" "}

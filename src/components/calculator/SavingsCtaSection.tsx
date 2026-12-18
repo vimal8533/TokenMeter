@@ -152,7 +152,7 @@ function ConsultationRequestForm({
         className="mt-4 rounded-lg border border-emerald-200 bg-[#ECFDF5] p-4 text-xs"
       >
         <div className="flex items-start gap-2.5">
-          <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+          <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" />
           <div className="space-y-1.5">
             <p className="font-semibold text-[#0F172A]">
               Meterline consultation request saved
@@ -416,7 +416,7 @@ function PriceAlertSignupForm({
         className="mt-4 rounded-lg border border-emerald-200 bg-[#ECFDF5] p-4 text-xs"
       >
         <div className="flex items-start gap-2.5">
-          <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+          <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" />
           <div className="space-y-1">
             <p className="font-semibold text-[#0F172A]">
               Price-drop notification signup saved
@@ -555,7 +555,7 @@ function SavingsCtaCardContent({
           <p
             className={
               descriptor.isProminent
-                ? "text-xs font-semibold tracking-wider text-[#059669] uppercase"
+                ? "text-xs font-semibold tracking-wider text-[#047857] uppercase"
                 : "text-xs font-semibold tracking-wider text-[#64748B] uppercase"
             }
           >

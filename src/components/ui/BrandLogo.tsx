@@ -63,6 +63,7 @@ export function BrandLogo({ href = "/", size = "md" }: BrandLogoProps) {
   return (
     <Link
       href={href}
+      prefetch={false}
       className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A]"
     >
       {content}

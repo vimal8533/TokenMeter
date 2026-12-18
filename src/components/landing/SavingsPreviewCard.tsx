@@ -75,19 +75,19 @@ export function SavingsPreviewCard() {
           </div>
 
           <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
-            <p className="text-xs font-medium text-[#059669]">
+            <p className="text-xs font-medium text-[#047857]">
               Estimated Annual Savings
             </p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-[#059669] tabular-nums">
+            <p className="mt-1 text-xl font-semibold tracking-tight text-[#047857] tabular-nums">
               {formatUsd(demo.annualSavings)}
             </p>
           </div>
 
           <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
-            <p className="text-xs font-medium text-[#059669]">
+            <p className="text-xs font-medium text-[#047857]">
               Cost Reduction
             </p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-[#059669] tabular-nums">
+            <p className="mt-1 text-xl font-semibold tracking-tight text-[#047857] tabular-nums">
               {demo.savingsPercentage.toFixed(1)}%
             </p>
           </div>
@@ -123,7 +123,7 @@ export function SavingsPreviewCard() {
                   <td className="px-4 py-3 text-right text-[#64748B] tabular-nums">
                     {formatUsd(row.currentMonthlyCost)}
                   </td>
-                  <td className="px-4 py-3 text-right font-semibold text-[#059669] tabular-nums">
+                  <td className="px-4 py-3 text-right font-semibold text-[#047857] tabular-nums">
                     {formatUsd(row.optimizedMonthlyCost)}
                   </td>
                 </tr>
@@ -138,7 +138,7 @@ export function SavingsPreviewCard() {
             <span className="font-medium text-[#0F172A]">
               Monthly Savings Attribution (Example)
             </span>
-            <span className="font-semibold text-[#059669] tabular-nums">
+            <span className="font-semibold text-[#047857] tabular-nums">
               {formatUsd(demo.monthlySavings)} / mo saved
             </span>
           </div>

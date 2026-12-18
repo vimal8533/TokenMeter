@@ -80,7 +80,7 @@ function FieldLabel({
         {tooltip && <Tooltip label={`Info: ${label}`} content={tooltip} />}
       </div>
       {isInferred && (
-        <span className="rounded border border-emerald-200 bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-medium text-[#059669]">
+        <span className="rounded border border-emerald-200 bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-medium text-[#047857]">
           AI inferred
         </span>
       )}

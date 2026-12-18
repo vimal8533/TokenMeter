@@ -7,7 +7,7 @@
   --tm-navy-hover: #1E293B;
   --tm-secondary: #64748B;
   --tm-border: #E2E8F0;
-  --tm-emerald: #059669;
+  --tm-emerald: #047857;
   --tm-emerald-bg: #ECFDF5;
   --tm-error: #DC2626;
 }
@@ -34,6 +34,11 @@ body {
 
 .font-mono-code {
   font-family: var(--font-mono);
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 @media (prefers-reduced-motion: reduce) {

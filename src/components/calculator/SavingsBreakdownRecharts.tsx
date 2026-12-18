@@ -85,7 +85,7 @@ function CustomSavingsTooltip({
   return (
     <div className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs shadow-md">
       <p className="font-semibold text-[#0F172A]">{datum.label}</p>
-      <p className="mt-1 font-semibold text-[#059669] tabular-nums">
+      <p className="mt-1 font-semibold text-[#047857] tabular-nums">
         {formatUsd(datum.amount)} {periodSuffix}
       </p>
       <p className="mt-0.5 text-[11px] text-[#64748B] tabular-nums">

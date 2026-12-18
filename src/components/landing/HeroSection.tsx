@@ -37,6 +37,7 @@ export function HeroSection() {
 
             <Link
               href="/sample-report"
+              prefetch={false}
               className="inline-flex w-full items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-5 py-3 text-sm font-medium text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] sm:w-auto"
             >
               View Sample Report
@@ -44,7 +45,7 @@ export function HeroSection() {
           </div>
 
           <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-[#64748B]">
-            <ShieldCheckIcon className="h-3.5 w-3.5 text-[#059669]" />
+            <ShieldCheckIcon className="h-3.5 w-3.5 text-[#047857]" />
             <span>
               No login required &middot; No customer API key needed &middot;
               Deterministic pricing math

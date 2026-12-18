@@ -8,11 +8,11 @@ export function ProvidersSection() {
     <section
       id="providers"
       aria-labelledby="providers-heading"
-      className="border-b border-[#E2E8F0] bg-[#F8FAFC] py-16 sm:py-20"
+      className="cv-auto border-b border-[#E2E8F0] bg-[#F8FAFC] py-16 sm:py-20"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-wider text-[#059669] uppercase">
+          <p className="text-xs font-semibold tracking-wider text-[#047857] uppercase">
             Supported Providers
           </p>
           <h2

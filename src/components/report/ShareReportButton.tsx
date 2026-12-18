@@ -48,8 +48,8 @@ export function ShareReportButton({ sharePath }: ShareReportButtonProps) {
     >
       {copied ? (
         <>
-          <CheckIcon className="h-3.5 w-3.5 text-[#059669]" />
-          <span className="text-[#059669]">Link Copied</span>
+          <CheckIcon className="h-3.5 w-3.5 text-[#047857]" />
+          <span className="text-[#047857]">Link Copied</span>
         </>
       ) : (
         <>

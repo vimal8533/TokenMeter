@@ -54,7 +54,7 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
           </h3>
           <p className="mt-0.5 text-xs text-[#64748B]">
             {periodLabel} net savings without double-counting (total:{" "}
-            <span className="font-semibold text-[#059669] tabular-nums">
+            <span className="font-semibold text-[#047857] tabular-nums">
               {chartData.formattedTotalSavings}
             </span>
             ).

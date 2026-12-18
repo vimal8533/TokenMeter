@@ -121,7 +121,7 @@ export function SpendTrajectoryChart({
             </span>
           </div>
 
-          <span className="font-semibold text-[#059669] tabular-nums">
+          <span className="font-semibold text-[#047857] tabular-nums">
             {mode === "cumulative" ? "12-Month" : "Monthly"} savings estimate:{" "}
             {summary.formattedSavingsTotal}
           </span>

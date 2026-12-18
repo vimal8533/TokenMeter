@@ -6,7 +6,7 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
  */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[#E2E8F0] bg-white">
+    <footer className="cv-auto border-t border-[#E2E8F0] bg-white">
       <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div className="max-w-md">
@@ -23,24 +23,28 @@ export function SiteFooter() {
           >
             <Link
               href="/calculator"
-              className="font-medium text-[#0F172A] transition-colors hover:text-[#059669] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A]"
+              prefetch={false}
+              className="font-medium text-[#0F172A] transition-colors hover:text-[#047857] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A]"
             >
               Calculator
             </Link>
             <Link
               href="/sample-report"
+              prefetch={false}
               className="text-[#64748B] transition-colors hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A]"
             >
               Sample Report
             </Link>
             <Link
               href="/#how-it-works"
+              prefetch={false}
               className="text-[#64748B] transition-colors hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A]"
             >
               How It Works
             </Link>
             <Link
               href="/#faq"
+              prefetch={false}
               className="text-[#64748B] transition-colors hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A]"
             >
               Privacy &amp; FAQ

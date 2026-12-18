@@ -204,7 +204,7 @@ export function SaveShareReportView({
               <div className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#059669]"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#047857]"
                 >
                   <CheckIcon className="h-5 w-5" />
                 </span>
@@ -217,7 +217,7 @@ export function SaveShareReportView({
                   </h2>
                   <p className="mt-1 text-xs leading-5 text-[#64748B] tabular-nums">
                     Server-verified savings:{" "}
-                    <span className="font-semibold text-[#059669]">
+                    <span className="font-semibold text-[#047857]">
                       {formatUsd(savedReport.monthlySavings)} / mo
                     </span>{" "}
                     (optimized cost {formatUsd(savedReport.optimizedMonthlyCost)} /
@@ -422,7 +422,7 @@ export function SaveShareReportView({
 
               <div className="mt-5 flex flex-col gap-3 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="inline-flex items-center gap-1.5 text-[11px] text-[#64748B]">
-                  <ShieldCheckIcon className="h-3.5 w-3.5 shrink-0 text-[#059669]" />
+                  <ShieldCheckIcon className="h-3.5 w-3.5 shrink-0 text-[#047857]" />
                   <span>
                     Costs are recalculated server-side; duplicate emails within
                     15 minutes are automatically suppressed.
@@ -474,19 +474,19 @@ export function SaveShareReportView({
             </div>
             <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-3">
               <dt className="font-medium text-[#0F172A]">Monthly Savings</dt>
-              <dd className="font-semibold text-[#059669] tabular-nums">
+              <dd className="font-semibold text-[#047857] tabular-nums">
                 {formatUsd(optimization.totalMonthlySavings)}
               </dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="font-medium text-[#0F172A]">Annual Savings</dt>
-              <dd className="font-semibold text-[#059669] tabular-nums">
+              <dd className="font-semibold text-[#047857] tabular-nums">
                 {formatUsd(optimization.totalAnnualSavings)}
               </dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="font-medium text-[#0F172A]">Cost Reduction</dt>
-              <dd className="rounded-md bg-[#ECFDF5] px-2 py-0.5 font-semibold text-[#059669] tabular-nums">
+              <dd className="rounded-md bg-[#ECFDF5] px-2 py-0.5 font-semibold text-[#047857] tabular-nums">
                 {formatSavingsPercentage(optimization.totalSavingsPercentage)}
               </dd>
             </div>

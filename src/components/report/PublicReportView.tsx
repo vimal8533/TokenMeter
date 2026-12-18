@@ -140,7 +140,7 @@ export function PublicReportView({
         <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-xs font-semibold tracking-wider text-[#059669] uppercase">
+              <p className="text-xs font-semibold tracking-wider text-[#047857] uppercase">
                 {isSampleDemo
                   ? "Illustrative Optimization Report"
                   : "Verified Public Savings Report"}
@@ -161,7 +161,7 @@ export function PublicReportView({
             </div>
 
             <div className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#64748B]">
-              <ShieldCheckIcon className="h-4 w-4 shrink-0 text-[#059669]" />
+              <ShieldCheckIcon className="h-4 w-4 shrink-0 text-[#047857]" />
               <span>
                 Anonymized view · Personal contact &amp; company info omitted
               </span>
@@ -174,7 +174,7 @@ export function PublicReportView({
               <dt className="text-[11px] font-medium text-[#64748B]">
                 Spend Reduction
               </dt>
-              <dd className="mt-1 text-lg font-semibold text-[#059669] tabular-nums">
+              <dd className="mt-1 text-lg font-semibold text-[#047857] tabular-nums">
                 {formatSavingsPercentage(summary.savingsPercentage)}
               </dd>
             </div>
@@ -207,19 +207,19 @@ export function PublicReportView({
             </div>
 
             <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
-              <dt className="text-[11px] font-medium text-[#059669]">
+              <dt className="text-[11px] font-medium text-[#047857]">
                 Net Monthly Savings
               </dt>
-              <dd className="mt-1 text-lg font-semibold text-[#059669] tabular-nums">
+              <dd className="mt-1 text-lg font-semibold text-[#047857] tabular-nums">
                 {formatUsd(summary.monthlySavings)}
               </dd>
             </div>
 
             <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
-              <dt className="text-[11px] font-medium text-[#059669]">
+              <dt className="text-[11px] font-medium text-[#047857]">
                 Projected Annual Savings
               </dt>
-              <dd className="mt-1 text-lg font-semibold text-[#059669] tabular-nums">
+              <dd className="mt-1 text-lg font-semibold text-[#047857] tabular-nums">
                 {formatUsd(summary.annualSavings)}
               </dd>
             </div>
@@ -322,7 +322,7 @@ export function PublicReportView({
                           {w.recommendedQualityTier ?? w.qualityRequirement}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-right font-semibold text-[#059669] tabular-nums">
+                      <td className="px-5 py-3.5 text-right font-semibold text-[#047857] tabular-nums">
                         {formatUsd(monthlyWorkloadSavings)} / mo
                       </td>
                       <td className="max-w-xs px-5 py-3.5 leading-5 text-[#64748B]">
@@ -355,7 +355,7 @@ export function PublicReportView({
                 total monthly savings.
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#059669] tabular-nums">
+            <span className="text-xs font-semibold text-[#047857] tabular-nums">
               Total: {formatUsd(summary.monthlySavings)} / mo
             </span>
           </div>
@@ -388,7 +388,7 @@ export function PublicReportView({
                   <p
                     className={
                       strategy.savings > 0
-                        ? "mt-0.5 text-sm font-semibold text-[#059669] tabular-nums"
+                        ? "mt-0.5 text-sm font-semibold text-[#047857] tabular-nums"
                         : "mt-0.5 text-sm font-semibold text-[#0F172A] tabular-nums"
                     }
                   >
