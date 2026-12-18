@@ -30,9 +30,10 @@ import {
   optimizeWorkloadPromptCaching,
   type WorkloadCachingOptimization,
 } from "@/lib/prompt-caching";
+import { DEFAULT_SIMPLE_ROUTING_PERCENTAGE } from "@/lib/constants";
 import type { WorkloadRecommendation } from "@/lib/recommendations";
 
-export const DEFAULT_SIMPLE_ROUTING_PERCENTAGE = 70;
+export { DEFAULT_SIMPLE_ROUTING_PERCENTAGE };
 const COST_EPSILON = 1e-9;
 
 export type SelectedOptimizationStrategy =

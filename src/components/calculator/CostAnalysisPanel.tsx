@@ -1,28 +1,38 @@
+import { memo } from "react";
 import { ArrowRightIcon, AlertTriangleIcon, CheckIcon } from "@/components/ui/Icons";
 import {
   formatUsd,
   validateAndCalculateWorkload,
+  type WorkloadErrors,
   type WorkloadInput,
+  type WorkloadResult,
 } from "@/lib/calculator";
 
 interface CostAnalysisPanelProps {
   workloads: WorkloadInput[];
+  evaluatedWorkloads?: Array<{
+    errors: WorkloadErrors;
+    result: WorkloadResult | null;
+  }>;
   hasValidationError: boolean;
   onCalculateClick: () => void;
+  onPreloadResults?: () => void;
 }
 
 /**
  * Sticky 4-column Baseline Summary card on Screen 2 showing live workload count,
  * total requests, current monthly/annual baseline spend, validation state, and Calculate CTA.
  */
-export function CostAnalysisPanel({
+export const CostAnalysisPanel = memo(function CostAnalysisPanel({
   workloads,
+  evaluatedWorkloads,
   hasValidationError,
   onCalculateClick,
+  onPreloadResults,
 }: CostAnalysisPanelProps) {
-  const evaluated = workloads.map((w, idx) =>
-    validateAndCalculateWorkload(w, idx),
-  );
+  const evaluated =
+    evaluatedWorkloads ??
+    workloads.map((w, idx) => validateAndCalculateWorkload(w, idx));
   const validResults = evaluated
     .map((entry) => entry.result)
     .filter((item): item is NonNullable<typeof item> => item !== null);
@@ -140,6 +150,8 @@ export function CostAnalysisPanel({
           type="button"
           disabled={isCalculateDisabled}
           onClick={onCalculateClick}
+          onMouseEnter={onPreloadResults}
+          onFocus={onPreloadResults}
           className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
         >
           <span>Calculate Cost</span>
@@ -148,4 +160,4 @@ export function CostAnalysisPanel({
       </div>
     </aside>
   );
-}
+});

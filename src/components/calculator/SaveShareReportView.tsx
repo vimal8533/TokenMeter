@@ -12,9 +12,9 @@ import {
 } from "@/components/ui/Icons";
 import { formatUsd, type WorkloadInput } from "@/lib/calculator";
 import type { CombinedCommittedCapacitySummary } from "@/lib/committed-capacity";
+import { MONTHLY_SPEND_BANDS } from "@/lib/constants";
 import type { EmailDeliveryResult } from "@/lib/email-service";
 import { formatSavingsPercentage } from "@/lib/recommendations";
-import { MONTHLY_SPEND_BANDS } from "@/lib/reports-schema";
 
 interface SaveShareReportViewProps {
   workloads: WorkloadInput[];

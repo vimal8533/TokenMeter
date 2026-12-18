@@ -1,19 +1,17 @@
 import { z } from "zod";
 import {
+  MAX_CONVERSION_BODY_BYTES,
   MAX_REPORT_WORKLOADS,
-  ReportWorkloadInputSchema,
-} from "@/lib/reports-schema";
+  PREFERRED_CONSULTATION_WINDOWS,
+  type PreferredConsultationWindow,
+} from "@/lib/constants";
+import { ReportWorkloadInputSchema } from "@/lib/reports-schema";
 
-export const MAX_CONVERSION_BODY_BYTES = 65_536;
-
-export const PREFERRED_CONSULTATION_WINDOWS = [
-  "This week",
-  "Next week",
-  "Flexible",
-] as const;
-
-export type PreferredConsultationWindow =
-  (typeof PREFERRED_CONSULTATION_WINDOWS)[number];
+export {
+  MAX_CONVERSION_BODY_BYTES,
+  PREFERRED_CONSULTATION_WINDOWS,
+  type PreferredConsultationWindow,
+};
 
 export const ConsultationRequestSchema = z.object({
   email: z

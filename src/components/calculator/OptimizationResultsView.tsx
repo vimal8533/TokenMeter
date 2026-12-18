@@ -1,3 +1,5 @@
+"use client";
+
 import { BatchProcessingSection } from "@/components/calculator/BatchProcessingSection";
 import { CommittedCapacitySection } from "@/components/calculator/CommittedCapacitySection";
 import { DynamicRoutingSection } from "@/components/calculator/DynamicRoutingSection";

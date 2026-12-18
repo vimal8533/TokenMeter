@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { memo } from "react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 
@@ -12,6 +13,7 @@ interface AppNavbarProps {
   canCalculate?: boolean;
   onSelectStep: (step: AppWorkspaceStep) => void;
   onCalculateClick?: () => void;
+  onPreloadResults?: () => void;
 }
 
 const STEPS: Array<{ id: AppWorkspaceStep; label: string }> = [
@@ -24,12 +26,13 @@ const STEPS: Array<{ id: AppWorkspaceStep; label: string }> = [
  * Consistent sticky white application navigation bar across Calculator,
  * Optimization Results, and Save & Share screens.
  */
-export function AppNavbar({
+export const AppNavbar = memo(function AppNavbar({
   currentStep,
   hasResults,
   canCalculate = false,
   onSelectStep,
   onCalculateClick,
+  onPreloadResults,
 }: AppNavbarProps) {
   function renderPrimaryAction() {
     if (currentStep === "calculator") {
@@ -51,6 +54,8 @@ export function AppNavbar({
           type="button"
           disabled={!canCalculate}
           onClick={onCalculateClick}
+          onMouseEnter={onPreloadResults}
+          onFocus={onPreloadResults}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:text-sm"
         >
           <span>Calculate Cost</span>
@@ -178,4 +183,4 @@ export function AppNavbar({
       </nav>
     </header>
   );
-}
+});

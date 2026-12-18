@@ -16,8 +16,12 @@ import {
   type WorkloadInput,
 } from "@/lib/calculator";
 
-export const MAX_DESCRIPTION_LENGTH = 3000;
-export const MAX_EXTRACTED_WORKLOADS = 6;
+import {
+  MAX_DESCRIPTION_LENGTH,
+  MAX_EXTRACTED_WORKLOADS,
+} from "@/lib/constants";
+
+export { MAX_DESCRIPTION_LENGTH, MAX_EXTRACTED_WORKLOADS };
 
 export const ExtractRequestSchema = z.object({
   description: z

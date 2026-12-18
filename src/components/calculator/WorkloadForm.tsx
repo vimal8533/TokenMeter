@@ -1,4 +1,5 @@
 import type React from "react";
+import { memo } from "react";
 import { TrashIcon } from "@/components/ui/Icons";
 import { Tooltip } from "@/components/ui/Tooltip";
 import {
@@ -19,11 +20,13 @@ import {
   type WorkloadErrors,
   type WorkloadFieldKey,
   type WorkloadInput,
+  type WorkloadResult,
 } from "@/lib/calculator";
 
 interface WorkloadFormProps {
   workload: WorkloadInput;
   index: number;
+  liveEvaluation?: { errors: WorkloadErrors; result: WorkloadResult | null };
   onUpdate: (
     id: string,
     updates: Partial<Omit<WorkloadInput, "id" | "errors">>,
@@ -94,9 +97,10 @@ function FieldLabel({
  * Editable workload configuration card with live monthly cost preview,
  * provider/model selectors, caching/batch tooltips, and AI-inferred tags.
  */
-export function WorkloadForm({
+export const WorkloadForm = memo(function WorkloadForm({
   workload,
   index,
+  liveEvaluation: providedEvaluation,
   onUpdate,
   onRemove,
 }: WorkloadFormProps) {
@@ -110,12 +114,17 @@ export function WorkloadForm({
     selectedPricing.outputPerMillion !== null;
   const hasUnresolvedModel = Boolean(workload.unavailableRequestedModel);
 
-  const liveEvaluation = validateAndCalculateWorkload(workload, index);
+  const liveEvaluation =
+    providedEvaluation ?? validateAndCalculateWorkload(workload, index);
   const liveMonthlyCost = liveEvaluation.result?.costs?.monthlyCost ?? null;
 
   const { errors } = workload;
-  const inferred = new Set(workload.aiInferredFields ?? []);
-  const missing = new Set(workload.missingFields ?? []);
+  const inferred = workload.aiInferredFields?.length
+    ? new Set(workload.aiInferredFields)
+    : null;
+  const missing = workload.missingFields?.length
+    ? new Set(workload.missingFields)
+    : null;
 
   const displayWorkloadName =
     workload.name !== undefined ? workload.name : `Workload ${index + 1}`;
@@ -203,7 +212,7 @@ export function WorkloadForm({
               <FieldLabel
                 htmlFor={`ai-provider-${workload.id}`}
                 label="AI Provider"
-                isInferred={inferred.has("provider")}
+                isInferred={inferred?.has("provider")}
               />
               <select
                 id={`ai-provider-${workload.id}`}
@@ -223,10 +232,10 @@ export function WorkloadForm({
               <FieldLabel
                 htmlFor={`ai-model-${workload.id}`}
                 label="Current Model"
-                isInferred={inferred.has("model")}
+                isInferred={inferred?.has("model")}
                 isMissing={
                   !workload.model ||
-                  (missing.has("model") && hasUnresolvedModel)
+                  Boolean(missing?.has("model") && hasUnresolvedModel)
                 }
               />
               <select
@@ -352,10 +361,12 @@ export function WorkloadForm({
               <FieldLabel
                 htmlFor={`monthly-requests-${workload.id}`}
                 label="Monthly API requests"
-                isInferred={inferred.has("monthlyRequests")}
+                isInferred={inferred?.has("monthlyRequests")}
                 isMissing={
-                  missing.has("monthlyRequests") &&
-                  workload.monthlyRequests === ""
+                  Boolean(
+                    missing?.has("monthlyRequests") &&
+                    workload.monthlyRequests === "",
+                  )
                 }
               />
               <div className="relative mt-1.5">
@@ -397,9 +408,11 @@ export function WorkloadForm({
               <FieldLabel
                 htmlFor={`input-tokens-${workload.id}`}
                 label="Avg input tokens"
-                isInferred={inferred.has("inputTokens")}
+                isInferred={inferred?.has("inputTokens")}
                 isMissing={
-                  missing.has("inputTokens") && workload.inputTokens === ""
+                  Boolean(
+                    missing?.has("inputTokens") && workload.inputTokens === "",
+                  )
                 }
               />
               <div className="relative mt-1.5">
@@ -441,9 +454,12 @@ export function WorkloadForm({
               <FieldLabel
                 htmlFor={`output-tokens-${workload.id}`}
                 label="Avg output tokens"
-                isInferred={inferred.has("outputTokens")}
+                isInferred={inferred?.has("outputTokens")}
                 isMissing={
-                  missing.has("outputTokens") && workload.outputTokens === ""
+                  Boolean(
+                    missing?.has("outputTokens") &&
+                    workload.outputTokens === "",
+                  )
                 }
               />
               <div className="relative mt-1.5">
@@ -494,7 +510,7 @@ export function WorkloadForm({
               <FieldLabel
                 htmlFor={`task-type-${workload.id}`}
                 label="Task Type"
-                isInferred={inferred.has("taskType")}
+                isInferred={inferred?.has("taskType")}
               />
               <select
                 id={`task-type-${workload.id}`}
@@ -521,7 +537,7 @@ export function WorkloadForm({
               <FieldLabel
                 htmlFor={`quality-requirement-${workload.id}`}
                 label="Quality Requirement"
-                isInferred={inferred.has("qualityRequirement")}
+                isInferred={inferred?.has("qualityRequirement")}
               />
               <select
                 id={`quality-requirement-${workload.id}`}
@@ -551,7 +567,7 @@ export function WorkloadForm({
               <FieldLabel
                 htmlFor={`repeated-prefix-percentage-${workload.id}`}
                 label="Repeated Prefix Percentage"
-                isInferred={inferred.has("repeatedPrefixPercentage")}
+                isInferred={inferred?.has("repeatedPrefixPercentage")}
                 tooltip="Share of input tokens that repeat verbatim at the start of every prompt (e.g., system prompt and shared context). Used to evaluate prompt caching eligibility."
               />
               <div className="relative mt-1.5">
@@ -605,7 +621,7 @@ export function WorkloadForm({
               <FieldLabel
                 htmlFor={`batch-eligible-percentage-${workload.id}`}
                 label="Batch Eligible Percentage"
-                isInferred={inferred.has("batchEligiblePercentage")}
+                isInferred={inferred?.has("batchEligiblePercentage")}
                 tooltip="Share of monthly requests that can tolerate up to a 24-hour asynchronous turnaround via provider Batch APIs."
               />
               <div className="relative mt-1.5">
@@ -659,4 +675,4 @@ export function WorkloadForm({
       </div>
     </section>
   );
-}
+});

@@ -8,18 +8,19 @@ import {
   parsePercentage,
 } from "@/lib/calculator";
 
-export const MAX_REPORT_BODY_BYTES = 65_536;
-export const MAX_REPORT_WORKLOADS = 20;
+import {
+  MAX_REPORT_BODY_BYTES,
+  MAX_REPORT_WORKLOADS,
+  MONTHLY_SPEND_BANDS,
+  type MonthlySpendBand,
+} from "@/lib/constants";
 
-export const MONTHLY_SPEND_BANDS = [
-  "Under $1,000/mo",
-  "$1,000 - $10,000/mo",
-  "$10,000 - $50,000/mo",
-  "$50,000+/mo",
-  "Unsure",
-] as const;
-
-export type MonthlySpendBand = (typeof MONTHLY_SPEND_BANDS)[number];
+export {
+  MAX_REPORT_BODY_BYTES,
+  MAX_REPORT_WORKLOADS,
+  MONTHLY_SPEND_BANDS,
+  type MonthlySpendBand,
+};
 
 const NonNegativeNumericStringOrNumber = z
   .union([z.string().trim().max(32), z.number()])

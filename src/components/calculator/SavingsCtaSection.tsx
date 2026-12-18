@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/Icons";
 import { formatUsd, type WorkloadInput } from "@/lib/calculator";
 import type { CombinedCommittedCapacitySummary } from "@/lib/committed-capacity";
-import { PREFERRED_CONSULTATION_WINDOWS } from "@/lib/conversions-schema";
+import { PREFERRED_CONSULTATION_WINDOWS } from "@/lib/constants";
 import type { EmailDeliveryStatus } from "@/lib/email-service";
 import {
   resolveSavingsCta,

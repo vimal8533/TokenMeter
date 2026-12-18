@@ -381,26 +381,41 @@ function notifyStoreListeners() {
   }
 }
 
+function handleStorageEvent(event: StorageEvent) {
+  if (
+    event.key === WORKLOADS_STORAGE_KEY ||
+    event.key === WORKLOADS_EMPTY_FLAG_KEY ||
+    event.key === null
+  ) {
+    const storage = getBrowserStorage();
+    try {
+      if (storage?.getItem(WORKLOADS_EMPTY_FLAG_KEY) === "1") {
+        cachedWorkloads = [];
+        notifyStoreListeners();
+        return;
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+    cachedWorkloads = loadWorkloads(storage) ?? DEFAULT_WORKLOADS;
+    notifyStoreListeners();
+  }
+}
+
 /**
  * Subscribes a React component to workload store updates and cross-tab storage events.
  */
 export function subscribeWorkloads(listener: () => void): () => void {
+  const wasEmpty = storeListeners.size === 0;
   storeListeners.add(listener);
 
-  function handleStorageEvent(event: StorageEvent) {
-    if (event.key === WORKLOADS_STORAGE_KEY || event.key === null) {
-      cachedWorkloads = loadWorkloads() ?? DEFAULT_WORKLOADS;
-      notifyStoreListeners();
-    }
-  }
-
-  if (typeof window !== "undefined") {
+  if (wasEmpty && typeof window !== "undefined") {
     window.addEventListener("storage", handleStorageEvent);
   }
 
   return () => {
     storeListeners.delete(listener);
-    if (typeof window !== "undefined") {
+    if (storeListeners.size === 0 && typeof window !== "undefined") {
       window.removeEventListener("storage", handleStorageEvent);
     }
   };

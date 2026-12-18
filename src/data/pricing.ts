@@ -294,17 +294,27 @@ export const MODEL_CATALOG: readonly ModelPricingEntry[] = [
   },
 ];
 
+const MODELS_BY_PROVIDER = new Map<Provider, ModelPricingEntry[]>();
+const MODEL_PRICING_BY_KEY = new Map<string, ModelPricingEntry>();
+
+for (const provider of PROVIDERS) {
+  MODELS_BY_PROVIDER.set(provider, []);
+}
+
+for (const entry of MODEL_CATALOG) {
+  MODELS_BY_PROVIDER.get(entry.provider)?.push(entry);
+  MODEL_PRICING_BY_KEY.set(`${entry.provider}::${entry.modelId}`, entry);
+}
+
 export function getModelsByProvider(provider: Provider): ModelPricingEntry[] {
-  return MODEL_CATALOG.filter((entry) => entry.provider === provider);
+  return MODELS_BY_PROVIDER.get(provider) ?? [];
 }
 
 export function findModelPricing(
   provider: Provider,
   modelId: string,
 ): ModelPricingEntry | undefined {
-  return MODEL_CATALOG.find(
-    (entry) => entry.provider === provider && entry.modelId === modelId,
-  );
+  return MODEL_PRICING_BY_KEY.get(`${provider}::${modelId}`);
 }
 
 export function getDefaultModelId(provider: Provider): string {

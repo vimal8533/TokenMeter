@@ -1,9 +1,15 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import {
+  startTransition,
+  useCallback,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { CostAnalysisPanel } from "@/components/calculator/CostAnalysisPanel";
-import { OptimizationResultsView } from "@/components/calculator/OptimizationResultsView";
-import { SaveShareReportView } from "@/components/calculator/SaveShareReportView";
 import {
   EXAMPLE_WORKLOAD_DESCRIPTION,
   WorkloadDescriptionSection,
@@ -16,8 +22,6 @@ import {
   type AppWorkspaceStep,
 } from "@/components/ui/AppNavbar";
 import { CalculatorIcon, PlusIcon, TrashIcon } from "@/components/ui/Icons";
-import { SiteFooter } from "@/components/ui/SiteFooter";
-import { computeCombinedBatchOptimization } from "@/lib/batch-processing";
 import {
   combineWorkloadResults,
   createDefaultWorkload,
@@ -29,13 +33,8 @@ import {
   type WorkloadInput,
   type WorkloadResult,
 } from "@/lib/calculator";
-import { computeCombinedCommittedCapacity } from "@/lib/committed-capacity";
-import {
-  DEFAULT_SIMPLE_ROUTING_PERCENTAGE,
-  computeCombinedDynamicRouting,
-} from "@/lib/dynamic-routing";
-import { computeCombinedOptimization } from "@/lib/prompt-caching";
-import { computeCombinedRecommendations } from "@/lib/recommendations";
+import { DEFAULT_SIMPLE_ROUTING_PERCENTAGE } from "@/lib/constants";
+import type { computeOptimizationPipeline } from "@/lib/optimization-pipeline";
 import {
   commitWorkloads,
   getNextWorkloadId,
@@ -44,6 +43,34 @@ import {
   subscribeWorkloads,
 } from "@/lib/storage";
 
+const loadOptimizationResultsView = () =>
+  import("@/components/calculator/OptimizationResultsView").then(
+    (mod) => mod.OptimizationResultsView,
+  );
+
+const loadSaveShareReportView = () =>
+  import("@/components/calculator/SaveShareReportView").then(
+    (mod) => mod.SaveShareReportView,
+  );
+
+const loadOptimizationPipeline = () => import("@/lib/optimization-pipeline");
+
+const OptimizationResultsView = dynamic(loadOptimizationResultsView, {
+  loading: () => (
+    <div className="rounded-xl border border-[#E2E8F0] bg-white p-8 text-center text-sm text-[#64748B] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      Loading optimization results...
+    </div>
+  ),
+});
+
+const SaveShareReportView = dynamic(loadSaveShareReportView, {
+  loading: () => (
+    <div className="rounded-xl border border-[#E2E8F0] bg-white p-8 text-center text-sm text-[#64748B] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      Loading Save &amp; Share report...
+    </div>
+  ),
+});
+
 const INITIAL_EXTRACTION_STATE: WorkloadExtractionState = {
   status: "idle",
   errorMessage: "",
@@ -51,13 +78,23 @@ const INITIAL_EXTRACTION_STATE: WorkloadExtractionState = {
   hasMissingFields: false,
 };
 
+function scrollTopSmooth() {
+  if (typeof window !== "undefined") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+interface CalculatorWorkspaceProps {
+  footer?: ReactNode;
+}
+
 /**
  * Interactive multi-step TokenMeter workspace connecting:
  * - Screen 2: AI Cost Calculator (Configure workloads & Gemini extraction)
- * - Screen 3: Optimization Results Dashboard
- * - Screen 4: Save & Share Report
+ * - Screen 3: Optimization Results Dashboard (lazy-loaded)
+ * - Screen 4: Save & Share Report (lazy-loaded)
  */
-export function CalculatorWorkspace() {
+export function CalculatorWorkspace({ footer }: CalculatorWorkspaceProps) {
   const workloads = useSyncExternalStore(
     subscribeWorkloads,
     getWorkloadsSnapshot,
@@ -72,6 +109,9 @@ export function CalculatorWorkspace() {
   );
   const [confirmingClearAll, setConfirmingClearAll] = useState(false);
   const [results, setResults] = useState<CombinedResults | null>(null);
+  const [pipelineFn, setPipelineFn] = useState<
+    typeof computeOptimizationPipeline | null
+  >(null);
   const [simpleRoutingInput, setSimpleRoutingInput] = useState(
     String(DEFAULT_SIMPLE_ROUTING_PERCENTAGE),
   );
@@ -82,170 +122,176 @@ export function CalculatorWorkspace() {
   const [committedCapacityEnabled, setCommittedCapacityEnabled] =
     useState(false);
 
-  function scrollTopSmooth() {
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }
+  const preloadResultsBundle = useCallback(() => {
+    void loadOptimizationPipeline();
+    void loadOptimizationResultsView();
+  }, []);
 
-  function handleTryExample() {
+  const handleTryExample = useCallback(() => {
     setDescriptionText(EXAMPLE_WORKLOAD_DESCRIPTION);
-    if (extraction.status === "error") {
-      setExtraction(INITIAL_EXTRACTION_STATE);
-    }
-  }
+    setExtraction((prev) =>
+      prev.status === "error" ? INITIAL_EXTRACTION_STATE : prev,
+    );
+  }, []);
 
-  function handleDescriptionChange(value: string) {
+  const handleDescriptionChange = useCallback((value: string) => {
     setDescriptionText(value);
-    if (extraction.status === "error") {
-      setExtraction(INITIAL_EXTRACTION_STATE);
-    }
-  }
+    setExtraction((prev) =>
+      prev.status === "error" ? INITIAL_EXTRACTION_STATE : prev,
+    );
+  }, []);
 
-  async function handleExtractSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmed = descriptionText.trim();
-    if (!trimmed) {
-      setExtraction({
-        status: "error",
-        errorMessage: "Please enter a workload description before extracting.",
-        extractedCount: 0,
-        hasMissingFields: false,
-      });
-      return;
-    }
-
-    setConfirmingClearAll(false);
-    setExtraction({
-      status: "loading",
-      errorMessage: "",
-      extractedCount: 0,
-      hasMissingFields: false,
-    });
-
-    try {
-      const response = await fetch("/api/extract-workload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description: trimmed }),
-      });
-
-      const payload = (await response.json().catch(() => null)) as {
-        workloads?: WorkloadInput[];
-        error?: string;
-      } | null;
-
-      if (!response.ok || !payload || !Array.isArray(payload.workloads)) {
+  const handleExtractSubmit = useCallback(
+    async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      const trimmed = descriptionText.trim();
+      if (!trimmed) {
         setExtraction({
           status: "error",
           errorMessage:
-            payload?.error ??
-            "Unable to extract workloads right now. You can continue configuring manually below.",
+            "Please enter a workload description before extracting.",
           extractedCount: 0,
           hasMissingFields: false,
         });
         return;
       }
 
-      if (payload.workloads.length === 0) {
-        setExtraction({
-          status: "error",
-          errorMessage:
-            "No workloads could be identified. Add more detail or configure manually below.",
-          extractedCount: 0,
-          hasMissingFields: false,
-        });
-        return;
-      }
-
-      const extracted = payload.workloads.map((item, idx) => ({
-        ...item,
-        name: item.name ?? `Workload ${idx + 1}`,
-      }));
-
-      const hasMissingCritical = extracted.some(
-        (item) =>
-          item.model === "" ||
-          Boolean(item.unavailableRequestedModel) ||
-          item.monthlyRequests === "" ||
-          item.inputTokens === "" ||
-          item.outputTokens === "",
-      );
-
-      commitWorkloads(() => extracted);
-      setResults(null);
+      setConfirmingClearAll(false);
       setExtraction({
-        status: "success",
+        status: "loading",
         errorMessage: "",
-        extractedCount: extracted.length,
-        hasMissingFields: hasMissingCritical,
-      });
-    } catch {
-      setExtraction({
-        status: "error",
-        errorMessage:
-          "Network error while contacting the extraction service. You can continue manually below.",
         extractedCount: 0,
         hasMissingFields: false,
       });
-    }
-  }
 
-  function handleAddWorkload() {
+      try {
+        const response = await fetch("/api/extract-workload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ description: trimmed }),
+        });
+
+        const payload = (await response.json().catch(() => null)) as {
+          workloads?: WorkloadInput[];
+          error?: string;
+        } | null;
+
+        if (!response.ok || !payload || !Array.isArray(payload.workloads)) {
+          setExtraction({
+            status: "error",
+            errorMessage:
+              payload?.error ??
+              "Unable to extract workloads right now. You can continue configuring manually below.",
+            extractedCount: 0,
+            hasMissingFields: false,
+          });
+          return;
+        }
+
+        if (payload.workloads.length === 0) {
+          setExtraction({
+            status: "error",
+            errorMessage:
+              "No workloads could be identified. Add more detail or configure manually below.",
+            extractedCount: 0,
+            hasMissingFields: false,
+          });
+          return;
+        }
+
+        const extracted = payload.workloads.map((item, idx) => ({
+          ...item,
+          name: item.name ?? `Workload ${idx + 1}`,
+        }));
+
+        const hasMissingCritical = extracted.some(
+          (item) =>
+            item.model === "" ||
+            Boolean(item.unavailableRequestedModel) ||
+            item.monthlyRequests === "" ||
+            item.inputTokens === "" ||
+            item.outputTokens === "",
+        );
+
+        commitWorkloads(() => extracted);
+        setResults(null);
+        setExtraction({
+          status: "success",
+          errorMessage: "",
+          extractedCount: extracted.length,
+          hasMissingFields: hasMissingCritical,
+        });
+      } catch {
+        setExtraction({
+          status: "error",
+          errorMessage:
+            "Network error while contacting the extraction service. You can continue manually below.",
+          extractedCount: 0,
+          hasMissingFields: false,
+        });
+      }
+    },
+    [descriptionText],
+  );
+
+  const handleAddWorkload = useCallback(() => {
     setConfirmingClearAll(false);
     commitWorkloads((prev) => [
       ...prev,
       createDefaultWorkload(String(getNextWorkloadId(prev))),
     ]);
-  }
+  }, []);
 
-  function handleRemoveWorkload(id: string) {
+  const handleRemoveWorkload = useCallback((id: string) => {
     setConfirmingClearAll(false);
     setResults(null);
     commitWorkloads((prev) => prev.filter((item) => item.id !== id));
-  }
+  }, []);
 
-  function handleUpdateWorkload(
-    id: string,
-    updates: Partial<Omit<WorkloadInput, "id" | "errors">>,
-    clearErrorKey?: keyof WorkloadErrors,
-    reviewedFieldKeys?: WorkloadFieldKey[],
-  ) {
-    setResults(null);
-    commitWorkloads((prev) =>
-      prev.map((item) => {
-        if (item.id !== id) {
-          return item;
-        }
+  const handleUpdateWorkload = useCallback(
+    (
+      id: string,
+      updates: Partial<Omit<WorkloadInput, "id" | "errors">>,
+      clearErrorKey?: keyof WorkloadErrors,
+      reviewedFieldKeys?: WorkloadFieldKey[],
+    ) => {
+      setResults(null);
+      commitWorkloads((prev) =>
+        prev.map((item) => {
+          if (item.id !== id) {
+            return item;
+          }
 
-        const nextErrors = clearErrorKey
-          ? { ...item.errors, [clearErrorKey]: "" }
-          : item.errors;
+          const nextErrors = clearErrorKey
+            ? { ...item.errors, [clearErrorKey]: "" }
+            : item.errors;
 
-        const reviewedSet = reviewedFieldKeys
-          ? new Set(reviewedFieldKeys)
-          : null;
+          const reviewedSet = reviewedFieldKeys
+            ? new Set(reviewedFieldKeys)
+            : null;
 
-        const nextInferred = reviewedSet
-          ? item.aiInferredFields?.filter((k) => !reviewedSet.has(k))
-          : item.aiInferredFields;
+          const nextInferred = reviewedSet
+            ? item.aiInferredFields?.filter((k) => !reviewedSet.has(k))
+            : item.aiInferredFields;
 
-        const nextMissing = reviewedSet
-          ? item.missingFields?.filter((k) => !reviewedSet.has(k))
-          : item.missingFields;
+          const nextMissing = reviewedSet
+            ? item.missingFields?.filter((k) => !reviewedSet.has(k))
+            : item.missingFields;
 
-        return {
-          ...item,
-          ...updates,
-          errors: nextErrors,
-          aiInferredFields: nextInferred?.length ? nextInferred : undefined,
-          missingFields: nextMissing?.length ? nextMissing : undefined,
-        };
-      }),
-    );
-  }
+          return {
+            ...item,
+            ...updates,
+            errors: nextErrors,
+            aiInferredFields: nextInferred?.length ? nextInferred : undefined,
+            missingFields: nextMissing?.length ? nextMissing : undefined,
+          };
+        }),
+      );
+    },
+    [],
+  );
 
-  function handleSimpleRoutingChange(value: string) {
+  const handleSimpleRoutingChange = useCallback((value: string) => {
     setSimpleRoutingInput(value);
     const parsed = parsePercentage(value);
     if (parsed === null) {
@@ -256,9 +302,9 @@ export function CalculatorWorkspace() {
     }
     setRoutingSplitError("");
     setValidSimpleRoutingPct(parsed);
-  }
+  }, []);
 
-  function handleConfirmClearAll() {
+  const handleConfirmClearAll = useCallback(() => {
     commitWorkloads(() => []);
     setResults(null);
     setConfirmingClearAll(false);
@@ -268,9 +314,9 @@ export function CalculatorWorkspace() {
     setRoutingSplitError("");
     setCommittedCapacityEnabled(false);
     setStep("calculator");
-  }
+  }, []);
 
-  function runCalculationAndOpenResults() {
+  const runCalculationAndOpenResults = useCallback(async () => {
     if (workloads.length === 0) {
       return;
     }
@@ -283,7 +329,7 @@ export function CalculatorWorkspace() {
     commitWorkloads((prev) =>
       prev.map((item, index) => ({
         ...item,
-        errors: evaluated[index].errors,
+        errors: evaluated[index]?.errors ?? item.errors,
       })),
     );
 
@@ -295,59 +341,83 @@ export function CalculatorWorkspace() {
       return;
     }
 
-    setResults(combineWorkloadResults(validResults));
-    setStep("results");
-    scrollTopSmooth();
-  }
+    const combined = combineWorkloadResults(validResults);
 
-  function handleSelectStep(nextStep: AppWorkspaceStep) {
-    if (nextStep === "calculator") {
-      setStep("calculator");
+    if (pipelineFn) {
+      startTransition(() => {
+        setResults(combined);
+        setStep("results");
+      });
       scrollTopSmooth();
       return;
     }
-    if (results) {
-      setStep(nextStep);
-      scrollTopSmooth();
-    }
-  }
 
-  const hasValidationError = workloads.some((item) =>
-    Object.values(item.errors).some(Boolean),
+    void loadOptimizationResultsView();
+    const mod = await loadOptimizationPipeline();
+    startTransition(() => {
+      setPipelineFn(() => mod.computeOptimizationPipeline);
+      setResults(combined);
+      setStep("results");
+    });
+    scrollTopSmooth();
+  }, [workloads, pipelineFn]);
+
+  const handleSelectStep = useCallback(
+    (nextStep: AppWorkspaceStep) => {
+      if (nextStep === "calculator") {
+        setStep("calculator");
+        scrollTopSmooth();
+        return;
+      }
+      if (results) {
+        startTransition(() => {
+          setStep(nextStep);
+        });
+        scrollTopSmooth();
+      }
+    },
+    [results],
   );
-  const canCalculateNow =
-    workloads.length > 0 &&
-    !hasValidationError &&
-    workloads.every(
-      (w, idx) => validateAndCalculateWorkload(w, idx).result !== null,
-    );
 
-  const recommendations = results
-    ? computeCombinedRecommendations(results)
-    : null;
-  const cachingOptimization = results
-    ? computeCombinedOptimization(results, recommendations ?? undefined)
-    : null;
-  const batchOptimization = results
-    ? computeCombinedBatchOptimization(
-        results,
-        cachingOptimization ?? undefined,
-      )
-    : null;
-  const routingOptimization = results
-    ? computeCombinedDynamicRouting(
-        results,
-        validSimpleRoutingPct,
-        batchOptimization ?? undefined,
-      )
-    : null;
-  const committedOptimization = results
-    ? computeCombinedCommittedCapacity(
-        results,
-        committedCapacityEnabled,
-        routingOptimization ?? undefined,
-      )
-    : null;
+  const handleEditWorkloads = useCallback(
+    () => handleSelectStep("calculator"),
+    [handleSelectStep],
+  );
+
+  const handleOpenSaveStep = useCallback(
+    () => handleSelectStep("save"),
+    [handleSelectStep],
+  );
+
+  const handleBackToResults = useCallback(
+    () => handleSelectStep("results"),
+    [handleSelectStep],
+  );
+
+  const evaluatedWorkloads = useMemo(
+    () => workloads.map((w, idx) => validateAndCalculateWorkload(w, idx)),
+    [workloads],
+  );
+
+  const hasValidationError = useMemo(
+    () => workloads.some((item) => Object.values(item.errors).some(Boolean)),
+    [workloads],
+  );
+
+  const canCalculateNow = useMemo(
+    () =>
+      workloads.length > 0 &&
+      !hasValidationError &&
+      evaluatedWorkloads.every((entry) => entry.result !== null),
+    [workloads.length, hasValidationError, evaluatedWorkloads],
+  );
+
+  const optimizationSummary = useMemo(() => {
+    if (!results || !pipelineFn) {
+      return null;
+    }
+    return pipelineFn(results, validSimpleRoutingPct, committedCapacityEnabled);
+  }, [results, pipelineFn, validSimpleRoutingPct, committedCapacityEnabled]);
 
   const activeStep: AppWorkspaceStep =
     step !== "calculator" && !results ? "calculator" : step;
@@ -360,6 +430,7 @@ export function CalculatorWorkspace() {
         canCalculate={canCalculateNow}
         onSelectStep={handleSelectStep}
         onCalculateClick={runCalculationAndOpenResults}
+        onPreloadResults={preloadResultsBundle}
       />
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -477,6 +548,7 @@ export function CalculatorWorkspace() {
                           key={workload.id}
                           workload={workload}
                           index={index}
+                          liveEvaluation={evaluatedWorkloads[index]}
                           onUpdate={handleUpdateWorkload}
                           onRemove={handleRemoveWorkload}
                         />
@@ -499,52 +571,48 @@ export function CalculatorWorkspace() {
               <div className="lg:col-span-4">
                 <CostAnalysisPanel
                   workloads={workloads}
+                  evaluatedWorkloads={evaluatedWorkloads}
                   hasValidationError={hasValidationError}
                   onCalculateClick={runCalculationAndOpenResults}
+                  onPreloadResults={preloadResultsBundle}
                 />
               </div>
             </div>
           </div>
         )}
 
-        {activeStep === "results" &&
-          results &&
-          recommendations &&
-          cachingOptimization &&
-          batchOptimization &&
-          routingOptimization &&
-          committedOptimization && (
-            <OptimizationResultsView
-              workloads={workloads}
-              results={results}
-              recommendations={recommendations}
-              cachingOptimization={cachingOptimization}
-              batchOptimization={batchOptimization}
-              routingOptimization={routingOptimization}
-              committedOptimization={committedOptimization}
-              simpleRoutingInput={simpleRoutingInput}
-              validSimpleRoutingPct={validSimpleRoutingPct}
-              routingSplitError={routingSplitError}
-              committedCapacityEnabled={committedCapacityEnabled}
-              onSimpleRoutingChange={handleSimpleRoutingChange}
-              onCommittedCapacityToggle={setCommittedCapacityEnabled}
-              onEditWorkloads={() => handleSelectStep("calculator")}
-              onSaveShareClick={() => handleSelectStep("save")}
-            />
-          )}
+        {activeStep === "results" && results && optimizationSummary && (
+          <OptimizationResultsView
+            workloads={workloads}
+            results={results}
+            recommendations={optimizationSummary.recommendations}
+            cachingOptimization={optimizationSummary.cachingOptimization}
+            batchOptimization={optimizationSummary.batchOptimization}
+            routingOptimization={optimizationSummary.routingOptimization}
+            committedOptimization={optimizationSummary.committedOptimization}
+            simpleRoutingInput={simpleRoutingInput}
+            validSimpleRoutingPct={validSimpleRoutingPct}
+            routingSplitError={routingSplitError}
+            committedCapacityEnabled={committedCapacityEnabled}
+            onSimpleRoutingChange={handleSimpleRoutingChange}
+            onCommittedCapacityToggle={setCommittedCapacityEnabled}
+            onEditWorkloads={handleEditWorkloads}
+            onSaveShareClick={handleOpenSaveStep}
+          />
+        )}
 
-        {activeStep === "save" && committedOptimization && (
+        {activeStep === "save" && optimizationSummary && (
           <SaveShareReportView
             workloads={workloads}
-            optimization={committedOptimization}
+            optimization={optimizationSummary.committedOptimization}
             simpleRoutingPercentage={validSimpleRoutingPct}
             committedCapacityEnabled={committedCapacityEnabled}
-            onBackToResults={() => handleSelectStep("results")}
+            onBackToResults={handleBackToResults}
           />
         )}
       </main>
 
-      <SiteFooter />
+      {footer}
     </div>
   );
 }

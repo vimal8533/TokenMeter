@@ -1,6 +1,7 @@
 import type React from "react";
+import { memo } from "react";
 import { SparklesIcon } from "@/components/ui/Icons";
-import { MAX_DESCRIPTION_LENGTH } from "@/lib/extraction-schema";
+import { MAX_DESCRIPTION_LENGTH } from "@/lib/constants";
 
 export type InputMode = "describe" | "manual";
 
@@ -30,15 +31,16 @@ interface WorkloadDescriptionSectionProps {
  * Plain-English workload intake card with mode switcher, Gemini extraction,
  * validation bounds, loading/error states, and manual configuration fallback.
  */
-export function WorkloadDescriptionSection({
-  mode,
-  description,
-  extraction,
-  onModeChange,
-  onDescriptionChange,
-  onTryExample,
-  onExtract,
-}: WorkloadDescriptionSectionProps) {
+export const WorkloadDescriptionSection = memo(
+  function WorkloadDescriptionSection({
+    mode,
+    description,
+    extraction,
+    onModeChange,
+    onDescriptionChange,
+    onTryExample,
+    onExtract,
+  }: WorkloadDescriptionSectionProps) {
   const isLoading = extraction.status === "loading";
   const charCount = description.length;
   const isOverLimit = charCount > MAX_DESCRIPTION_LENGTH;
@@ -209,4 +211,4 @@ export function WorkloadDescriptionSection({
       )}
     </section>
   );
-}
+});

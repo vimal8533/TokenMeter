@@ -172,6 +172,27 @@ export function parsePercentage(value: string): number | null {
   return parsed;
 }
 
+const USD_FORMATTER_2 = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const USD_FORMATTER_4 = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
+
+const USD_FORMATTER_6 = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 6,
+});
+
 /**
  * Formats USD consistently across all sections: retains full precision internally,
  * uses 2 decimal places for amounts >= $0.01, extends precision for sub-cent
@@ -184,10 +205,13 @@ export function formatUsd(amount: number): string {
 
   const absAmount = Math.abs(amount);
   let fractionDigits = 2;
+  let formatter = USD_FORMATTER_2;
   if (absAmount < 0.0001) {
     fractionDigits = 6;
+    formatter = USD_FORMATTER_6;
   } else if (absAmount < 0.01) {
     fractionDigits = 4;
+    formatter = USD_FORMATTER_4;
   }
 
   const rounded = Number(amount.toFixed(fractionDigits));
@@ -195,12 +219,7 @@ export function formatUsd(amount: number): string {
     return "$0.00";
   }
 
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: fractionDigits,
-  }).format(amount);
+  return formatter.format(amount);
 }
 
 /**
