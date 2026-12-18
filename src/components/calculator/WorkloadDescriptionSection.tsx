@@ -1,6 +1,7 @@
 import type React from "react";
 import { memo } from "react";
 import { SparklesIcon } from "@/components/ui/Icons";
+import { InlineSpinner } from "@/components/ui/LoadingStates";
 import { MAX_DESCRIPTION_LENGTH } from "@/lib/constants";
 
 export type InputMode = "describe" | "manual";
@@ -164,12 +165,13 @@ export const WorkloadDescriptionSection = memo(
               <button
                 type="submit"
                 disabled={!canExtract}
-                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#102238] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(16,34,56,0.14)] transition-all hover:-translate-y-px hover:bg-[#1B3047] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A58] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                aria-busy={isLoading}
+                aria-label={isLoading ? "Auto-filling workload parameters" : undefined}
+                className="relative inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#102238] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(16,34,56,0.14)] transition-all hover:-translate-y-px hover:bg-[#1B3047] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087A58] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
               >
-                <SparklesIcon className="h-3.5 w-3.5" />
-                <span>
-                  {isLoading ? "Extracting parameters..." : "Auto-fill Parameters"}
-                </span>
+                <SparklesIcon className={`h-3.5 w-3.5 ${isLoading ? "opacity-0" : ""}`} />
+                <span className={isLoading ? "opacity-0" : ""}>Auto-fill Parameters</span>
+                {isLoading && <InlineSpinner className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
               </button>
             </div>
           </form>

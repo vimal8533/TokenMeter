@@ -5,6 +5,7 @@ import {
   startTransition,
   useCallback,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -22,6 +23,7 @@ import {
   type AppWorkspaceStep,
 } from "@/components/ui/AppNavbar";
 import { CalculatorIcon, PlusIcon, TrashIcon } from "@/components/ui/Icons";
+import { ResultsDashboardSkeleton, SaveShareSkeleton } from "@/components/ui/LoadingStates";
 import {
   combineWorkloadResults,
   createDefaultWorkload,
@@ -56,19 +58,11 @@ const loadSaveShareReportView = () =>
 const loadOptimizationPipeline = () => import("@/lib/optimization-pipeline");
 
 const OptimizationResultsView = dynamic(loadOptimizationResultsView, {
-  loading: () => (
-    <div className="rounded-xl border border-[#E2E8F0] bg-white p-8 text-center text-sm text-[#64748B] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-      Loading optimization results...
-    </div>
-  ),
+  loading: () => <ResultsDashboardSkeleton />,
 });
 
 const SaveShareReportView = dynamic(loadSaveShareReportView, {
-  loading: () => (
-    <div className="rounded-xl border border-[#E2E8F0] bg-white p-8 text-center text-sm text-[#64748B] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-      Loading Save &amp; Share report...
-    </div>
-  ),
+  loading: () => <SaveShareSkeleton />,
 });
 
 const INITIAL_EXTRACTION_STATE: WorkloadExtractionState = {
@@ -112,6 +106,8 @@ export function CalculatorWorkspace({ footer }: CalculatorWorkspaceProps) {
   const [pipelineFn, setPipelineFn] = useState<
     typeof computeOptimizationPipeline | null
   >(null);
+  const [isCalculating, setIsCalculating] = useState(false);
+  const calculationPendingRef = useRef(false);
   const [simpleRoutingInput, setSimpleRoutingInput] = useState(
     String(DEFAULT_SIMPLE_ROUTING_PERCENTAGE),
   );
@@ -317,7 +313,7 @@ export function CalculatorWorkspace({ footer }: CalculatorWorkspaceProps) {
   }, []);
 
   const runCalculationAndOpenResults = useCallback(async () => {
-    if (workloads.length === 0) {
+    if (workloads.length === 0 || calculationPendingRef.current) {
       return;
     }
     setConfirmingClearAll(false);
@@ -352,14 +348,21 @@ export function CalculatorWorkspace({ footer }: CalculatorWorkspaceProps) {
       return;
     }
 
-    void loadOptimizationResultsView();
-    const mod = await loadOptimizationPipeline();
-    startTransition(() => {
-      setPipelineFn(() => mod.computeOptimizationPipeline);
-      setResults(combined);
-      setStep("results");
-    });
-    scrollTopSmooth();
+    calculationPendingRef.current = true;
+    setIsCalculating(true);
+    try {
+      void loadOptimizationResultsView();
+      const mod = await loadOptimizationPipeline();
+      startTransition(() => {
+        setPipelineFn(() => mod.computeOptimizationPipeline);
+        setResults(combined);
+        setStep("results");
+      });
+      scrollTopSmooth();
+    } finally {
+      calculationPendingRef.current = false;
+      setIsCalculating(false);
+    }
   }, [workloads, pipelineFn]);
 
   const handleSelectStep = useCallback(
@@ -428,6 +431,7 @@ export function CalculatorWorkspace({ footer }: CalculatorWorkspaceProps) {
         currentStep={activeStep}
         hasResults={Boolean(results)}
         canCalculate={canCalculateNow}
+        isCalculating={isCalculating}
         onSelectStep={handleSelectStep}
         onCalculateClick={runCalculationAndOpenResults}
         onPreloadResults={preloadResultsBundle}
@@ -575,6 +579,7 @@ export function CalculatorWorkspace({ footer }: CalculatorWorkspaceProps) {
                   hasValidationError={hasValidationError}
                   onCalculateClick={runCalculationAndOpenResults}
                   onPreloadResults={preloadResultsBundle}
+                  isCalculating={isCalculating}
                 />
               </div>
             </div>

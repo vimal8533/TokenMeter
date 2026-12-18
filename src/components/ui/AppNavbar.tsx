@@ -4,6 +4,7 @@ import Link from "next/link";
 import { memo } from "react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ArrowRightIcon } from "@/components/ui/Icons";
+import { InlineSpinner } from "@/components/ui/LoadingStates";
 
 export type AppWorkspaceStep = "calculator" | "results" | "save";
 
@@ -11,6 +12,7 @@ interface AppNavbarProps {
   currentStep: AppWorkspaceStep;
   hasResults: boolean;
   canCalculate?: boolean;
+  isCalculating?: boolean;
   onSelectStep: (step: AppWorkspaceStep) => void;
   onCalculateClick?: () => void;
   onPreloadResults?: () => void;
@@ -30,6 +32,7 @@ export const AppNavbar = memo(function AppNavbar({
   currentStep,
   hasResults,
   canCalculate = false,
+  isCalculating = false,
   onSelectStep,
   onCalculateClick,
   onPreloadResults,
@@ -52,14 +55,16 @@ export const AppNavbar = memo(function AppNavbar({
       return (
         <button
           type="button"
-          disabled={!canCalculate}
+          disabled={!canCalculate || isCalculating}
+          aria-busy={isCalculating}
+          aria-label={isCalculating ? "Calculating cost" : undefined}
           onClick={onCalculateClick}
           onMouseEnter={onPreloadResults}
           onFocus={onPreloadResults}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:text-sm"
+          className="relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:text-sm"
         >
-          <span>Calculate Cost</span>
-          <ArrowRightIcon className="h-3.5 w-3.5" />
+          <span className={isCalculating ? "opacity-0" : ""}>Calculate Cost</span>
+          {isCalculating ? <InlineSpinner className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" /> : <ArrowRightIcon className="h-3.5 w-3.5" />}
         </button>
       );
     }

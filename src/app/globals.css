@@ -111,6 +111,44 @@ table tbody tr:hover {
   contain-intrinsic-size: auto 480px;
 }
 
+.tm-skeleton {
+  background: linear-gradient(90deg, #e8edf2 25%, #f3f6f8 50%, #e8edf2 75%);
+  background-size: 200% 100%;
+  animation: tm-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes tm-skeleton-shimmer {
+  to { background-position: -200% 0; }
+}
+
+.tm-navigation-progress {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 100;
+  height: 3px;
+  width: 0;
+  background: #047857;
+  opacity: 0;
+  pointer-events: none;
+  transition: width 180ms ease-out, opacity 140ms ease-out;
+}
+
+.tm-navigation-progress.is-visible {
+  width: 78%;
+  opacity: 1;
+  animation: tm-progress-complete 1.2s ease-out forwards;
+}
+
+.tm-navigation-progress.is-visible.is-complete {
+  width: 100%;
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes tm-progress-complete {
+  to { width: 92%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -122,5 +160,10 @@ table tbody tr:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .tm-skeleton,
+  .tm-navigation-progress.is-visible {
+    animation: none;
   }
 }

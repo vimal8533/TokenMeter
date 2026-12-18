@@ -10,6 +10,7 @@ import {
   MailIcon,
   ShieldCheckIcon,
 } from "@/components/ui/Icons";
+import { InlineSpinner } from "@/components/ui/LoadingStates";
 import { formatUsd, type WorkloadInput } from "@/lib/calculator";
 import type { CombinedCommittedCapacitySummary } from "@/lib/committed-capacity";
 import { MONTHLY_SPEND_BANDS } from "@/lib/constants";
@@ -450,9 +451,12 @@ export function SaveShareReportView({
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="shrink-0 cursor-pointer rounded-lg bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:opacity-60"
+                  aria-busy={isLoading}
+                  aria-label={isLoading ? "Saving report" : undefined}
+                  className="relative shrink-0 cursor-pointer rounded-lg bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isLoading ? "Saving report..." : "Save Report"}
+                  <span className={isLoading ? "opacity-0" : ""}>Save Report</span>
+                  {isLoading && <InlineSpinner className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
                 </button>
               </div>
             </form>

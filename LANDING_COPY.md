@@ -1,100 +1,72 @@
-# TokenMeter — Landing Page Copy
+# TokenMeter Landing Page Copy
 
-This document records the approved landing page copy for **TokenMeter** (Phase 2). All preview figures are clearly labeled as illustrative examples; no customer testimonials or guaranteed savings claims are included.
+Copy for the existing TokenMeter landing page. Demo values are illustrative. No customer endorsements or measured customer outcomes are represented here.
 
----
-
-## Navbar
+## Navigation
 
 - **Brand:** TokenMeter
-- **Links:** How It Works (`/#how-it-works`), Providers (`/#providers`), FAQ (`/#faq`)
-- **Primary CTA:** Calculate My Savings (`/calculator`)
+- **Links:** How It Works, Providers, FAQ
+- **Primary CTA:** Calculate My Savings → `/calculator`
 
----
+## Hero
 
-## Hero Section
+- **Eyebrow:** LLM Cost Optimizer · No account required
+- **Headline:** Spend less on AI. Build more.
+- **Subheadline:** Estimate LLM workload costs, compare six providers, and review five optimization strategies with their assumptions and trade-offs.
+- **Primary CTA:** Calculate My Savings → `/calculator`
+- **Secondary CTA:** See How It Works → `/#how-it-works`
+- **Supporting note:** Enter estimates manually or describe workloads for server-side AI extraction. You do not need to enter provider API keys.
 
-- **Eyebrow:** LLM Cost Optimizer · No login required
-- **Headline (`H1`):** Stop Overpaying for AI.
-- **Subheadline:** TokenMeter helps engineering and product teams estimate monthly LLM API spend, compare pricing across six leading AI providers, and spot lower-cost model tiers that fit your actual prompt and output workloads.
-- **Primary CTA:** Calculate My Savings (`/calculator`)
-- **Secondary Action:** See How It Works (`/#how-it-works`)
-- **Micro-note:** Free workload cost estimator · No signup, no credit card, and no API keys required.
+## Mocked social-proof treatment
 
-### Illustrative Savings Preview (Example Only)
+**MOCKED DEMO CARD — illustrative interface content, not customer proof or an endorsement.**
 
-- **Badge:** Illustrative Example · Example Only
-- **Sample Workload:** Example workload: 10M input + 2M output tokens / month
-- **Row 1 — Illustrative baseline:** Single flagship reasoning model for all tasks → `~$150 / mo` *(Example only)*
-- **Row 2 — Illustrative optimized mix:** Flagship for complex tasks + lightweight tier for routine prompts → `~$42 / mo` *(Example only)*
-- **Disclaimer:** Illustrative example only — figures are sample estimates to show the comparison format, not live pricing or a guaranteed savings claim.
+“Sample report” · 3 illustrative workloads · 5 strategy breakdowns · anonymized share link
 
----
+Use this card to show what a report contains. Do not add names, quotes, logos, customer counts, savings totals, or adoption claims unless they are independently verified and approved for publication.
 
-## How It Works (`#how-it-works`)
+## How It Works
 
-- **Section Heading:** From token estimates to clear cost comparisons in three steps
-- **Intro:** No complex SDK setup or billing exports needed—estimate your API economics before committing to a model tier.
+**Heading:** Turn workload assumptions into a clear cost comparison
 
-1. **01 — Enter Your Workload:** Specify your estimated monthly request volume, average prompt length, and expected output size—no API keys or account required.
-2. **02 — Compare Model Pricing:** TokenMeter calculates side-by-side monthly cost estimates across supported providers and model tiers using transparent per-token math.
-3. **03 — Optimize Your Spend:** See where faster, lower-cost models fit routine workloads so you can reserve flagship models for high-complexity reasoning.
+1. **Describe or configure workloads.** Use Gemini extraction to prefill workload estimates, or enter providers, models, requests, token sizes, task types, quality requirements, repeated-prefix share, and batch eligibility manually.
+2. **Review the estimate.** Compare current and optimized monthly spend, annualized savings, per-workload model options, quality tiers, and the assumptions behind each strategy.
+3. **Choose a next step.** Save a server-recalculated report and request an email copy, share an anonymized public report, submit a Meterline consultation request when eligible, or register for a price-drop alert.
 
----
+## Providers and strategies
 
-## Supported Providers (`#providers`)
+TokenMeter’s catalog covers OpenAI, Anthropic, Google Gemini, Mistral AI, DeepSeek, and Together AI. Pricing varies by model and provider; entries without a confirmed rate are not presented as priced recommendations.
 
-- **Section Heading:** Compare six leading AI model providers side by side
-- **Intro:** Evaluate cost tradeoffs across frontier, mid-tier, and fast inference models without vendor lock-in.
+The five strategies are model switching, prompt caching, batch processing, dynamic routing, and optional committed capacity. Estimates disclose assumptions and avoid double-counting savings. They are planning estimates, not provider bills or quality guarantees.
 
-1. **OpenAI:** Flagship reasoning, multimodal, and high-throughput mini tiers.
-2. **Anthropic:** Claude model family spanning deep analysis to fast, low-cost tiers.
-3. **Google Gemini:** Long-context Pro and cost-efficient Flash models.
-4. **Mistral:** Efficient open-weight and enterprise instruction models.
-5. **DeepSeek:** Cost-competitive chat and reasoning models for scale.
-6. **Groq:** Ultra-low-latency inference across hosted open models.
+## FAQ
 
----
+### Is my data stored?
 
-## FAQ (`#faq`)
+Calculator workloads are saved in your browser for convenience. An AI extraction request sends the description to TokenMeter’s server-side Gemini integration. If you explicitly save a report, the email and optional lead details are stored privately with the report; the public report uses an allowlisted, anonymized view. Do not enter API keys or confidential prompt contents.
 
-1. **How does TokenMeter handle my data privacy?**  
-   TokenMeter does not require your API keys, prompt contents, or an account login. You only enter high-level workload estimates (such as request volume and token counts), keeping sensitive prompts and proprietary data completely out of the tool.
+### How accurate is this?
 
-2. **How accurate are the cost calculations?**  
-   Calculations are transparent estimates derived from your stated token counts and publicly listed per-token input and output rates. Actual provider bills can differ based on prompt caching, batch discounts, rate changes, or variations in real-world token length.
+The calculator deterministically applies the workload values and pricing rates in its catalog, with disclosed caching, batch, routing, and commitment assumptions. Actual bills vary with provider price changes, real token counts, cache behavior, endpoint, and traffic. Verify current provider rates and evaluate model quality on your own prompts before changing production workloads.
 
-3. **Do I need to create an account or sign in?**  
-   No. TokenMeter is open to use with zero login, signup, or credit card required. You can jump straight into the calculator when it is ready.
+### Which providers and strategies are included?
 
-4. **Which AI providers are supported?**  
-   TokenMeter is built to compare workloads across six major LLM providers: OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq.
+The catalog includes OpenAI, Anthropic, Google Gemini, Mistral AI, DeepSeek, and Together AI. The calculator evaluates model switching, prompt caching, batch processing, dynamic routing, and optional committed capacity where the selected configuration supports them.
 
-5. **Does lowering AI costs mean sacrificing output quality?**  
-   Not necessarily. Many teams overpay by sending every classification, summarization, or extraction call to an expensive flagship model. TokenMeter helps you evaluate cost differences across tiers so you can match model capability to each task.
+### Do I need to provide an API key?
 
----
+No. Manual calculation does not require a provider key. Plain-language extraction uses TokenMeter’s server-configured Gemini credentials; manual entry remains available if extraction is unavailable.
 
-## Closing CTA Banner
+### Does the consultation form book a meeting or monitor prices for me?
 
-- **Heading:** Ready to benchmark your LLM workload?
-- **Subtext:** Explore model cost differences across six AI providers—with no account, no signup, and no API keys required.
-- **CTA:** Calculate My Savings (`/calculator`)
+Submitting a consultation form records a request; it does not book a meeting. A scheduling link may be shown if Meterline configures one. A price-drop signup records the selected models and contact details, but automated price monitoring and alert delivery are not implemented.
 
----
+## Closing CTA
 
-## Footer
+- **Heading:** See what your workload assumptions add up to
+- **Subtext:** Compare modeled costs and inspect the trade-offs before making a provider or model change.
+- **CTA:** Calculate My Savings → `/calculator`
 
-- **Brand:** TokenMeter
-- **Tagline:** Transparent LLM cost estimation across leading AI providers. No login required.
-- **Links:** How It Works, Providers, FAQ, Calculator
-- **Note:** TokenMeter provides illustrative cost modeling and transparent estimates. Always verify current rates with your AI provider before making production changes.
+## Footer note
 
----
-
-## `/calculator` Route (Phase 2 Placeholder)
-
-- **Heading:** TokenMeter Cost Calculator
-- **Description:** This route is connected to the landing page CTA and reserved for the upcoming interactive LLM workload form and cost comparison engine.
-- **Status Note:** Coming in the next phases — Workload inputs, provider pricing tables, and optimization calculations will be added here in later phases.
-- **Action:** Back to Home (`/`)
+TokenMeter provides estimates from entered assumptions and its model-pricing catalog. Confirm current provider prices and validate quality with production-representative evaluations.

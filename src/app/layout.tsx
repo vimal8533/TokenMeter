@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import { Inter, Source_Code_Pro } from "next/font/google";
+import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import "./globals.css";
 
 const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
@@ -35,6 +37,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${inter.variable} ${sourceCodePro.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {children}
       </body>
     </html>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PublicReportView } from "@/components/report/PublicReportView";
-import { BrandLogo } from "@/components/ui/BrandLogo";
+import { PublicReportSkeleton } from "@/components/ui/LoadingStates";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { formatUsd } from "@/lib/calculator";
 import { getPublicReportByShareId, isValidShareId } from "@/lib/public-reports";
@@ -78,26 +78,6 @@ export async function generateMetadata({
   };
 }
 
-function PublicReportLoadingFallback() {
-  return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
-      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <BrandLogo href="/" size="sm" />
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <p className="text-sm font-medium text-[#64748B]">
-            Loading shared savings report...
-          </p>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
-  );
-}
-
 async function PublicReportLoader({
   params,
 }: {
@@ -116,7 +96,7 @@ async function PublicReportLoader({
 
 export default function PublicReportPage({ params }: ReportPageProps) {
   return (
-    <Suspense fallback={<PublicReportLoadingFallback />}>
+    <Suspense fallback={<PublicReportSkeleton footer={<SiteFooter />} />}>
       <PublicReportLoader params={params} />
     </Suspense>
   );

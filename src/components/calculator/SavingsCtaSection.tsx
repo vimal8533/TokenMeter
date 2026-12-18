@@ -9,6 +9,7 @@ import {
   ExternalLinkIcon,
 } from "@/components/ui/Icons";
 import { formatUsd, type WorkloadInput } from "@/lib/calculator";
+import { InlineSpinner } from "@/components/ui/LoadingStates";
 import type { CombinedCommittedCapacitySummary } from "@/lib/committed-capacity";
 import { PREFERRED_CONSULTATION_WINDOWS } from "@/lib/constants";
 import type { EmailDeliveryStatus } from "@/lib/email-service";
@@ -321,9 +322,12 @@ function ConsultationRequestForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
+          aria-busy={isLoading}
+          aria-label={isLoading ? "Submitting consultation request" : undefined}
+          className="relative cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
         >
-          {isLoading ? "Submitting request..." : "Request Consultation"}
+          <span className={isLoading ? "opacity-0" : ""}>Request Consultation</span>
+          {isLoading && <InlineSpinner className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
         </button>
       </div>
     </form>
@@ -513,9 +517,12 @@ function PriceAlertSignupForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
+          aria-busy={isLoading}
+          aria-label={isLoading ? "Submitting price-drop alert" : undefined}
+          className="relative cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
         >
-          {isLoading ? "Registering alert..." : "Notify Me When Prices Drop"}
+          <span className={isLoading ? "opacity-0" : ""}>Notify Me When Prices Drop</span>
+          {isLoading && <InlineSpinner className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
         </button>
       </div>
     </form>

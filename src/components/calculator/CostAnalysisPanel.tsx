@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { ArrowRightIcon, AlertTriangleIcon, CheckIcon } from "@/components/ui/Icons";
+import { InlineSpinner } from "@/components/ui/LoadingStates";
 import {
   formatUsd,
   validateAndCalculateWorkload,
@@ -17,6 +18,7 @@ interface CostAnalysisPanelProps {
   hasValidationError: boolean;
   onCalculateClick: () => void;
   onPreloadResults?: () => void;
+  isCalculating?: boolean;
 }
 
 /**
@@ -29,6 +31,7 @@ export const CostAnalysisPanel = memo(function CostAnalysisPanel({
   hasValidationError,
   onCalculateClick,
   onPreloadResults,
+  isCalculating = false,
 }: CostAnalysisPanelProps) {
   const evaluated =
     evaluatedWorkloads ??
@@ -148,14 +151,16 @@ export const CostAnalysisPanel = memo(function CostAnalysisPanel({
 
         <button
           type="button"
-          disabled={isCalculateDisabled}
+          disabled={isCalculateDisabled || isCalculating}
+          aria-busy={isCalculating}
+          aria-label={isCalculating ? "Calculating cost" : undefined}
           onClick={onCalculateClick}
           onMouseEnter={onPreloadResults}
           onFocus={onPreloadResults}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+          className="relative inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
         >
-          <span>Calculate Cost</span>
-          <ArrowRightIcon className="h-4 w-4" />
+          <span className={isCalculating ? "opacity-0" : ""}>Calculate Cost</span>
+          {isCalculating ? <InlineSpinner className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" /> : <ArrowRightIcon className="h-4 w-4" />}
         </button>
       </div>
     </aside>

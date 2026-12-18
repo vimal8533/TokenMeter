@@ -8,6 +8,7 @@ import {
   type SavingsPeriod,
 } from "@/lib/savings-chart";
 import { useNearViewport } from "@/components/calculator/use-near-viewport";
+import { ChartSkeleton } from "@/components/ui/LoadingStates";
 
 interface SavingsBreakdownChartProps {
   savings: SavingsBreakdownInput;
@@ -21,9 +22,7 @@ const SavingsBreakdownRecharts = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full items-center justify-center rounded-md bg-white text-xs text-[#64748B]">
-        Loading savings breakdown chart...
-      </div>
+      <ChartSkeleton />
     ),
   },
 );

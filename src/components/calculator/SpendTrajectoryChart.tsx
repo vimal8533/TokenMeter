@@ -8,6 +8,7 @@ import {
 } from "@/lib/spend-trajectory";
 import { formatUsd } from "@/lib/calculator";
 import { useNearViewport } from "@/components/calculator/use-near-viewport";
+import { ChartSkeleton } from "@/components/ui/LoadingStates";
 
 interface SpendTrajectoryChartProps {
   currentMonthlyCost: number;
@@ -22,9 +23,7 @@ const SpendTrajectoryRecharts = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full items-center justify-center rounded-md bg-white text-xs text-[#64748B]">
-        Loading spend trajectory chart...
-      </div>
+      <ChartSkeleton />
     ),
   },
 );
