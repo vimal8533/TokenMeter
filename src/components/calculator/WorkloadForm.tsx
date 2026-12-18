@@ -37,18 +37,18 @@ interface WorkloadFormProps {
 }
 
 const selectClassName =
-  "mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10 focus:outline-none";
+  "mt-1.5 block min-h-11 w-full rounded-xl border border-[#DCE5EE] bg-white px-3 py-2 text-sm text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors focus:border-[#087A58] focus:ring-2 focus:ring-emerald-700/10 focus:outline-none";
 
 const errorSelectClassName =
-  "mt-1.5 block w-full rounded-lg border border-[#DC2626] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#DC2626] focus:ring-2 focus:ring-red-600/15 focus:outline-none";
+  "mt-1.5 block min-h-11 w-full rounded-xl border border-[#DC2626] bg-white px-3 py-2 text-sm text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:border-[#DC2626] focus:ring-2 focus:ring-red-600/15 focus:outline-none";
 
 const warningSelectClassName =
-  "mt-1.5 block w-full rounded-lg border border-amber-400 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 focus:outline-none";
+  "mt-1.5 block min-h-11 w-full rounded-xl border border-amber-400 bg-white px-3 py-2 text-sm text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 focus:outline-none";
 
 const inputBaseClassName =
-  "block w-full rounded-lg border bg-white py-2 pl-3 text-sm text-[#0F172A] tabular-nums placeholder:text-slate-400 focus:outline-none";
+  "block min-h-11 w-full rounded-xl border bg-white py-2 pl-3 text-sm text-[#0F172A] tabular-nums shadow-[0_1px_2px_rgba(15,23,42,0.03)] placeholder:text-slate-400 focus:outline-none";
 
-const normalInputClassName = `${inputBaseClassName} border-[#E2E8F0] focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10`;
+const normalInputClassName = `${inputBaseClassName} border-[#DCE5EE] focus:border-[#087A58] focus:ring-2 focus:ring-emerald-700/10`;
 const errorInputClassName = `${inputBaseClassName} border-[#DC2626] focus:border-[#DC2626] focus:ring-2 focus:ring-red-600/15`;
 
 function formatRate(rate: number): string {
@@ -146,10 +146,10 @@ export const WorkloadForm = memo(function WorkloadForm({
   return (
     <section
       aria-labelledby={`workload-heading-${workload.id}`}
-      className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+      className="overflow-hidden rounded-2xl border border-[#DCE5EE] bg-white shadow-[0_5px_20px_rgba(15,35,58,0.045)] transition-shadow hover:shadow-[0_8px_28px_rgba(15,35,58,0.07)]"
     >
       {/* Card Header with Editable Workload Name + Live Monthly Cost + Remove */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5EBF1] bg-[#FAFBFD] px-5 py-4 sm:px-6">
         <div className="min-w-0 flex-1">
           <label htmlFor={`workload-name-${workload.id}`} className="sr-only">
             Workload {index + 1} name

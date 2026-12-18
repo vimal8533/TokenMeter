@@ -6,6 +6,8 @@ import {
   buildSpendTrajectoryData,
   type TrajectoryMode,
 } from "@/lib/spend-trajectory";
+import { formatUsd } from "@/lib/calculator";
+import { useNearViewport } from "@/components/calculator/use-near-viewport";
 
 interface SpendTrajectoryChartProps {
   currentMonthlyCost: number;
@@ -35,6 +37,7 @@ export function SpendTrajectoryChart({
   optimizedMonthlyCost,
 }: SpendTrajectoryChartProps) {
   const [mode, setMode] = useState<TrajectoryMode>("cumulative");
+  const { ref: plotRef, isNearViewport } = useNearViewport<HTMLDivElement>();
   const summary = buildSpendTrajectoryData(
     currentMonthlyCost,
     optimizedMonthlyCost,
@@ -46,7 +49,7 @@ export function SpendTrajectoryChart({
   return (
     <div
       aria-labelledby="spend-trajectory-heading"
-      className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6"
+      className="rounded-2xl border border-[#DCE5EE] bg-white p-5 shadow-[0_6px_22px_rgba(15,35,58,0.045)] sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -95,12 +98,18 @@ export function SpendTrajectoryChart({
       </div>
 
       <div
-        role="img"
-        aria-label={ariaLabel}
-        className="mt-4 min-w-0 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/50 p-3 sm:p-4"
+        className="mt-4 min-w-0 w-full rounded-xl border border-[#E4EAF1] bg-[#F7F9FC] p-3 sm:p-4"
       >
-        <div className="h-[240px] w-full min-w-0">
-          <SpendTrajectoryRecharts summary={summary} mode={mode} />
+        <div
+          ref={plotRef}
+          role="img"
+          aria-label={ariaLabel}
+          aria-busy={!isNearViewport}
+          className="h-[240px] w-full min-w-0"
+        >
+          {isNearViewport ? (
+            <SpendTrajectoryRecharts summary={summary} mode={mode} />
+          ) : null}
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3 text-xs">
@@ -131,6 +140,11 @@ export function SpendTrajectoryChart({
       <p className="mt-2.5 text-[11px] leading-4 text-[#64748B]">
         Projection assumes unchanged request counts and provider list rates over
         12 months; real spend varies with traffic seasonality and rate updates.
+      </p>
+      <p className="sr-only">
+        {mode === "cumulative" ? "Cumulative" : "Monthly"} projection data alternative: {summary.points.map((point) =>
+          `Month ${point.monthIndex}: baseline ${formatUsd(point.baselineSpend)}, optimized ${formatUsd(point.optimizedSpend)}, savings ${formatUsd(point.projectedSavings)}.`
+        ).join(" ")}
       </p>
     </div>
   );

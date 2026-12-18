@@ -86,7 +86,7 @@ export function PublicReportView({
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
       {/* Screen 5 Header */}
-      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white">
+      <header className="sticky top-0 z-40 border-b border-[#DCE5EE] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.035)]">
         <div className="mx-auto flex min-h-16 max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <BrandLogo href="/" size="sm" />
@@ -103,10 +103,14 @@ export function PublicReportView({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <ShareReportButton sharePath={sharePath} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <ShareReportButton
+              sharePath={sharePath}
+              reportId={isSampleDemo ? undefined : report.shareId}
+            />
             <Link
               href="/calculator"
+              prefetch={false}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-colors hover:bg-[#1E293B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] sm:text-sm"
             >
               <span>New Analysis</span>
@@ -129,6 +133,7 @@ export function PublicReportView({
             </p>
             <Link
               href="/calculator"
+              prefetch={false}
               className="shrink-0 font-semibold text-[#0F172A] underline underline-offset-2"
             >
               Configure your workloads &rarr;
@@ -137,7 +142,7 @@ export function PublicReportView({
         )}
 
         {/* Title & Privacy Banner */}
-        <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6">
+        <section className="rounded-2xl border border-[#DCE5EE] bg-white p-5 shadow-[0_10px_32px_rgba(15,35,58,0.05)] sm:p-7">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-xs font-semibold tracking-wider text-[#047857] uppercase">
@@ -145,7 +150,7 @@ export function PublicReportView({
                   ? "Illustrative Optimization Report"
                   : "Verified Public Savings Report"}
               </p>
-              <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
+              <h1 className="mt-1 text-xl font-semibold tracking-[-0.035em] text-[#102238] sm:text-3xl">
                 LLM Cost Optimization Summary
               </h1>
               <p className="mt-1 text-xs leading-5 text-[#64748B]">
@@ -206,7 +211,7 @@ export function PublicReportView({
               </dd>
             </div>
 
-            <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
+            <div className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-3.5">
               <dt className="text-[11px] font-medium text-[#047857]">
                 Net Monthly Savings
               </dt>
@@ -215,7 +220,7 @@ export function PublicReportView({
               </dd>
             </div>
 
-            <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-3.5">
+            <div className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-3.5">
               <dt className="text-[11px] font-medium text-[#047857]">
                 Projected Annual Savings
               </dt>
@@ -253,7 +258,7 @@ export function PublicReportView({
         {/* Recommended Model Mapping Table */}
         <section
           aria-labelledby="public-model-mapping-heading"
-          className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+          className="overflow-hidden rounded-2xl border border-[#DCE5EE] bg-white shadow-[0_8px_28px_rgba(15,35,58,0.05)]"
         >
           <div className="border-b border-[#E2E8F0] px-5 py-4 sm:px-6">
             <h2

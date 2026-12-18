@@ -31,11 +31,11 @@ export function ProvidersSection() {
           {SUPPORTED_PROVIDERS.map((provider) => (
             <li
               key={provider.id}
-              className="flex items-start gap-4 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+              className="flex items-start gap-4 rounded-2xl border border-[#DCE5EE] bg-white p-5 shadow-[0_4px_16px_rgba(15,35,58,0.035)] transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_26px_rgba(15,35,58,0.07)]"
             >
               <span
                 aria-hidden="true"
-                className="font-mono-code flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A]"
+                className="font-mono-code flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DCE5EE] bg-[#F5F8FC] text-xs font-semibold text-[#102238]"
               >
                 {provider.shortCode}
               </span>
