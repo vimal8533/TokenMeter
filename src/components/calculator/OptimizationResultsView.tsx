@@ -291,7 +291,44 @@ export function OptimizationResultsView({
           </p>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="space-y-3 p-4 sm:p-5 lg:hidden">
+          {results.workloads.map((w, idx) => {
+            const rec = recommendations.workloads[idx];
+            const routing = routingOptimization.workloads[idx];
+            const committed = committedOptimization.workloads[idx];
+            const currentCost = w.costs?.monthlyCost ?? null;
+            const finalCost = committed?.estimatedCostAfterCommitment ?? null;
+            const savings = currentCost !== null && finalCost !== null
+              ? Math.max(0, currentCost - finalCost)
+              : 0;
+            let recommendedLabel = `${w.provider} ${w.modelDisplayName}`;
+            if (routing?.selectedStrategy === "dynamic-routing" && routing.simpleModel) {
+              recommendedLabel = `${routing.simplePercentage}% ${routing.simpleModel.modelDisplayName} / ${routing.complexPercentage}% ${w.modelDisplayName}`;
+            } else if (rec?.recommendedAlternative) {
+              recommendedLabel = `${rec.recommendedAlternative.provider} ${rec.recommendedAlternative.modelDisplayName}`;
+            }
+            const reason = routing?.selectedStrategy === "dynamic-routing"
+              ? routing.selectionReason
+              : rec?.recommendedAlternative?.reason ?? rec?.noAlternativeReason ?? "Retained current model";
+
+            return (
+              <article key={w.id} className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                <h3 className="break-words text-sm font-semibold text-[#0F172A]">{w.name}</h3>
+                <p className="mt-1 break-words text-xs leading-5 text-[#64748B]">{w.taskType} / {w.qualityRequirement}</p>
+                <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-[#E2E8F0] py-3 text-xs">
+                  <div className="min-w-0"><dt className="text-[#64748B]">Current model</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A]">{w.provider} {w.modelDisplayName}</dd></div>
+                  <div className="min-w-0"><dt className="text-[#64748B]">Recommended</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A]">{recommendedLabel}</dd></div>
+                  <div><dt className="text-[#64748B]">Current / month</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A] tabular-nums">{currentCost !== null ? formatUsd(currentCost) : "-"}</dd></div>
+                  <div><dt className="text-[#64748B]">Optimized / month</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A] tabular-nums">{finalCost !== null ? formatUsd(finalCost) : "-"}</dd></div>
+                  <div className="col-span-2"><dt className="text-[#64748B]">Estimated savings / month</dt><dd className="mt-0.5 font-semibold text-[#047857] tabular-nums">{formatUsd(savings)}</dd></div>
+                </dl>
+                <p className="mt-3 break-words text-xs leading-5 text-[#64748B]">{reason}</p>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
               <tr>
@@ -402,12 +439,12 @@ export function OptimizationResultsView({
               `Workload ${item.workloadIndex + 1}`;
             return (
               <div key={item.workloadId} className="p-5 sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-sm font-semibold text-[#0F172A]">
+                <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="break-words text-sm font-semibold text-[#0F172A]">
                       {workloadName}
                     </h3>
-                    <p className="mt-0.5 text-xs text-[#64748B]">
+                    <p className="mt-0.5 break-words text-xs leading-5 text-[#64748B]">
                       Baseline: {item.currentProvider} {item.currentModelDisplayName}
                       <span className="font-mono-code"> ({item.currentModelId})</span>
                       {" "}&middot;{" "}
@@ -417,7 +454,7 @@ export function OptimizationResultsView({
                   </div>
 
                   {item.hasCheaperAlternative && item.recommendedAlternative && (
-                    <span className="rounded-md border border-emerald-200 bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold text-[#047857] tabular-nums">
+                    <span className="max-w-full break-words rounded-md border border-emerald-200 bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold leading-5 text-[#047857] tabular-nums sm:text-right">
                       Model switch saves {formatUsd(item.monthlySavings)} / mo
                     </span>
                   )}
@@ -435,23 +472,23 @@ export function OptimizationResultsView({
                         }
                       >
                         <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
+                          <div className="flex min-w-0 items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1">
                               <p className="text-[11px] font-medium text-[#64748B]">
                                 {option.provider}
                               </p>
-                              <h4 className="mt-0.5 break-words text-base font-semibold leading-5 text-[#0F172A]">
+                              <h4 className="mt-0.5 break-words text-sm font-semibold leading-5 text-[#0F172A] sm:text-base">
                                 {option.modelDisplayName}
                               </h4>
-                              <p className="font-mono-code mt-1 break-all text-[11px] text-[#64748B]">
+                              <p className="font-mono-code mt-1 break-all text-[10px] leading-4 text-[#64748B] sm:text-[11px]">
                                 {option.modelId}
                               </p>
                             </div>
                             <span
                               className={
                                 option.isRecommended
-                                  ? "shrink-0 rounded-full bg-[#047857] px-2.5 py-1 text-[11px] font-semibold text-white"
-                                  : "shrink-0 rounded-md border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-medium text-[#64748B]"
+                                  ? "max-w-[7rem] shrink-0 rounded-full bg-[#047857] px-2 py-1 text-center text-[10px] font-semibold leading-4 text-white sm:text-[11px]"
+                                  : "shrink-0 rounded-md border border-[#E2E8F0] bg-white px-2 py-0.5 text-[10px] font-medium text-[#64748B] sm:text-[11px]"
                               }
                             >
                               {option.isRecommended

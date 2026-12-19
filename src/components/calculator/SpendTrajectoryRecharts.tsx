@@ -92,6 +92,7 @@ export function SpendTrajectoryRecharts({
         />
         <XAxis
           dataKey="label"
+          interval={1}
           axisLine={{ stroke: "#CBD5E1" }}
           tickLine={false}
           tick={{ fontSize: 11, fill: "#64748B" }}

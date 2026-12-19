@@ -310,12 +310,12 @@ function ConsultationRequestForm({
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+      <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
         <button
           type="button"
           disabled={isLoading}
           onClick={onCancel}
-          className="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#0F172A] hover:bg-slate-50"
+          className="w-full cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-center text-xs font-medium text-[#0F172A] hover:bg-slate-50 sm:w-auto"
         >
           Cancel
         </button>
@@ -324,7 +324,7 @@ function ConsultationRequestForm({
           disabled={isLoading}
           aria-busy={isLoading}
           aria-label={isLoading ? "Submitting consultation request" : undefined}
-          className="relative cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
+          className="relative w-full cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 sm:w-auto"
         >
           <span className={isLoading ? "opacity-0" : ""}>Request Consultation</span>
           {isLoading && <InlineSpinner className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
@@ -505,12 +505,12 @@ function PriceAlertSignupForm({
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+      <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
         <button
           type="button"
           disabled={isLoading}
           onClick={onCancel}
-          className="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#0F172A] hover:bg-slate-50"
+          className="w-full cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-center text-xs font-medium text-[#0F172A] hover:bg-slate-50 sm:w-auto"
         >
           Cancel
         </button>
@@ -519,7 +519,7 @@ function PriceAlertSignupForm({
           disabled={isLoading}
           aria-busy={isLoading}
           aria-label={isLoading ? "Submitting price-drop alert" : undefined}
-          className="relative cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
+          className="relative w-full cursor-pointer rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60 sm:w-auto"
         >
           <span className={isLoading ? "opacity-0" : ""}>Notify Me When Prices Drop</span>
           {isLoading && <InlineSpinner className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
@@ -583,24 +583,24 @@ function SavingsCtaCardContent({
         </div>
 
         {descriptor.variant === "book-call" && (
-          <dl className="grid grid-cols-2 gap-3 rounded-xl border border-emerald-200/80 bg-white/80 px-4 py-3 sm:mx-auto sm:min-w-72">
+          <dl className="grid min-w-0 grid-cols-2 gap-3 rounded-xl border border-emerald-200/80 bg-white/80 px-4 py-3 sm:mx-auto sm:min-w-72">
             <div>
               <dt className="text-[11px] font-medium text-[#475569]">Estimated monthly</dt>
-              <dd className="mt-0.5 text-lg font-semibold text-[#047857] tabular-nums">{descriptor.formattedMonthlySavings}</dd>
+              <dd className="mt-0.5 break-words text-base font-semibold text-[#047857] tabular-nums sm:text-lg">{descriptor.formattedMonthlySavings}</dd>
             </div>
             <div>
               <dt className="text-[11px] font-medium text-[#475569]">Annual projection</dt>
-              <dd className="mt-0.5 text-lg font-semibold text-[#047857] tabular-nums">{descriptor.formattedAnnualSavings}</dd>
+              <dd className="mt-0.5 break-words text-base font-semibold text-[#047857] tabular-nums sm:text-lg">{descriptor.formattedAnnualSavings}</dd>
             </div>
           </dl>
         )}
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+        <div className="flex w-full shrink-0 flex-col-reverse items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
           {descriptor.variant !== "save-report" && (
             <button
               type="button"
               onClick={onNavigateSave}
-              className="cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-[#0F172A]"
+              className="w-full cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-center text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-[#0F172A] sm:w-auto"
             >
               Save Report
             </button>

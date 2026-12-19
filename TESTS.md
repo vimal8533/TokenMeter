@@ -35,3 +35,9 @@ All automated tests run via Node's native test runner (`node --import ./tests/re
 ## Scope Covered & Test Count
 
 *(All 72 tests span 16 test suites in `tests/`.)*
+
+## Latest Recorded Results
+
+Final local verification on 2026-12-19: `npm run lint` passed; `npm run typecheck` passed; `npm test` passed all 72 tests with 0 failures; `npm run build` passed as a production Next.js build after network access was enabled for the existing Google Fonts fetch; and `git diff --check` was run after the final edits. The test run emitted Node module-type warnings for test files and expected mocked integration error logs; no tests failed.
+
+These tests exercise deterministic logic and controlled API/database dependencies. They do not prove that the current production Supabase permissions, live Gemini/Resend credentials, external email delivery, or 10,000-report/day capacity work. GitHub Actions has not been verified by a linked workflow run in the repository.

@@ -9,7 +9,7 @@ export function SiteFooter() {
     <footer className="cv-auto border-t border-[#E2E8F0] bg-white">
       <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-          <div className="max-w-md">
+          <div className="max-w-md text-center sm:text-left">
             <BrandLogo href="/" size="sm" />
             <p className="mt-2.5 text-sm leading-6 text-[#64748B]">
               Deterministic LLM cost analysis across six leading providers. No
@@ -19,7 +19,7 @@ export function SiteFooter() {
 
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm sm:justify-start"
           >
             <Link
               href="/calculator"
@@ -52,12 +52,12 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-8 flex flex-col justify-between gap-2 border-t border-[#E2E8F0] pt-6 text-xs leading-5 text-[#64748B] sm:flex-row">
-          <p>
+        <div className="mt-8 flex flex-col justify-between gap-2 border-t border-[#E2E8F0] pt-6 text-center text-xs leading-5 text-[#64748B] sm:flex-row sm:text-left">
+          <p className="min-w-0">
             Public shared reports expose only workload parameters and calculated
             savings—email, company, and role metadata stay private.
           </p>
-          <p className="shrink-0">
+          <p className="shrink-0 sm:text-right">
             Pricing sourced from official provider rate tables.
           </p>
         </div>

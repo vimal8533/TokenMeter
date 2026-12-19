@@ -273,7 +273,35 @@ export function PublicReportView({
             </p>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="space-y-3 p-4 sm:p-5 lg:hidden">
+            {workloads.map((w) => {
+              const workloadTitle = w.name && w.name.trim() !== ""
+                ? w.name
+                : `Workload ${w.index + 1}`;
+              const savings = w.baselineMonthlyCost !== null && w.finalOptimizedMonthlyCost !== null
+                ? Math.max(0, w.baselineMonthlyCost - w.finalOptimizedMonthlyCost)
+                : 0;
+              const recommendedLabel = w.recommendedModelDisplayName
+                ? `${w.recommendedProvider ? `${w.recommendedProvider} ` : ""}${w.recommendedModelDisplayName}`
+                : `${w.provider} ${w.modelDisplayName} (Retained)`;
+
+              return (
+                <article key={w.index} className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                  <h3 className="break-words text-sm font-semibold text-[#0F172A]">{workloadTitle}</h3>
+                  <p className="mt-1 break-words text-xs leading-5 text-[#64748B]">{w.taskType} / {w.monthlyRequests.toLocaleString()} requests / month</p>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-[#E2E8F0] py-3 text-xs">
+                    <div className="min-w-0"><dt className="text-[#64748B]">Baseline model</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A]">{w.provider} {w.modelDisplayName}</dd></div>
+                    <div className="min-w-0"><dt className="text-[#64748B]">Recommended model</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A]">{recommendedLabel}</dd></div>
+                    <div><dt className="text-[#64748B]">Quality tier</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A]">{w.recommendedQualityTier ?? w.qualityRequirement}</dd></div>
+                    <div><dt className="text-[#64748B]">Monthly savings</dt><dd className="mt-0.5 font-semibold text-[#047857] tabular-nums">{formatUsd(savings)}</dd></div>
+                  </dl>
+                  <p className="mt-3 break-words text-xs leading-5 text-[#64748B]">{w.recommendationExplanation ?? `Evaluated for ${w.taskType} (${w.qualityRequirement}).`}</p>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
                 <tr>

@@ -23,12 +23,12 @@ interface SavingsBreakdownRechartsProps {
   period: SavingsPeriod;
 }
 
-const SHORT_LINES_BY_LABEL: Record<string, [string, string]> = {
-  "Model Switching": ["Model", "Switching"],
-  "Prompt Caching": ["Prompt", "Caching"],
-  "Batch Processing": ["Batch", "Processing"],
-  "Dynamic Routing": ["Dynamic", "Routing"],
-  "Committed Capacity": ["Committed", "Capacity"],
+const SHORT_LABEL_BY_NAME: Record<string, string> = {
+  "Model Switching": "Model",
+  "Prompt Caching": "Cache",
+  "Batch Processing": "Batch",
+  "Dynamic Routing": "Route",
+  "Committed Capacity": "Commit",
 };
 
 function WrappedXAxisTick(props: XAxisTickContentProps) {
@@ -36,7 +36,7 @@ function WrappedXAxisTick(props: XAxisTickContentProps) {
   const numX = typeof x === "number" ? x : Number(x) || 0;
   const numY = typeof y === "number" ? y : Number(y) || 0;
   const label = String(payload?.value ?? "");
-  const lines = SHORT_LINES_BY_LABEL[label] ?? [label, ""];
+  const shortLabel = SHORT_LABEL_BY_NAME[label] ?? label;
 
   return (
     <g transform={`translate(${numX},${numY})`}>
@@ -46,17 +46,10 @@ function WrappedXAxisTick(props: XAxisTickContentProps) {
         dy={12}
         textAnchor="middle"
         fill="#475569"
-        fontSize={11}
+        fontSize={9}
         fontWeight={500}
       >
-        <tspan x={0} dy={12}>
-          {lines[0]}
-        </tspan>
-        {lines[1] ? (
-          <tspan x={0} dy={13}>
-            {lines[1]}
-          </tspan>
-        ) : null}
+        <tspan x={0} dy={12}>{shortLabel}</tspan>
       </text>
     </g>
   );
@@ -122,7 +115,7 @@ export function SavingsBreakdownRecharts({
         />
         <XAxis
           dataKey="label"
-          interval={0}
+          interval="preserveStartEnd"
           axisLine={{ stroke: "#cbd5e1" }}
           tickLine={false}
           tick={WrappedXAxisTick}

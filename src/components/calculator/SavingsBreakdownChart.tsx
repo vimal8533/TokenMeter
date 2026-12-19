@@ -129,7 +129,7 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
                 style={{ backgroundColor: bar.fill }}
               />
               <div className="min-w-0">
-                <dt className="truncate text-[11px] text-slate-500">
+                <dt className="break-words text-[11px] leading-4 text-slate-500">
                   {bar.label}
                 </dt>
                 <dd className="font-semibold text-slate-900 tabular-nums">

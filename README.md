@@ -1,92 +1,95 @@
-# TokenMeter
+# TokenMeter — LLM Cost Optimizer
 
-An LLM Cost Optimizer web application built with Next.js (App Router), React, TypeScript, Tailwind CSS, Recharts, Zod, and server-side Google Gemini extraction.
+TokenMeter is a workload-based cost estimator for technical teams choosing and operating large language models. It is aimed at CTOs, engineering leads, and technical founders who need to compare model spend, inspect optimization assumptions, and share a cost estimate before changing production traffic.
 
-## Completed Features
+**Live deployment:** [https://token-meter-phi.vercel.app/](https://token-meter-phi.vercel.app/) — verified reachable with HTTP 200 in the final readiness pass.
 
-- **Multi-Workload Cost Calculator:** Configure one or more independent AI workloads with 9 validated fields (`AI Provider`, `AI Model`, `Monthly API requests`, `Input tokens per request`, `Output tokens per request`, `Task Type`, `Quality Requirement`, `Repeated Prefix Percentage`, and `Batch Eligible Percentage`) plus automatic `localStorage` persistence (`src/lib/storage.ts`).
-- **6-Provider Model Catalog (`2026-12-18`):** 16 priced models plus one explicitly unavailable DeepSeek alias across OpenAI, Anthropic, Google Gemini, Mistral AI, DeepSeek, and Together AI (`src/data/pricing.ts`, `PRICING_SOURCES.md`).
-- **Plain-English AI Workload Extraction (`/api/extract-workload`):** Uses `@google/genai` server-side with `GEMINI_API_KEY`, bounded request/output sizes, Zod schema validation, database-backed IP throttling and atomic `$5.00/day` spend reservations (`src/lib/extraction-guard.ts`), `AI inferred` badges, and strict unavailable-model warnings without silent replacement.
-- **Task-Specific Model Quality Tiers (`MODEL_TIERS.md`):** Deterministic `Frontier` / `Good` / `Basic` classifications across all 6 task types, decoupled from provider pricing tiers (`src/lib/model-tiers.ts`).
-- **5-Strategy Non-Double-Counted Optimization Pipeline:**
-  1. **Model Switching (`src/lib/recommendations.ts`):** Up to 3 cheaper verified alternatives meeting task quality and capability requirements.
-  2. **Prompt Caching (`src/lib/prompt-caching.ts`):** Applies verified cached read rates, minimum prefix floors (`64`–`4,096` tokens), write multipliers (`1.25x` / `1.0x`), and a disclosed `80%` cache-hit assumption on repeated prefixes.
-  3. **Batch Processing (`src/lib/batch-processing.ts`):** Applies verified batch discounts while stacking only where officially supported (Anthropic) and keeping output costs/traffic splits isolated elsewhere.
-  4. **Dynamic Routing (`src/lib/dynamic-routing.ts`):** Configurable split (default `70%` simple / `30%` complex assumption) comparing split routing (with recalculated caching and batch) against Full Model Switching and rejecting routing when Full Switching is cheaper.
-  5. **Committed Capacity (`src/lib/committed-capacity.ts`):** Opt-in, disabled-by-default illustrative flat `20%` list-price discount evaluated on a non-stacking basis against caching and batch savings.
-- **SaaS Multi-Screen Workflow:** Connected conversion landing page (`/`) with illustrative demo preview, dedicated workspace (`/calculator`) stepping cleanly between workload configuration, interactive Optimization Results dashboard (with 12-month Spend Trajectory Chart, Strategy Contribution Chart, per-workload table, and expandable 5-strategy accordions), Save & Share (`/calculator`), `/sample-report`, and anonymized `/report/[shareId]` pages.
-- **Savings Visualization & Conversion Backends:** Responsive Recharts **12-Month Spend Trajectory Chart** (`src/components/calculator/SpendTrajectoryChart.tsx`), **Savings Breakdown Chart** (`src/components/calculator/SavingsBreakdownChart.tsx`), standardized USD formatting (`formatUsd`), and threshold-driven next-step collection backed by `POST /api/consultations` (Meterline consultation request persistence with duplicate prevention) and `POST /api/price-alerts` (price-drop alert signup persistence with duplicate prevention) in Supabase (`supabase/migrations/20261218_create_conversion_tables.sql`). Automatic meeting booking and scheduled background price monitoring are not yet implemented.
-- **Saved Reports & Public Sharing:** Server-side Supabase persistence via `POST /api/reports` (`public.leads` and `public.reports` inserted atomically via RPC with server-side cost recalculation and IP rate limiting), privacy-allowlisted public report pages at `/report/[shareId]` (`src/app/report/[shareId]/page.tsx`), `Copy Report Link`, `Share`, and `View Report` actions, clean 404 handling, and dynamic Open Graph / Twitter cards.
-- **Transactional Report Emails:** Post-save Resend HTML report emails (`src/lib/email-service.ts`, `src/lib/email-template.ts`) featuring server-calculated savings and a direct `View Full Report` link, with SHA-256 duplicate-submission protection and fail-safe preservation of the saved report if email delivery fails.
+**Repository:** [https://github.com/vimal8533/TokenMeter](https://github.com/vimal8533/TokenMeter) — verified reachable with HTTP 200 in the final readiness pass.
 
-## Pending Automation & Operational Notes
+## What it does
 
-- **Conversion Collection vs Automation:** `POST /api/consultations` and `POST /api/price-alerts` persist validated consultation requests and price-alert signups in Supabase with optional Resend acknowledgment emails; automatic calendar booking and scheduled background price-change monitoring/alerting are not implemented yet.
-- **Optional External Scheduling Link:** Set `METERLINE_CALENDAR_URL` in `.env.local` if you want consultation confirmations to include an external booking calendar link.
+- Configure and persist multiple workloads in the browser, or use server-side Gemini to extract fields from a description. Manual entry remains available when AI is not configured or fails.
+- Estimate monthly and annual cost from the maintained six-provider catalog. Pricing is not fetched live; see [PRICING_SOURCES.md](PRICING_SOURCES.md) for provider references and verification notes.
+- Compare five deterministic strategies: model switching, prompt caching, batch processing, dynamic routing, and optional committed capacity. Quality tiers are estimates, not prompt-evaluation guarantees.
+- Save server-recalculated reports, email a report link, and share an anonymized public report with dynamic social preview images.
+- Submit a Meterline consultation request or register interest in price drops. Consultation requests do not book a meeting. Price-alert signups are stored, but automatic price monitoring and notification delivery are not implemented.
 
-## Tech Stack
+## Technology
 
-- **Framework:** Next.js `16.5.1` (App Router)
-- **UI & Charts:** React `19.3.1`, Tailwind CSS `4.3.3`, Recharts `3.11.3`
-- **Language & Validation:** TypeScript `^5`, Zod `^4.6.7`
-- **AI Extraction:** `@google/genai` (server-side only)
-- **Database & Email:** `@supabase/supabase-js` `^2.120.1` (server-only), `resend` `^6.48.0` (server-only)
-- **Linting & Testing:** ESLint (`eslint-config-next`), `node --test`
+Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, Recharts, Zod, Google Gemini (`@google/genai`), Supabase PostgreSQL, and Resend. See [ARCHITECTURE.md](ARCHITECTURE.md) for system design and operational limitations.
 
-## Project Structure
+## Local setup
 
-```text
-.
-├── public/               # Static assets
-├── src/
-│   ├── app/              # App Router pages, layouts, /report/[shareId], and /api/{extract-workload,reports}
-│   ├── components/       # UI, calculator, and public report components
-│   ├── data/             # Verified 6-provider model catalog and pricing data
-│   ├── lib/              # Deterministic 5-strategy engine, Supabase/Resend services, privacy allowlists, guardrails, storage
-│   └── types/            # Shared TypeScript interfaces and types
-├── supabase/
-│   └── migrations/       # Reproducible SQL migrations for leads, reports, and atomic RPC
-├── tests/                # Unit tests across 15 test suites (69 passing tests)
-├── .env.example          # Environment variable template (no real secrets)
-├── BUILD_LOG.md          # Chronological development log and decisions
-├── MODEL_TIERS.md        # Task-specific quality tier classifications & evidence
-├── PRICING_SOURCES.md    # Official provider pricing URLs, caching, batch & commitment rules
-├── PROMPTS.md            # Gemini extraction prompt, schema, and guardrails
-├── TESTS.md              # Automated test suite inventory and latest verified run
-└── package.json          # Project dependencies and scripts
+Requirements: Node.js 22 (the CI workflow uses Node 22) and npm.
+
+```bash
+npm ci
 ```
 
-## Getting Started
+Copy `.env.example` to `.env.local` (PowerShell: `Copy-Item .env.example .env.local`; macOS/Linux: `cp .env.example .env.local`) and fill only the variables needed for the integrations you enable. `.env.local` is ignored by Git. Keep all credentials server-side; never prefix secrets with `NEXT_PUBLIC_`.
 
-1. Install dependencies:
+| Variable | Requirement and purpose |
+| --- | --- |
+| `NEXT_PUBLIC_APP_URL` | Set to the canonical HTTPS app URL in production; used for metadata and absolute report email links. |
+| `SUPABASE_URL` | Required for report/conversion persistence and database-backed security guards. |
+| `SUPABASE_SECRET_KEY` | Required server-only Supabase secret key for privileged persistence and RPC calls. |
+| `GEMINI_API_KEY` | Required only to enable AI workload extraction. |
+| `GEMINI_MODEL` | Optional; defaults to `gemini-3.5-flash-lite` and must be in the server allowlist. |
+| `GEMINI_DAILY_SPEND_CAP_USD` | Optional lower cap; the implementation never permits more than $5 per UTC day. |
+| `RESEND_API_KEY` | Optional; enables transactional email after successful persistence. |
+| `RESEND_FROM_EMAIL` | Optional with Resend; use a sender on a verified domain for external recipients. |
+| `METERLINE_CALENDAR_URL` | Optional external scheduling link shown after a consultation request is saved. |
 
-   ```bash
-   npm install
-   ```
+`NEXT_PUBLIC_APP_NAME` is present in `.env.example` but is not currently read by application code. Missing Gemini or Resend configuration disables those integrations; missing Supabase configuration causes guarded persistence/AI actions to fail safely. Manual calculator entry remains available.
 
-2. Create `.env.local` from the template and configure your server-side credentials:
+Apply the four SQL files in `supabase/migrations/` in filename order to the intended Supabase project before enabling production persistence: the lead/report schema, conversion tables, security guards, and privilege correction. The last migration revokes direct access from `PUBLIC`, `anon`, and `authenticated`; do not expose the Supabase secret to browser code.
 
-   ```bash
-   cp .env.example .env.local
-   ```
+Run the app and checks:
 
-   - **Gemini extraction:** Set `GEMINI_API_KEY="your-key-here"` in `.env.local` (never commit `.env.local`). Optionally adjust `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`) or `GEMINI_DAILY_SPEND_CAP_USD` (hard-capped at `$5.00`/day).
-   - **Supabase persistence and security guards:** Set `SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`. Apply the migrations in `supabase/migrations/` in date order, including `20261219_create_security_guards.sql` and `20261220_revoke_untrusted_table_privileges.sql`, in your Supabase project SQL editor. AI extraction and report/conversion writes fail closed until the security functions are installed.
-   - **Resend report emails:** Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. Note: Resend's test/onboarding sender (`onboarding@resend.dev`) only delivers to the Resend account owner's verified email address; sending reports to arbitrary external recipients in production requires verifying a custom sending domain in Resend (SPF/DKIM) and setting `RESEND_FROM_EMAIL` to an address on that domain.
+```bash
+npm run dev
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run start
+```
 
-3. Start the development server:
+## Deployment (Vercel)
 
-   ```bash
-   npm run dev
-   ```
+1. Import the GitHub repository into Vercel and use the Next.js preset, Node.js 22, `npm ci` for installation, and `npm run build` for the production build.
+2. Apply and verify the Supabase migrations before directing traffic to a production deployment.
+3. Add the environment variables above in Vercel's project settings for the required environments. Set `NEXT_PUBLIC_APP_URL` to the canonical HTTPS origin and set Supabase/Gemini/Resend secrets as server environment variables only.
+4. Configure a verified Resend sending domain if report or confirmation emails must reach arbitrary recipients. Set `RESEND_FROM_EMAIL` to that domain. Test report save, public sharing, API failure behavior, and optional conversion flows on the deployed preview before promoting it.
 
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+This repository contains deployment instructions, not evidence of a completed Vercel deployment. CI configuration is in [.github/workflows/ci.yml](.github/workflows/ci.yml); GitHub Actions has not been represented here as passing unless a run is linked.
 
-## Available Scripts
+## Five technical trade-offs
 
-- `npm run dev` — Start the Next.js development server
-- `npm run build` — Build the production bundle
-- `npm run start` — Start the production server
-- `npm run lint` — Run ESLint checks
-- `npm run typecheck` — Run TypeScript type checking (`tsc --noEmit`)
-- `npm test` — Run all unit tests (`tests/*.test.ts`)
+1. **Maintained pricing catalog over live price discovery:** estimates remain deterministic and auditable, but require careful source updates and can lag provider changes.
+2. **Browser local storage over accounts:** workload drafts work without login or a database round trip, but do not sync across browsers/devices and can be cleared by the user.
+3. **Server recalculation over trusting browser totals:** persisted reports reflect validated server calculations, at the cost of duplicated calculation work and an API round trip.
+4. **PostgreSQL-backed atomic guards over process memory:** concurrent app instances share rate, spending, and deduplication state; protected operations depend on Supabase and fail closed when it is unavailable. Conservative Gemini reservations may temporarily underuse the daily cap when usage reconciliation is missing.
+5. **Inline Resend dispatch over a background queue:** fewer moving parts and immediate status feedback, but provider latency can extend a request, and API acceptance is not proof of inbox delivery.
+
+## Screenshots and demo
+
+- Screenshot 1 — homepage: **Pending capture**.
+- Screenshot 2 — calculator/results: **Pending capture**.
+- Screenshot 3 — public report: **Pending capture**.
+- Demo video: **Pending recording and verified link**.
+- Genuine customer interviews: **Pending; no interview evidence is claimed**.
+
+No application screenshot files or demo-video URL were available in the repository during this readiness pass. Do not treat illustrative sample-report figures as customer results.
+
+## Project documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — system diagram, flows, controls, scaling plan, limitations.
+- [BUILD_LOG.md](BUILD_LOG.md) — dated development milestones and verified checks.
+- [TESTS.md](TESTS.md) — test inventory and latest recorded results.
+- [PROMPTS.md](PROMPTS.md) — extraction prompt, schema, and guardrails.
+- [PRICING_SOURCES.md](PRICING_SOURCES.md) — pricing evidence and unresolved entries.
+- [MODEL_TIERS.md](MODEL_TIERS.md) — task-specific quality-tier evidence.
+- [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md), [METRICS.md](METRICS.md) — explicitly hypothetical go-to-market, economics, and proposed measurement.
+- [RETRO.md](RETRO.md) — evidence-based retrospective draft with personal-input markers.
+- [LANDING_COPY.md](LANDING_COPY.md) — landing-page copy.
