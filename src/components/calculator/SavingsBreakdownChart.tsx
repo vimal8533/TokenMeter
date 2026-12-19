@@ -120,25 +120,25 @@ export function SavingsBreakdownChart({ savings }: SavingsBreakdownChartProps) {
         </div>
 
         {/* Concise visible legend/value strip matching navy + emerald theme */}
-        <dl className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs sm:grid-cols-5">
+        <ul className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs sm:grid-cols-5">
           {chartData.bars.map((bar) => (
-            <div key={bar.key} className="flex items-center gap-2">
+            <li key={bar.key} className="flex items-center gap-2">
               <span
                 aria-hidden="true"
                 className="h-2.5 w-2.5 shrink-0 rounded-xs"
                 style={{ backgroundColor: bar.fill }}
               />
               <div className="min-w-0">
-                <dt className="break-words text-[11px] leading-4 text-slate-500">
+                <p className="break-words text-[11px] leading-4 text-slate-600">
                   {bar.label}
-                </dt>
-                <dd className="font-semibold text-slate-900 tabular-nums">
+                </p>
+                <p className="font-semibold text-slate-900 tabular-nums">
                   {bar.formattedAmount}
-                </dd>
+                </p>
               </div>
-            </div>
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
     </div>
   );
