@@ -121,8 +121,8 @@ test("enforces model-specific minimum cacheable prefix lengths", () => {
   // When it switches to Gemini 4 Hydrogen (also 4,096 min) or stays, 2,500 < 4,096
   const geminiTooShort = evaluateWorkload({
     provider: "Google Gemini",
-    model: "gemini-4-hydrogen",
-    taskType: "Chat",
+    model: "gemini-4-carbon",
+    taskType: "Code Generation",
     qualityRequirement: "Must stay frontier",
     monthlyRequests: "10000",
     inputTokens: "5000",
@@ -246,13 +246,13 @@ test("applies model switching first then prompt caching without double-counting 
 
   // Baseline stays unchanged
   assert.ok(Math.abs(summary.baselineMonthlyCost - 1201.5) < 1e-9);
-  assert.ok(Math.abs(summary.postModelSwitchMonthlyCost - 226.5) < 1e-9);
-  assert.ok(Math.abs(summary.finalOptimizedMonthlyCost - 169.5) < 1e-9);
+  assert.ok(Math.abs(summary.postModelSwitchMonthlyCost - 173.1) < 1e-9); // $171.60 + $1.50
+  assert.ok(Math.abs(summary.finalOptimizedMonthlyCost - 122.06) < 1e-9); // $120.56 + $1.50
 
   // Separate savings contributions
-  assert.ok(Math.abs(summary.modelSwitchingMonthlySavings - 975.0) < 1e-9);
-  assert.ok(Math.abs(summary.promptCachingMonthlySavings - 57.0) < 1e-9);
-  assert.ok(Math.abs(summary.totalMonthlySavings - 1032.0) < 1e-9);
+  assert.ok(Math.abs(summary.modelSwitchingMonthlySavings - 1028.4) < 1e-9);
+  assert.ok(Math.abs(summary.promptCachingMonthlySavings - 51.04) < 1e-9);
+  assert.ok(Math.abs(summary.totalMonthlySavings - 1079.44) < 1e-9);
   assert.ok(
     Math.abs(
       summary.modelSwitchingMonthlySavings +

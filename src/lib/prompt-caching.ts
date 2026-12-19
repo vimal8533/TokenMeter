@@ -122,6 +122,14 @@ export const MODEL_CACHING_RULES: Record<string, ModelCachingRule> = {
   },
 
   // DeepSeek (64-token disk storage blocks, standard rate on cache misses)
+  "deepseek-v4-pro": {
+    modelId: "deepseek-v4-pro",
+    minPrefixTokens: 64,
+    cacheWriteMultiplier: 1.0,
+    cachingMode: "automatic",
+    conditionSummary:
+      "Automatic context caching on disk uses 64-token prefix units with no extra write surcharge (peak UTC rates shown; off-peak UTC is 50% lower).",
+  },
   "deepseek-flash": {
     modelId: "deepseek-flash",
     minPrefixTokens: 64,

@@ -36,7 +36,7 @@ test("supports six providers with complete metadata and verified source URLs", (
       assert.ok(model.modelId.length > 0);
       assert.ok(model.displayName.length > 0);
       assert.ok(model.sourceUrl.startsWith("https://"));
-      assert.equal(model.verifiedDate, "2026-12-18");
+      assert.equal(model.verifiedDate, "2026-12-19");
       assert.ok(
         model.inputPerMillion === null
           ? Boolean(model.unavailableReason)
@@ -88,13 +88,13 @@ test("preserves null for unsupported caching or batch rates and surfaces conditi
 
   const deepseekPro = findModelPricing("DeepSeek", "deepseek-v4-pro");
   assert.ok(deepseekPro);
-  assert.equal(deepseekPro.inputPerMillion, null);
-  assert.equal(deepseekPro.outputPerMillion, null);
-  assert.equal(deepseekPro.cachedInputPerMillion, null);
-  assert.ok(deepseekPro.unavailableReason);
+  assert.equal(deepseekPro.inputPerMillion, 1.32);
+  assert.equal(deepseekPro.outputPerMillion, 3.96);
+  assert.equal(deepseekPro.cachedInputPerMillion, 0.044);
+  assert.equal(deepseekPro.unavailableReason, undefined);
   assert.equal(deepseekPro.batchInputPerMillion, null);
   assert.equal(deepseekPro.batchOutputPerMillion, null);
-  assert.ok(deepseekPro.conditionalPricingNote?.includes("sources conflict"));
+  assert.ok(deepseekPro.conditionalPricingNote?.includes("Off-peak hours"));
 
   const haiku = findModelPricing("Anthropic", "claude-haiku-5-5");
   assert.ok(haiku);
@@ -161,4 +161,39 @@ test("validates percentage fields between 0 and 100 including cleared inputs", (
   assert.equal(invalid.result, null);
   assert.ok(invalid.errors.repeatedPrefixPercentage.includes("0 and 100"));
   assert.ok(invalid.errors.batchEligiblePercentage.includes("0 and 100"));
+});
+
+test("enables DeepSeek V4 Pro with confirmed peak pricing and verifies 19 distinct priced models", () => {
+  const uniqueIds = new Set(MODEL_CATALOG.map((m) => m.modelId));
+  assert.equal(uniqueIds.size, 19);
+  const pricedModels = MODEL_CATALOG.filter(
+    (m) => m.inputPerMillion !== null && m.outputPerMillion !== null,
+  );
+  assert.equal(pricedModels.length, 19);
+
+  const v4Pro = MODEL_CATALOG.find((m) => m.modelId === "deepseek-v4-pro");
+  assert.ok(v4Pro);
+  assert.equal(v4Pro.provider, "DeepSeek");
+  assert.equal(v4Pro.displayName, "DeepSeek V4 Pro");
+  assert.equal(v4Pro.category, "flagship");
+  assert.equal(v4Pro.inputPerMillion, 1.32);
+  assert.equal(v4Pro.outputPerMillion, 3.96);
+  assert.equal(v4Pro.cachedInputPerMillion, 0.044);
+  assert.equal(v4Pro.batchInputPerMillion, null);
+  assert.equal(v4Pro.batchOutputPerMillion, null);
+  assert.equal(v4Pro.unavailableReason, undefined);
+
+  const w = createDefaultWorkload("deepseek-v4-pro-test");
+  w.provider = "DeepSeek";
+  w.model = "deepseek-v4-pro";
+  w.monthlyRequests = "1000";
+  w.inputTokens = "1000";
+  w.outputTokens = "1000";
+  const { result } = validateAndCalculateWorkload(w, 0);
+  assert.ok(result);
+  const combined = combineWorkloadResults([result]);
+  assert.equal(combined.pricedCount, 1);
+  assert.equal(combined.unavailableCount, 0);
+  // 1M input ($1.32) + 1M output ($3.96) = $5.28/mo
+  assert.ok(Math.abs(combined.combinedMonthlyCost - 5.28) < 1e-9);
 });

@@ -64,10 +64,10 @@ test("filters recommendations strictly by task-specific quality tier", () => {
     frontierRec.alternatives.every((alt) => alt.taskQualityTier === "Frontier"),
     "Only Frontier Chat models should be recommended",
   );
-  // Cheapest Frontier Chat model is Gemini 4 Hydrogen ($1.50/$7.50 -> $30 + $60 = $90/mo)
-  assert.equal(frontierRec.recommendedAlternative?.modelId, "gemini-4-hydrogen");
-  assert.ok(Math.abs((frontierRec.optimizedMonthlyCost ?? 0) - 90) < 1e-9);
-  assert.ok(Math.abs(frontierRec.monthlySavings - 390) < 1e-9);
+  // Cheapest Frontier Chat model is DeepSeek V4 Pro ($1.32/$3.96 -> $26.40 + $31.68 = $58.08/mo)
+  assert.equal(frontierRec.recommendedAlternative?.modelId, "deepseek-v4-pro");
+  assert.ok(Math.abs((frontierRec.optimizedMonthlyCost ?? 0) - 58.08) < 1e-9);
+  assert.ok(Math.abs(frontierRec.monthlySavings - 421.92) < 1e-9);
 
   // Chat + "Good enough is fine" excludes ministral-3-3b-25-12 (which is Basic for Chat)
   const goodChat = evaluateWorkload({
@@ -84,8 +84,8 @@ test("filters recommendations strictly by task-specific quality tier", () => {
         alt.modelId !== "ministral-3-3b-25-12",
     ),
   );
-  // Cheapest Good Chat models are Claude Haiku 5.5 and GPT-6 Luna at $0.10/$0.50 ($6.00/mo)
-  assert.ok(Math.abs((goodChatRec.optimizedMonthlyCost ?? 0) - 6) < 1e-9);
+  // Cheapest Good Chat model is Ministral 3 (14B) at $0.20/$0.20 ($5.60/mo)
+  assert.ok(Math.abs((goodChatRec.optimizedMonthlyCost ?? 0) - 5.6) < 1e-9);
 
   // Classification / Extraction + "Good enough is fine" allows ministral-3-3b-25-12 (Good for Classification / Extraction)
   const goodExtraction = evaluateWorkload({
@@ -220,13 +220,13 @@ test("calculates combined model-switching savings across multiple workloads with
   assert.equal(summary.optimizedWorkloadCount, 1);
 
   // Current = $480.00 + $1.50 = $481.50
-  // Optimized = $90.00 (gemini-4-hydrogen) + $1.50 (retained) = $91.50
-  // Monthly savings = $390.00; Annual savings = $4,680.00; Savings % = (390 / 481.5) * 100
+  // Optimized = $58.08 (deepseek-v4-pro) + $1.50 (retained) = $59.58
+  // Monthly savings = $421.92; Annual savings = $5,063.04; Savings % = (421.92 / 481.5) * 100
   assert.ok(Math.abs(summary.currentMonthlyCost - 481.5) < 1e-9);
-  assert.ok(Math.abs(summary.optimizedMonthlyCost - 91.5) < 1e-9);
-  assert.ok(Math.abs(summary.monthlySavings - 390) < 1e-9);
-  assert.ok(Math.abs(summary.annualSavings - 4680) < 1e-9);
+  assert.ok(Math.abs(summary.optimizedMonthlyCost - 59.58) < 1e-9);
+  assert.ok(Math.abs(summary.monthlySavings - 421.92) < 1e-9);
+  assert.ok(Math.abs(summary.annualSavings - 5063.04) < 1e-9);
   assert.ok(
-    Math.abs(summary.savingsPercentage - (390 / 481.5) * 100) < 1e-9,
+    Math.abs(summary.savingsPercentage - (421.92 / 481.5) * 100) < 1e-9,
   );
 });

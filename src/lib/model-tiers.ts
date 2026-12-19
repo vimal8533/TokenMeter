@@ -322,6 +322,44 @@ export const MODEL_QUALITY_PROFILES: Record<string, ModelQualityProfile> = {
     evidenceSummary:
       "Mistral 256K unified instruct/reasoning/Devstral model with Structured Outputs, Function Calling, and Document QnA.",
   },
+  "ministral-3-14b-25-12": {
+    modelId: "ministral-3-14b-25-12",
+    capabilities: {
+      contextWindowTokens: 256_000,
+      supportsToolCalling: true,
+      supportsStructuredOutput: true,
+      supportsReasoning: true,
+    },
+    taskTiers: {
+      Chat: "Good",
+      "Classification / Extraction": "Good",
+      Summarisation: "Basic",
+      "Code Generation": "Basic",
+      "RAG / Q&A": "Basic",
+      "Agentic / Multi-step": "Basic",
+    },
+    evidenceSummary:
+      "Compact 14B edge model (256K context, Structured Outputs, Function Calling) suitable for classification, extraction, and lightweight chat.",
+  },
+  "ministral-3-8b-25-12": {
+    modelId: "ministral-3-8b-25-12",
+    capabilities: {
+      contextWindowTokens: 256_000,
+      supportsToolCalling: true,
+      supportsStructuredOutput: true,
+      supportsReasoning: true,
+    },
+    taskTiers: {
+      Chat: "Basic",
+      "Classification / Extraction": "Good",
+      Summarisation: "Basic",
+      "Code Generation": "Basic",
+      "RAG / Q&A": "Basic",
+      "Agentic / Multi-step": "Basic",
+    },
+    evidenceSummary:
+      "Compact 8B edge model (256K context, Structured Outputs, Function Calling) suitable for classification, extraction, and basic edge tasks.",
+  },
   "ministral-3-3b-25-12": {
     modelId: "ministral-3-3b-25-12",
     capabilities: {
@@ -352,15 +390,15 @@ export const MODEL_QUALITY_PROFILES: Record<string, ModelQualityProfile> = {
       supportsReasoning: true,
     },
     taskTiers: {
-      Chat: "Good",
-      "Classification / Extraction": "Good",
-      Summarisation: "Good",
+      Chat: "Frontier",
+      "Classification / Extraction": "Frontier",
+      Summarisation: "Frontier",
       "Code Generation": "Good",
-      "RAG / Q&A": "Good",
-      "Agentic / Multi-step": "Basic",
+      "RAG / Q&A": "Frontier",
+      "Agentic / Multi-step": "Good",
     },
     evidenceSummary:
-      "Legacy API name routed to V4.1 Flash; follows Flash capability and quality levels.",
+      "DeepSeek V4 Pro (V4-Pro-0813, 1M context, JSON Output, Tool Calls, thinking mode); official API service and billing confirmed to continue after September 14, 2026.",
   },
   "deepseek-flash": {
     modelId: "deepseek-flash",

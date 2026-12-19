@@ -27,7 +27,7 @@ export interface ModelPricingEntry {
   unavailableReason?: string;
 }
 
-const VERIFIED_DATE = "2026-12-18";
+const VERIFIED_DATE = "2026-12-19";
 
 /**
  * Model catalog and pricing dataset (USD per 1 million tokens).
@@ -199,6 +199,36 @@ export const MODEL_CATALOG: readonly ModelPricingEntry[] = [
   },
   {
     provider: "Mistral AI",
+    modelId: "ministral-3-14b-25-12",
+    displayName: "Ministral 3 (14B)",
+    category: "small",
+    inputPerMillion: 0.2,
+    outputPerMillion: 0.2,
+    cachedInputPerMillion: null,
+    batchInputPerMillion: 0.1,
+    batchOutputPerMillion: 0.1,
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
+    verifiedDate: VERIFIED_DATE,
+    conditionalPricingNote:
+      "Cached input pricing is not listed for this model. Batch processing applies a 50% discount; regional endpoints add +10%.",
+  },
+  {
+    provider: "Mistral AI",
+    modelId: "ministral-3-8b-25-12",
+    displayName: "Ministral 3 (8B)",
+    category: "small",
+    inputPerMillion: 0.15,
+    outputPerMillion: 0.15,
+    cachedInputPerMillion: null,
+    batchInputPerMillion: 0.075,
+    batchOutputPerMillion: 0.075,
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
+    verifiedDate: VERIFIED_DATE,
+    conditionalPricingNote:
+      "Cached input pricing is not listed for this model. Batch processing applies a 50% discount; regional endpoints add +10%.",
+  },
+  {
+    provider: "Mistral AI",
     modelId: "ministral-3-3b-25-12",
     displayName: "Ministral 3 (3B)",
     category: "small",
@@ -213,22 +243,21 @@ export const MODEL_CATALOG: readonly ModelPricingEntry[] = [
       "Cached input pricing is not listed for this model. Batch processing applies a 50% discount; regional endpoints add +10%.",
   },
 
-  // DeepSeek's pricing table and routing notice currently conflict for this alias.
+  // DeepSeek
   {
     provider: "DeepSeek",
     modelId: "deepseek-v4-pro",
-    displayName: "DeepSeek V4 Pro (pricing unconfirmed)",
-    category: "small",
-    inputPerMillion: null,
-    outputPerMillion: null,
-    cachedInputPerMillion: null,
+    displayName: "DeepSeek V4 Pro",
+    category: "flagship",
+    inputPerMillion: 1.32,
+    outputPerMillion: 3.96,
+    cachedInputPerMillion: 0.044,
     batchInputPerMillion: null,
     batchOutputPerMillion: null,
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing",
     verifiedDate: VERIFIED_DATE,
-    conditionalPricingNote: "Official DeepSeek sources conflict: the pricing table lists a separate V4 Pro rate card, while a routing notice says deepseek-v4-pro requests are routed to V4.1 Flash and charged at Flash rates. No price is treated as confirmed until reconciled.",
-    unavailableReason:
-      "DeepSeek's current pricing table conflicts with its routing notice for this model ID; pricing is unconfirmed.",
+    conditionalPricingNote:
+      "Peak UTC rates shown as the conservative default (01:00–04:00 & 06:00–10:00 UTC Mon–Fri). Off-peak hours are 50% lower ($0.66 input / $1.98 output / $0.022 cache hit). Batch API is not offered. Per DeepSeek's official Change Log, V4 Pro API service and existing billing continue after September 14, 2026.",
   },
   {
     provider: "DeepSeek",

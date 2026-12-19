@@ -63,9 +63,9 @@ test("formats USD consistently at 2 decimals for standard values, preserves tiny
 });
 
 test("keeps committed capacity disabled by default and applies flat 20% list discount when enabled", () => {
-  // OpenAI GPT-6.3 Astra -> switches to Gemini 4 Hydrogen ($1.50/$7.50)
+  // OpenAI GPT-6.3 Astra -> switches to DeepSeek V4 Pro ($1.32/$3.96)
   // 10,000 req * 2,000 in (20M) + 500 out (5M)
-  // Baseline = $360.00/mo; switched list cost = $67.50/mo (0% caching, 0% batch)
+  // Baseline = $360.00/mo; switched list cost = $46.20/mo (0% caching, 0% batch)
   const w = evaluateWorkload({
     provider: "OpenAI",
     model: "gpt-6.3-astra",
@@ -85,20 +85,20 @@ test("keeps committed capacity disabled by default and applies flat 20% list dis
   );
   assert.equal(disabledSummary.committedCapacityMonthlySavings, 0);
   assert.equal(disabledSummary.workloads[0].decisionStatus, "disabled");
-  assert.ok(Math.abs(disabledSummary.finalOptimizedMonthlyCost - 67.5) < 1e-9);
+  assert.ok(Math.abs(disabledSummary.finalOptimizedMonthlyCost - 46.2) < 1e-9);
 
   const enabledSummary = computeCombinedCommittedCapacity(combined, true);
   assert.equal(enabledSummary.enabled, true);
   assert.equal(enabledSummary.selectedCommitmentCount, 1);
   assert.equal(enabledSummary.workloads[0].decisionStatus, "selected");
-  // 20% off $67.50 list cost => $13.50/mo additional savings, final = $54.00/mo
+  // 20% off $46.20 list cost => $9.24/mo additional savings, final = $36.96/mo
   assert.ok(
-    Math.abs(enabledSummary.committedCapacityMonthlySavings - 13.5) < 1e-9,
+    Math.abs(enabledSummary.committedCapacityMonthlySavings - 9.24) < 1e-9,
   );
   assert.ok(
-    Math.abs(enabledSummary.committedCapacityAnnualSavings - 162.0) < 1e-9,
+    Math.abs(enabledSummary.committedCapacityAnnualSavings - 110.88) < 1e-9,
   );
-  assert.ok(Math.abs(enabledSummary.finalOptimizedMonthlyCost - 54.0) < 1e-9);
+  assert.ok(Math.abs(enabledSummary.finalOptimizedMonthlyCost - 36.96) < 1e-9);
   assert.ok(
     Math.abs(
       enabledSummary.modelSwitchingMonthlySavings +
@@ -195,11 +195,11 @@ test("handles zero usage and reconciles multi-workload commitments alongside sma
 
   assert.equal(summary.workloads[1].decisionStatus, "selected");
   assert.ok(
-    Math.abs(summary.workloads[1].additionalMonthlySavings - 6.75) < 1e-9,
+    Math.abs(summary.workloads[1].additionalMonthlySavings - 9.24) < 1e-9,
   );
   assert.ok(
     Math.abs(
-      (summary.workloads[1].estimatedCostAfterCommitment ?? 0) - 54.0,
+      (summary.workloads[1].estimatedCostAfterCommitment ?? 0) - 36.96,
     ) < 1e-9,
   );
 

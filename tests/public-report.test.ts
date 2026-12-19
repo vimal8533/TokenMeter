@@ -126,7 +126,7 @@ test("sanitizes DB rows using an explicit allowlist and strips all private field
   assert.equal(sanitized.workloads[0].modelDisplayName, "GPT-6.3 Astra");
   assert.equal(
     sanitized.workloads[0].recommendedModelDisplayName,
-    "Gemini 4 Hydrogen",
+    "DeepSeek V4 Pro",
   );
 });
 

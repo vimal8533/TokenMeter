@@ -102,9 +102,9 @@ test("validates consultation requests, recalculates server-side, and suppresses 
 
     assert.equal(first.ok, true);
     assert.equal(persistCalls, 1);
-    // 100k req * 2k in ($8/1M = $1,600) + 500 out ($40/1M = $2,000) = $3,600 baseline -> Gemini 4 Hydrogen ($675) => $2,925 savings
+    // 100k req * 2k in ($8/1M = $1,600) + 500 out ($40/1M = $2,000) = $3,600 baseline -> DeepSeek V4 Pro ($462) => $3,138 savings
     assert.equal(persistedBaseline, 3600);
-    assert.equal(persistedMonthlySavings, 2925);
+    assert.equal(persistedMonthlySavings, 3138);
 
     // Duplicate identical submission within window is blocked before Supabase insert
     const duplicate = await createConsultationRequest(parsed, {

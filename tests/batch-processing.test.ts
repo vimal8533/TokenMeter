@@ -373,17 +373,22 @@ test("combines model switching, prompt caching, and batch processing accurately 
   const cachingSummary = computeCombinedOptimization(combined);
   const summary = computeCombinedBatchOptimization(combined, cachingSummary);
 
-  assert.equal(summary.batchedWorkloadCount, 2);
+  assert.equal(summary.batchedWorkloadCount, 1);
   assert.equal(summary.totalMonthlyRequests, 30_000);
-  assert.equal(summary.totalBatchEligibleRequests, 14_000); // 4,000 + 10,000
-  assert.equal(summary.totalRegularRequests, 16_000); // 6,000 + 10,000
+  assert.equal(summary.totalBatchEligibleRequests, 10_000); // ministral only (deepseek-v4-pro has no batch API)
+  assert.equal(summary.totalRegularRequests, 20_000);
 
+  // w1: 100M in + 10M out -> DeepSeek V4 Pro ($1.32/$3.96, $0.044 cached, 64 min, no batch):
+  //   Baseline = $1200; Post-switch = $132 + $39.60 = $171.60 (switch savings = $1028.40)
+  //   Caching (50% prefix, 80% hit): 40M*$0.044 ($1.76) + 10M*$1.32 ($13.20) + 50M*$1.32 ($66.00) = $80.96 input
+  //   Caching savings = $132 - $80.96 = $51.04; Final w1 = $80.96 + $39.60 = $120.56
+  // w2: ministral-3-3b-25-12 ($3.00 baseline, $0.75 batch savings, $2.25 final)
   assert.ok(Math.abs(summary.baselineMonthlyCost - 1203.0) < 1e-9);
-  assert.ok(Math.abs(summary.modelSwitchingMonthlySavings - 975.0) < 1e-9);
-  assert.ok(Math.abs(summary.promptCachingMonthlySavings - 57.0) < 1e-9);
-  assert.ok(Math.abs(summary.batchMonthlySavings - 22.95) < 1e-9); // $22.20 + $0.75
-  assert.ok(Math.abs(summary.finalOptimizedMonthlyCost - 148.05) < 1e-9); // $145.80 + $2.25
-  assert.ok(Math.abs(summary.totalMonthlySavings - 1054.95) < 1e-9);
+  assert.ok(Math.abs(summary.modelSwitchingMonthlySavings - 1028.4) < 1e-9);
+  assert.ok(Math.abs(summary.promptCachingMonthlySavings - 51.04) < 1e-9);
+  assert.ok(Math.abs(summary.batchMonthlySavings - 0.75) < 1e-9);
+  assert.ok(Math.abs(summary.finalOptimizedMonthlyCost - 122.81) < 1e-9); // $120.56 + $2.25
+  assert.ok(Math.abs(summary.totalMonthlySavings - 1080.19) < 1e-9);
 
   // Critical invariant: total savings === sum of individual strategies === baseline - final optimized
   assert.ok(

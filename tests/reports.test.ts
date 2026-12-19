@@ -89,13 +89,13 @@ test("recalculates savings deterministically server-side and ignores tampered cl
   );
 
   // OpenAI GPT-6.3 Astra ($8/$40), 10k * 2000 in (20M) + 500 out (5M) = $360.00/mo baseline
-  // Switches to Gemini 4 Hydrogen ($1.50/$7.50) = $67.50/mo -> savings $292.50/mo ($3,510/yr)
+  // Switches to DeepSeek V4 Pro ($1.32/$3.96) = $46.20/mo -> savings $313.80/mo ($3,765.60/yr)
   const recalculated = recalculateReportFromPayload(parsed);
   assert.equal(recalculated.summary.currentMonthlyCost, 360);
-  assert.equal(recalculated.summary.optimizedMonthlyCost, 67.5);
-  assert.equal(recalculated.summary.monthlySavings, 292.5);
-  assert.equal(recalculated.summary.annualSavings, 3510);
-  assert.equal(recalculated.summary.savingsPercentage, 81.25);
+  assert.equal(recalculated.summary.optimizedMonthlyCost, 46.2);
+  assert.equal(recalculated.summary.monthlySavings, 313.8);
+  assert.equal(recalculated.summary.annualSavings, 3765.6);
+  assert.equal(recalculated.summary.savingsPercentage, 87.17);
 });
 
 test("generates RFC 4122 UUID share_id compatible with public.reports.share_id uuid column", () => {
@@ -139,11 +139,11 @@ test("persists lead and report atomically and returns share_id only on success",
       outcome.data.reportId,
       "22222222-2222-4222-8222-222222222222",
     );
-    assert.equal(outcome.data.summary.monthlySavings, 292.5);
+    assert.equal(outcome.data.summary.monthlySavings, 313.8);
   }
   assert.equal(captured.length, 1);
   assert.equal(captured[0].p_email, "alice@example.com");
-  assert.equal(captured[0].p_monthly_savings, 292.5);
+  assert.equal(captured[0].p_monthly_savings, 313.8);
 });
 
 test("returns failure without share_id when atomic database persistence fails", async () => {

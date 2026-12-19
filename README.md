@@ -104,7 +104,7 @@ No application screenshot files or demo-video URL were available in the reposito
 - [BUILD_LOG.md](BUILD_LOG.md) — dated development milestones and verified checks.
 - [TESTS.md](TESTS.md) — test inventory and latest recorded results.
 - [PROMPTS.md](PROMPTS.md) — extraction prompt, schema, and guardrails.
-- [PRICING_SOURCES.md](PRICING_SOURCES.md) — pricing evidence and unresolved entries.
+- [PRICING_SOURCES.md](PRICING_SOURCES.md) — official pricing evidence for all 19 verified models across 6 providers.
 - [MODEL_TIERS.md](MODEL_TIERS.md) — task-specific quality-tier evidence.
 - [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md), [METRICS.md](METRICS.md) — explicitly hypothetical go-to-market, economics, and proposed measurement.
 - [RETRO.md](RETRO.md) — evidence-based retrospective draft with personal-input markers.

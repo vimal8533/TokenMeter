@@ -49,7 +49,7 @@ Before a model is eligible for a task in `findEligibleAlternativeModels`, it mus
 
 ---
 
-## 4. Task-Specific Classifications (16 Priced Catalog Models)
+## 4. Task-Specific Classifications (19 Priced Catalog Models)
 
 | Provider | Model ID | Context | Chat | Classification / Extraction | Summarisation | Code Generation | RAG / Q&A | Agentic / Multi-step |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -64,7 +64,10 @@ Before a model is eligible for a task in `findEligibleAlternativeModels`, it mus
 | Google Gemini | `gemini-3.5-flash-lite` | `1.0M` | Good | Good | Good | Basic | Basic | Basic |
 | Mistral AI | `mistral-large-4-0` | `1.0M` | Good | Frontier | Frontier | Good | Frontier | Good |
 | Mistral AI | `mistral-small-4-0-26-03` | `256K` | Good | Good | Good | Good | Good | Basic |
+| Mistral AI | `ministral-3-14b-25-12` | `256K` | Good | Good | Basic | Basic | Basic | Basic |
+| Mistral AI | `ministral-3-8b-25-12` | `256K` | Basic | Good | Basic | Basic | Basic | Basic |
 | Mistral AI | `ministral-3-3b-25-12` | `256K` | Basic | Good | Basic | Basic | Basic | Basic |
+| DeepSeek | `deepseek-v4-pro` | `1.0M` | Frontier | Frontier | Frontier | Good | Frontier | Good |
 | DeepSeek | `deepseek-flash` | `1.0M` | Good | Good | Good | Good | Good | Basic |
 | Together AI | `moonshotai/Kimi-K3.1-Pro` | `1.05M` | Good | Frontier | Frontier | Good | Good | Good |
 | Together AI | `zai-org/GLM-5.3` | `1.05M` | Good | Good | Good | Good | Good | Basic |
@@ -72,7 +75,7 @@ Before a model is eligible for a task in `findEligibleAlternativeModels`, it mus
 
 ---
 
-## 5. Evidence & Official Sources (Verified `2026-12-18`)
+## 5. Evidence & Official Sources (Verified `2026-12-19`)
 
 Classifications are grounded in official provider model cards, capability tables, and published evaluation summaries—without fabricating missing scores:
 
@@ -91,9 +94,11 @@ Classifications are grounded in official provider model cards, capability tables
 - **Mistral AI (`https://docs.mistral.ai/models/mistral-large-4-0`, `https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03`, `https://docs.mistral.ai/models/ministral-3-3b-25-12`):**
   - `mistral-large-4-0`: `1M` context, `1050B` total / `52B` active MoE, Structured Outputs, Function Calling, Document QnA, Agents & Conversations.
   - `mistral-small-4-0-26-03`: `256K` context, unified Instruct + Reasoning + Devstral model with Structured Outputs, Function Calling, and Document QnA.
+  - `ministral-3-14b-25-12`: `256K` context, `14B` edge model with Structured Outputs, Function Calling, and Document QnA.
+  - `ministral-3-8b-25-12`: `256K` context, `8B` edge model with Structured Outputs, Function Calling, and Document QnA.
   - `ministral-3-3b-25-12`: `256K` context, `3B` edge model with Structured Outputs, Function Calling, and Document QnA.
 - **DeepSeek (`https://api-docs.deepseek.com/quick_start/pricing`):**
-  - DeepSeek's pricing table lists `deepseek-v4-pro` as V4-Pro-0813 while its routing notice says the API name routes to Flash at Flash rates. The alias is not priced or task-tiered here until that discrepancy is resolved.
+  - `deepseek-v4-pro`: `1M` context, JSON Output, Tool Calls, thinking mode (`V4-Pro-0813`); DeepSeek's Change Log (`https://api-docs.deepseek.com/updates/`) confirms V4 Pro API service and billing continue after September 14, 2026.
   - `deepseek-flash`: `1M` context, `384K` max output, JSON Output, Tool Calls, Vision, thinking/non-thinking modes (`DeepSeek-V4.1-Flash-1214`).
 - **Together AI (`https://docs.together.ai/docs/serverless/models`):**
   - `moonshotai/Kimi-K3.1-Pro` (`1,048,576` context), `zai-org/GLM-5.3` (`1,048,575` context), and `MiniMaxAI/MiniMax-M3.1-Flash` (`1,048,576` context) are all verified with `Function calling: Yes` and `Structured outputs: Yes`.
@@ -102,9 +107,7 @@ Classifications are grounded in official provider model cards, capability tables
 
 ## 6. Assumptions & Limitations
 
-- `deepseek-v4-pro` remains visible for recognition but is deliberately unpriced and excluded from optimization: the official pricing table lists a V4 Pro rate card, while DeepSeek's routing notice says this API model ID routes to V4.1 Flash and is billed at Flash rates. The source conflict must be resolved before assigning a confirmed price.
-
-1. **No unified cross-provider public benchmark matrix:** Providers do not publish identical standardized scores across all 17 models on the exact same benchmark suite (e.g., SWE-bench Pro, GPQA Diamond, or MMLU-Pro). Where direct head-to-head benchmark numbers are unavailable, task tiers are conservatively classified using official model capabilities, parameter scale/architecture notes, and official workload guidance.
+1. **No unified cross-provider public benchmark matrix:** Providers do not publish identical standardized scores across all 19 catalog models on the exact same benchmark suite (e.g., SWE-bench Pro, GPQA Diamond, or MMLU-Pro). Where direct head-to-head benchmark numbers are unavailable, task tiers are conservatively classified using official model capabilities, parameter scale/architecture notes, and official workload guidance.
 2. **Task tiers represent baseline suitability, not domain evals:** Domain-specific prompts (such as niche medical/legal extraction or custom tool schemas) can behave differently than general workloads; teams should always run task-specific evals before switching production models.
 3. **Reasoning effort settings are abstracted:** Several models (`gpt-6.x`, `claude-5.5`, `gemini-4`) support effort/thinking parameters that shift latency, cost, and accuracy within a single model ID; classifications assume default standard-tier behavior.
 4. **Integration with Downstream Optimizers (`src/lib/recommendations.ts`, `src/lib/dynamic-routing.ts`, `src/lib/committed-capacity.ts`):** `findEligibleAlternativeModels` powers both Full Model Switching and Dynamic Routing. Under Dynamic Routing, simple requests (configurable, defaulting to `70%` simple / `30%` complex as an assumed baseline rather than measured customer traffic) only route to cheaper verified models that satisfy the workload's selected `QualityRequirement` and capability bounds; Dynamic Routing and Full Model Switching are compared head-to-head (with per-portion prompt caching and batch discounts recalculated independently), and the strictly cheaper valid strategy is chosen without double-counting. Opt-in Committed Capacity (`20%` illustrative list-price assumption, disabled by default) is then evaluated on a non-stacking basis against the selected optimization strategy.

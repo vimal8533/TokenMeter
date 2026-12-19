@@ -70,14 +70,14 @@ test("applies default 70/30 and custom routing splits while respecting task qual
   assert.equal(wDefault.simpleRequestCount, 7_000);
   assert.equal(wDefault.complexRequestCount, 3_000);
   assert.equal(wDefault.hasSuitableCheaperModel, true);
-  assert.equal(wDefault.simpleModel?.modelId, "gemini-4-hydrogen");
+  assert.equal(wDefault.simpleModel?.modelId, "deepseek-v4-pro");
   assert.equal(wDefault.simpleModel?.taskQualityTier, "Frontier");
   assert.equal(wDefault.complexModel.modelId, "gpt-6.3-astra");
 
-  // Because Full Model Switching puts 100% on gemini-4-hydrogen ($67.50) vs 70/30 split ($47.25 + $108.00 = $155.25),
+  // Because Full Model Switching puts 100% on deepseek-v4-pro ($46.20) vs 70/30 split ($32.34 + $108.00 = $140.34),
   // Full Model Switching is cheaper so Dynamic Routing is rejected without increasing cost
-  assert.ok(Math.abs((wDefault.fullSwitchFinalCost ?? 0) - 67.5) < 1e-9);
-  assert.ok(Math.abs((wDefault.totalRoutingFinalCost ?? 0) - 155.25) < 1e-9);
+  assert.ok(Math.abs((wDefault.fullSwitchFinalCost ?? 0) - 46.2) < 1e-9);
+  assert.ok(Math.abs((wDefault.totalRoutingFinalCost ?? 0) - 140.34) < 1e-9);
   assert.equal(wDefault.isRoutingSelected, false);
   assert.equal(wDefault.selectedStrategy, "full-model-switching");
   assert.equal(wDefault.incrementalRoutingSavings, 0);
