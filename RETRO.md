@@ -1,41 +1,90 @@
-# TokenMeter Project Retrospective
+# TokenMeter — Project Retrospective
 
-These drafts use facts available in source files, `BUILD_LOG.md`, and Git history. They do not assert private feelings or events the project record cannot establish. Replace each **Author input needed** note with your own account before submitting this reflection.
+## 1. What was the hardest bug, and how did you debug it?
 
-## 1. Hardest bug and debugging process
+One of the hardest problems I faced was implementing the report-saving functionality with Supabase. The calculator was working, but the application was unable to save the generated report in the database.
 
-The clearest high-impact bug in the project history was report creation failing because the application generated base64url text share IDs while the Supabase `reports.share_id` column was a UUID. The Build Log records the initial API failure as `PGRST202` while the live schema inspection separately exposed the type mismatch. The debugging process was useful because it checked both the missing RPC and the actual database column rather than treating the first error as the only defect. The fix changed ID generation to `crypto.randomUUID()`, changed the migration RPC parameter to `uuid`, removed the obsolete text overload, set a controlled `search_path`, and added schema reload notification. Tests then covered UUID shape, atomic insert success, missing RPC, malformed results, and persistence errors. The record also says a live save verified matching lead/report IDs and server-calculated totals.
+The report API initially returned an error related to a missing RPC function. During debugging, I also found that the application generated a text-based report ID while the database expected a UUID. This helped me understand that fixing the first visible error does not necessarily solve the complete problem.
 
-This is a source-supported account of the technical investigation, not a claim about the author's emotional experience. **Author input needed:** What made this issue hardest for you personally, what did you inspect first, and what would you do differently the next time a production integration disagrees with local types?
+The implementation was updated to generate UUIDs using crypto.randomUUID(). The database function was also updated to accept the correct parameter type. After applying the required database migration, I tested the report-saving process again and verified that the lead and its corresponding report were stored correctly.
 
-## 2. A reversed engineering decision
+This problem helped me understand the importance of checking both application logic and the actual database schema. It also showed me why local tests alone are not enough when an application depends on external services.
 
-The early implementation used file-backed locks and local files for request limits, daily Gemini spend accounting, and duplicate protection. This was convenient for a single development process and allowed deterministic tests with temporary state paths, but it did not coordinate independent serverless instances. The final runtime path now uses Supabase RPCs: IP keys are hashed, PostgreSQL advisory/row locks serialize rate and spend reservations, and a persistent deduplication table prevents duplicate writes. The optional file-backed path remains available to injected tests; production calls use the database path and fail closed if required database protection is unavailable.
+In my next project, I would verify database schemas, API contracts and required migrations before connecting the frontend to the backend. This would make integration easier and reduce debugging time.
 
-The decision reversed was treating local filesystem state as suitable for deployed production enforcement. The database migration and the current `database-guards.ts`, `extraction-guard.ts`, and `reports-guard.ts` paths are evidence of that change. A trade-off followed: production checks now depend on Supabase availability and add a database round trip, while gaining shared state across application instances. The conservative Gemini reservation can also consume budget headroom for the rest of a day if usage reconciliation cannot complete.
+---
 
-**Author input needed:** Was there a particular deployment failure, review comment, or capacity concern that prompted the change? The repository shows the architectural result, not the author's original trigger or timing.
+## 2. Describe an engineering decision you changed during development.
 
-## 3. Evolution of the AI extraction prompt
+At the beginning of the project, I tried to implement too many features together. The application started becoming complicated, and it was difficult to understand how the different parts were connected.
 
-The current prompt is generated in `src/lib/extraction-schema.ts`, not maintained as a free-form static string. It injects the supported model catalog and allowed provider, task, and quality values at request time. Its rules now address multi-workload descriptions, preservation of explicitly requested model names, exact catalog matching, missing critical numbers as `null`, explicit marking of contextual inference, and prohibition on returning cost estimates. Zod validates the structured response before it becomes calculator state. The conversion step keeps unavailable user-requested models visible and leaves missing numeric inputs blank instead of silently substituting models or inventing usage.
+I decided to change my approach and focus on completing the basic calculator first. Once the user inputs and cost calculations were working, I gradually introduced multiple workloads, AI extraction, optimization strategies and backend integration.
 
-The version history shows prompt/schema work entering with the calculator and AI intake milestone and later being maintained alongside the catalog. `PROMPTS.md` documents the output schema and reasoning. These safeguards separate language-model interpretation from deterministic pricing: Gemini extracts workload fields, while the local catalog and calculation code determine costs. Prompt quality still cannot ensure a user's description is complete or that an inferred task classification is right, so inferred fields are surfaced for human review.
+Another important technical change was replacing local file-based security guards with database-backed guards. Local files were convenient during development, but they were not suitable for coordinating request limits and duplicate protection across multiple serverless instances.
 
-**Author input needed:** Add one genuine example of prompt wording that changed after a bad extraction, test case, or manual review. The repository supports the current prompt rules but does not preserve a complete iteration diary or real user prompt examples.
+The production implementation was moved to Supabase RPC functions so that different application instances could use shared security state. This introduced an additional database dependency, but it was a more appropriate approach for a deployed application.
 
-## 4. AI coding tools, limitations, and mistakes
+These changes taught me that a solution which works locally may not always be suitable for production. I also learned that completing a smaller working feature before adding complexity makes development, debugging and testing easier.
 
-The original Build Log discloses Antigravity assistance for scaffolding, React/TypeScript work, pricing-source review, backend integrations, tests, and verification. Codex assistance is also part of the later documented project work. These tools can accelerate repetitive implementation and help trace code across modules, but their output still needs verification against the installed framework version, database schema, provider sources, and actual test results. The commit history and Build Log record concrete mistakes that illustrate this: a real Gemini API key was once placed in `.env.example` and then replaced with a placeholder; the report ID representation disagreed with the UUID database column; a Recharts v3 tooltip type mismatch needed correction; and parallel extraction tests showed transient Windows lock contention before a rerun passed.
+For future projects, I would continue with an incremental approach and consider deployment requirements earlier in the development process.
 
-The project addressed these through secret scanning/review, schema inspection, explicit typed adapters, and tests around failure cases. However, passing local tests does not prove live permissions, provider pricing, email delivery, or serverless capacity. Automated suggestions can also make obsolete assumptions sound plausible, especially when framework APIs or provider models change. Every claim in the final assignment should therefore be traceable to source, an official provider document, a test, or a clearly marked hypothesis.
+---
 
-**Author input needed:** Confirm the exact tools and versions you personally used, which AI suggestions you rejected, and whether other assistants or code-generation tools should be disclosed. The Build Log names Antigravity; Codex is evidenced in later assistance, but the author's complete tool-use account is not available here.
+## 3. How did your AI extraction prompt evolve?
 
-## 5. Self-assessment
+The purpose of using Gemini in TokenMeter was to make workload configuration easier for users. Instead of requiring users to fill every input manually, the application allows them to describe their AI usage in plain English.
 
-Repository evidence suggests several strengths in engineering discipline: the project has a staged deterministic optimizer, explicit model/task capability filters, input validation, server-side recalculation, privacy allowlists, database-backed abuse controls, error-path tests, and CI commands for lint, typecheck, tests, and build. The UI work preserves manual entry when extraction is unavailable and reports Resend queue/failure states without claiming delivery. Product thinking is visible in the distinct calculator, shareable report, consultation request, and low-savings signup paths, alongside documentation that distinguishes a consultation request from an actual booking and a stored price alert from automated monitoring.
+An important challenge was converting an unstructured description into reliable calculator inputs. A general instruction to extract workload information was not sufficient because users may provide incomplete information or mention models that are not available in the pricing catalog.
 
-The evidence also points to unfinished work: the supplied production URL was reachable and displayed the deployed application during the final readiness pass, but recorded real customer interview evidence is absent, no analytics implementation is established, and database/provider operations still need ongoing verification. The pricing catalog requires ongoing source review, and quality tiers need customer-specific evaluation. This is an artifact-based assessment, not a score of the author's personal discipline, collaboration, visual judgment, or decision-making under pressure.
+The final prompt provides supported model information, task types, quality requirements and structured output rules. Missing critical values must remain unknown rather than being invented.
 
-**Author input needed:** Add your own ratings and examples for discipline, code quality, design, problem-solving, and product thinking. Include one specific strength, one mistake you own, one feedback example, and one change you would make to your next project. Do not submit this paragraph as a personal claim until you have supplied those details.
+For example, if a user describes 100,000 monthly requests but does not provide average input and output tokens, the application should leave those values for the user to complete. Similarly, an unavailable model should not be silently replaced with another model.
+
+I added schema validation, editable extracted fields and labels for inferred values. The manual calculator remains available if extraction fails.
+
+This work helped me understand that AI-generated data needs validation before it is used by an application. I also learned why AI should be used for interpreting natural language, while cost calculations and recommendations should remain controlled by deterministic code.
+
+---
+
+## 4. How did you use AI tools, and what mistakes did you identify?
+
+I used Antigravity and Codex to assist with implementation, debugging, code improvements and testing. I also used ChatGPT for planning, understanding project concepts and troubleshooting guidance.
+
+My role involved understanding the requirements, reviewing generated solutions, testing application behavior and identifying areas that needed improvement.
+
+One problem was an incorrect report ID type during Supabase integration. Another issue involved TypeScript compatibility in the chart components. A more important security concern was an actual API key being placed in an example environment file, which was subsequently replaced with a placeholder.
+
+I also encountered situations where provider pricing information needed to be checked against official documentation instead of accepting generated information directly.
+
+During performance testing, I initially received a Lighthouse score of 75 on localhost. After understanding the difference between development and production mode, I created a production build and tested again. The homepage performance score improved to 99.
+
+These experiences showed me that AI assistance can speed up development, but its suggestions should not be accepted without verification.
+
+I used automated tests, browser testing, production builds, official documentation and GitHub Actions to review the results. In future projects, I would perform security and integration checks earlier instead of leaving them until the final stages.
+
+---
+
+## 5. How would you assess your own performance?
+
+I am satisfied with the progress I made while developing TokenMeter. I started by understanding the basic concepts of LLM pricing and gradually built a working application with AI extraction, cost optimization, backend integration and public report sharing.
+
+| Area | Self-rating |
+|------|-------------|
+| Development discipline | 9/10 |
+| Code quality | 8/10 |
+| UI and design | 9/10 |
+| Problem-solving | 9/10 |
+| Product thinking | 8/10 |
+| Overall | 43/50 |
+
+I consider consistency and problem-solving to be my main strengths. I divided the project into manageable daily tasks, maintained Git commits and tested the application throughout development.
+
+I focused on keeping the interface professional, responsive and easy to use. Achieving a local production homepage Lighthouse performance score of 99, along with 100 in accessibility, best practices and SEO, was an important outcome for me.
+
+One area where I could improve is identifying production integration requirements earlier. Database configuration, email restrictions and performance testing required additional effort during development.
+
+I also recognize that product development is not limited to writing code. Customer feedback, accurate pricing information and real-world workload evaluation are equally important.
+
+In my next project, I would focus more on early customer validation, integration testing and production planning.
+
+Overall, TokenMeter helped me improve my technical skills, decision-making and understanding of how to develop an application around a real business problem.
