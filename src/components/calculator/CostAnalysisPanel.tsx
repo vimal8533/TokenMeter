@@ -102,7 +102,7 @@ export const CostAnalysisPanel = memo(function CostAnalysisPanel({
         </div>
 
         <div className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-4 sm:p-5">
-          <p className="text-xs font-medium text-[#64748B]">
+          <p className="text-xs font-medium text-[#475569]">
             Current monthly spend
           </p>
           <p className="mt-1 text-3xl font-semibold tracking-[-0.035em] text-[#102238] tabular-nums">

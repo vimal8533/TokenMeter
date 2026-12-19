@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { PublicReportView } from "@/components/report/PublicReportView";
 import { PublicReportSkeleton } from "@/components/ui/LoadingStates";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { formatUsd } from "@/lib/calculator";
 import { getPublicReportByShareId, isValidShareId } from "@/lib/public-reports";
+
+const getCachedPublicReport = cache((shareId: string) =>
+  getPublicReportByShareId(shareId),
+);
 
 interface ReportPageProps {
   params: Promise<{ shareId: string }>;
@@ -23,7 +27,7 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
   }
-  const report = await getPublicReportByShareId(shareId);
+  const report = await getCachedPublicReport(shareId);
 
   if (!report) {
     return {
@@ -85,7 +89,7 @@ async function PublicReportLoader({
 }) {
   await connection();
   const { shareId } = await params;
-  const report = await getPublicReportByShareId(shareId);
+  const report = await getCachedPublicReport(shareId);
 
   if (!report) {
     notFound();

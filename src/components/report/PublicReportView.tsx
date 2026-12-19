@@ -174,61 +174,61 @@ export function PublicReportView({
           </div>
 
           {/* 6 Report Summary KPIs */}
-          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-              <dt className="text-[11px] font-medium text-[#64748B]">
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <li className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <p className="text-[11px] font-medium text-[#475569]">
                 Spend Reduction
-              </dt>
-              <dd className="mt-1 text-lg font-semibold text-[#047857] tabular-nums">
+              </p>
+              <p className="mt-1 text-lg font-semibold text-[#047857] tabular-nums">
                 {formatSavingsPercentage(summary.savingsPercentage)}
-              </dd>
-            </div>
+              </p>
+            </li>
 
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-              <dt className="text-[11px] font-medium text-[#64748B]">
+            <li className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <p className="text-[11px] font-medium text-[#475569]">
                 Workloads
-              </dt>
-              <dd className="mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
+              </p>
+              <p className="mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
                 {workloads.length}
-              </dd>
-            </div>
+              </p>
+            </li>
 
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-              <dt className="text-[11px] font-medium text-[#64748B]">
+            <li className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <p className="text-[11px] font-medium text-[#475569]">
                 Current Monthly Spend
-              </dt>
-              <dd className="mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
+              </p>
+              <p className="mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
                 {formatUsd(summary.currentMonthlyCost)}
-              </dd>
-            </div>
+              </p>
+            </li>
 
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-              <dt className="text-[11px] font-medium text-[#64748B]">
+            <li className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <p className="text-[11px] font-medium text-[#475569]">
                 Optimized Monthly Spend
-              </dt>
-              <dd className="mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
+              </p>
+              <p className="mt-1 text-lg font-semibold text-[#0F172A] tabular-nums">
                 {formatUsd(summary.optimizedMonthlyCost)}
-              </dd>
-            </div>
+              </p>
+            </li>
 
-            <div className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-3.5">
-              <dt className="text-[11px] font-medium text-[#047857]">
+            <li className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-3.5">
+              <p className="text-[11px] font-medium text-[#047857]">
                 Net Monthly Savings
-              </dt>
-              <dd className="mt-1 text-lg font-semibold text-[#047857] tabular-nums">
+              </p>
+              <p className="mt-1 text-lg font-semibold text-[#047857] tabular-nums">
                 {formatUsd(summary.monthlySavings)}
-              </dd>
-            </div>
+              </p>
+            </li>
 
-            <div className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-3.5">
-              <dt className="text-[11px] font-medium text-[#047857]">
+            <li className="rounded-xl border border-emerald-200/80 bg-[#EAF7F1] p-3.5">
+              <p className="text-[11px] font-medium text-[#047857]">
                 Projected Annual Savings
-              </dt>
-              <dd className="mt-1 text-lg font-semibold text-[#047857] tabular-nums">
+              </p>
+              <p className="mt-1 text-lg font-semibold text-[#047857] tabular-nums">
                 {formatUsd(summary.annualSavings)}
-              </dd>
-            </div>
-          </dl>
+              </p>
+            </li>
+          </ul>
         </section>
 
         {/* Trajectory & Contribution Charts */}
@@ -289,12 +289,12 @@ export function PublicReportView({
                 <article key={w.index} className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                   <h3 className="break-words text-sm font-semibold text-[#0F172A]">{workloadTitle}</h3>
                   <p className="mt-1 break-words text-xs leading-5 text-[#64748B]">{w.taskType} / {w.monthlyRequests.toLocaleString()} requests / month</p>
-                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-[#E2E8F0] py-3 text-xs">
-                    <div className="min-w-0"><dt className="text-[#64748B]">Baseline model</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A]">{w.provider} {w.modelDisplayName}</dd></div>
-                    <div className="min-w-0"><dt className="text-[#64748B]">Recommended model</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A]">{recommendedLabel}</dd></div>
-                    <div><dt className="text-[#64748B]">Quality tier</dt><dd className="mt-0.5 break-words font-medium text-[#0F172A]">{w.recommendedQualityTier ?? w.qualityRequirement}</dd></div>
-                    <div><dt className="text-[#64748B]">Monthly savings</dt><dd className="mt-0.5 font-semibold text-[#047857] tabular-nums">{formatUsd(savings)}</dd></div>
-                  </dl>
+                  <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-[#E2E8F0] py-3 text-xs">
+                    <li className="min-w-0"><p className="text-[#475569]">Baseline model</p><p className="mt-0.5 break-words font-medium text-[#0F172A]">{w.provider} {w.modelDisplayName}</p></li>
+                    <li className="min-w-0"><p className="text-[#475569]">Recommended model</p><p className="mt-0.5 break-words font-medium text-[#0F172A]">{recommendedLabel}</p></li>
+                    <li><p className="text-[#475569]">Quality tier</p><p className="mt-0.5 break-words font-medium text-[#0F172A]">{w.recommendedQualityTier ?? w.qualityRequirement}</p></li>
+                    <li><p className="text-[#475569]">Monthly savings</p><p className="mt-0.5 font-semibold text-[#047857] tabular-nums">{formatUsd(savings)}</p></li>
+                  </ul>
                   <p className="mt-3 break-words text-xs leading-5 text-[#64748B]">{w.recommendationExplanation ?? `Evaluated for ${w.taskType} (${w.qualityRequirement}).`}</p>
                 </article>
               );
