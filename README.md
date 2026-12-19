@@ -74,10 +74,26 @@ This repository contains deployment instructions, not evidence of a completed Ve
 
 ## Screenshots and demo
 
-- Screenshot 1 — homepage: **Pending capture**.
-- Screenshot 2 — calculator/results: **Pending capture**.
-- Screenshot 3 — public report: **Pending capture**.
-- Demo video: **Pending recording and verified link**.
+-## Screenshots
+
+### Homepage
+![TokenMeter Homepage](screenshots/homepage.png.png)
+
+### Workload Calculator
+![Workload Calculator](screenshots/calculator.png.png)
+
+### Optimization Results
+![Optimization Results](screenshots/optimization-results.png.png)
+
+### Public Savings Report
+![Public Savings Report](screenshots/public-report.png.png)
+
+## Demo Video
+
+Watch the complete TokenMeter demonstration, including AI workload extraction, cost calculation, model recommendations, optimization strategies, and public report sharing.
+
+[Watch Project Demo Video](https://drive.google.com/file/d/1YHAehqbYk0EQEhVBZGl81VaBJvwjsqPL/view?usp=sharing)
+
 - Genuine customer interviews: **Pending; no interview evidence is claimed**.
 
 No application screenshot files or demo-video URL were available in the repository during this readiness pass. Do not treat illustrative sample-report figures as customer results.
