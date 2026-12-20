@@ -123,6 +123,32 @@ I divided the project into smaller development tasks, starting with the basic ca
 
 - **Tomorrow:** Complete customer research, verify the remaining documentation and perform final submission checks.
 
+
+## Day 6 — 2026-12-20
+
+**Hours worked:** 5
+
+**Shipped today:**
+- Conducted three customer conversations with professionals from Alpha Droid, Learning Routes, and GALE.
+- Consolidated 37 minutes of customer feedback and prepared CUSTOMER_CONVERSATIONS.md.
+- Tested dynamic routing and investigated its strategy selection logic.
+- Audited model catalog coverage and the $5 daily Gemini spending cap.
+- Verified Git commit history and remote branch synchronization.
+- Reviewed the project against the assignment requirements and identified remaining documentation corrections.
+
+**Learned:**
+Reducing AI expenditure alone is not enough. Developers also consider accuracy, reliability, latency, and privacy before switching models. Customer feedback highlighted the importance of transparent calculations, actual usage imports, and historical cost tracking.
+
+**Stuck on:**
+Dynamic routing was initially rejected during manual testing. After investigating the algorithm, I identified a batch-eligible workload where routing was selected. I also identified a limitation in comparing model prices before applying discounts. DeepSeek's limited model catalog remains a documented constraint.
+
+**Tomorrow:**
+The six-day development period is complete. Final submission is planned for today after documentation, CI, deployment, and submission checks. Future improvements will focus on effective-cost model selection, usage imports, and model quality evaluation.
+
+
+
+
+
 ---
 
 ## Technical Decisions

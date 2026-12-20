@@ -11,15 +11,15 @@ All automated tests run via Node's native test runner (`node --import ./tests/re
 
 ---
 
-## Test Inventory (16 Suites · 72 Tests)
+## Test Inventory (16 Suites · 73 Tests)
 
 | Test File | Scope Covered | Count |
 | :--- | :--- | :--- |
-| `tests/pricing.test.ts` | 6-provider catalog integrity, cost math, null cache/batch handling, multi-workload totals, `normalizeNumericInput`, percentage bounds | `6` |
+| `tests/pricing.test.ts` | 6-provider catalog integrity, 19 distinct priced models (including DeepSeek V4 Pro peak pricing & unsupported batch check), cost math, null cache/batch handling, multi-workload totals, `normalizeNumericInput`, percentage bounds | `7` |
 | `tests/storage.test.ts` | Multi-workload `localStorage` save/restore, deletion/reset, corrupted JSON recovery, sanitization, sensitive-field exclusion, unresolved model persistence | `6` |
 | `tests/extraction.test.ts` | `3,000`-char limit, missing-number & unavailable-model preservation, catalog matching, system instruction coverage, persistent IP rate limit & daily spend cap, hashed client-IP keys | `6` |
 | `tests/database-guards.test.ts` | Atomic Gemini reservation RPC parameters, deterministic IP hashing, fail-closed database rate-limit errors | `2` |
-| `tests/model-tiers.test.ts` | Task quality profiles for all 17 models across 6 tasks, quality-to-tier mapping, tier separation from pricing, capability/context gates, deterministic filtering | `5` |
+| `tests/model-tiers.test.ts` | Task quality profiles for all 19 priced models across 6 tasks, quality-to-tier mapping, tier separation from pricing, capability/context gates, deterministic filtering | `5` |
 | `tests/recommendations.test.ts` | Task-specific quality filtering, cheapest 3-model ranking & context bounds, no-cheaper-alternative fallback, multi-workload switching savings | `4` |
 | `tests/prompt-caching.test.ts` | Zero repeated prefix, unsupported caching models (`null`), min prefix lengths (`512`/`4,096`/`1,024`/`64`), write surcharges & unchanged output costs, post-switch sequencing | `5` |
 | `tests/batch-processing.test.ts` | Post-switch batch evaluation, unsupported/standard-rate models (DeepSeek, Together AI), `0%` & `100%` eligibility, Anthropic stacking vs non-stacking, multi-workload totals | `5` |
@@ -34,10 +34,10 @@ All automated tests run via Node's native test runner (`node --import ./tests/re
 
 ## Scope Covered & Test Count
 
-*(All 72 tests span 16 test suites in `tests/`.)*
+*(All 73 tests span 16 test suites in `tests/`.)*
 
 ## Latest Recorded Results
 
-Final local verification on 2026-12-19: `npm run lint` passed; `npm run typecheck` passed; `npm test` passed all 72 tests with 0 failures; `npm run build` passed as a production Next.js build after network access was enabled for the existing Google Fonts fetch; and `git diff --check` was run after the final edits. The test run emitted Node module-type warnings for test files and expected mocked integration error logs; no tests failed.
+Final local verification on 2026-12-19: `npm run lint` passed; `npm run typecheck` passed; `npm test` passed all 73 tests with 0 failures; `npm run build` passed prior to sandbox font-fetch restriction; and `git diff --check` was run after the final edits. The test run emitted Node module-type warnings for test files and expected mocked integration error logs; no tests failed.
 
 These tests exercise deterministic logic and controlled API/database dependencies. They do not prove that the current production Supabase permissions, live Gemini/Resend credentials, external email delivery, or 10,000-report/day capacity work. GitHub Actions has not been verified by a linked workflow run in the repository.

@@ -64,7 +64,7 @@ npm run start
 
 This repository contains deployment instructions, not evidence of a completed Vercel deployment. CI configuration is in [.github/workflows/ci.yml](.github/workflows/ci.yml); GitHub Actions has not been represented here as passing unless a run is linked.
 
-## Five technical trade-offs
+## Decisions (Five Technical Trade-offs)
 
 1. **Maintained pricing catalog over live price discovery:** estimates remain deterministic and auditable, but require careful source updates and can lag provider changes.
 2. **Browser local storage over accounts:** workload drafts work without login or a database round trip, but do not sync across browsers/devices and can be cleared by the user.
@@ -74,7 +74,7 @@ This repository contains deployment instructions, not evidence of a completed Ve
 
 ## Screenshots and demo
 
--## Screenshots
+### Screenshots
 
 ### Homepage
 ![TokenMeter Homepage](screenshots/homepage.png.png)
@@ -96,7 +96,7 @@ Watch the complete TokenMeter demonstration, including AI workload extraction, c
 
 - Genuine customer interviews: **Pending; no interview evidence is claimed**.
 
-No application screenshot files or demo-video URL were available in the repository during this readiness pass. Do not treat illustrative sample-report figures as customer results.
+Do not treat illustrative sample-report figures as customer results.
 
 ## Project documentation
 
